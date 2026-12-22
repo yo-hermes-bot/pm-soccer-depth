@@ -10,10 +10,13 @@ export function sampleSegments(
   column: (ProcessedRow | null)[],
   metric: keyof ProcessedRow,
   step: number,
+  from = 0,
+  to?: number,
 ): WalkPoint[][] {
   const segments: WalkPoint[][] = [];
   let current: WalkPoint[] = [];
-  for (let t = 0; t < column.length; t += step) {
+  const end = Math.min(to ?? column.length, column.length);
+  for (let t = Math.max(0, from); t < end; t += step) {
     const row = column[t];
     const value = row ? row[metric] : null;
     if (value === null || value === undefined || typeof value !== "number") {
@@ -29,8 +32,7 @@ export function sampleSegments(
   return segments;
 }
 
-export function extentOf(segments: WalkPoint[][]): [number, number] | null {
-  let min = Infinity;
+export function extentOf(segments: WalkPoint[][]): [number, number] | null {  let min = Infinity;
   let max = -Infinity;
   for (const segment of segments) {
     for (const point of segment) {

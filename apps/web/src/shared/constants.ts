@@ -49,6 +49,9 @@ export const VENUE_COLORS: Record<string, string> = {
 
 export const DEFAULT_DEPTH_DOMAIN_C = 15;
 
+/** Drill-down half window around a match event, in minutes. */
+export const DRILL_HALF_WINDOW_MIN = 10;
+
 export interface WalkMetric {
   key: keyof import("./types").ProcessedRow;
   label: string;

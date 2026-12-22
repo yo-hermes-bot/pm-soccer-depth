@@ -7,9 +7,12 @@ import {
   SPEEDS,
 } from "../../shared/constants";
 import { useGameStore } from "../../stores/game";
+import { useDrillStore } from "../../stores/drill";
 import { usePlaybackStore } from "../../stores/playback";
+import type { EventMeta } from "../../shared/types";
 
 const game = useGameStore();
+const drill = useDrillStore();
 const playback = usePlaybackStore();
 
 const meta = computed(() => game.meta);
@@ -27,9 +30,14 @@ const halfTimeT = computed(() => phaseT("FIRST_HALF_END"));
 const secondHalfT = computed(() => phaseT("SECOND_HALF_START"));
 const fullTimeT = computed(() => phaseT("SECOND_HALF_END"));
 
+const rangeStart = computed(() => (drill.active ? drill.start : 0));
+const rangeEnd = computed(() => (drill.active ? drill.end : maxT.value));
+
 function pct(t: number): number {
-  if (maxT.value <= 0) return 0;
-  return (Math.min(Math.max(t, 0), maxT.value) / maxT.value) * 100;
+  const span = rangeEnd.value - rangeStart.value;
+  if (span <= 0) return 0;
+  const clamped = Math.min(Math.max(t, rangeStart.value), rangeEnd.value);
+  return ((clamped - rangeStart.value) / span) * 100;
 }
 
 interface Band {
@@ -73,6 +81,7 @@ interface Marker {
   t_sec: number;
   color: string;
   label: string;
+  event: EventMeta;
 }
 
 const markers = computed<Marker[]>(() => {
@@ -80,8 +89,8 @@ const markers = computed<Marker[]>(() => {
   return events
     .filter(
       (event) =>
-        event.t_sec >= 0 &&
-        event.t_sec <= maxT.value &&
+        event.t_sec >= rangeStart.value &&
+        event.t_sec <= rangeEnd.value &&
         (event.tag === "goals" || event.tag === "booking"),
     )
     .map((event) => ({
@@ -95,6 +104,7 @@ const markers = computed<Marker[]>(() => {
       label: `${event.minute ?? "?"}' ${event.label}${
         event.team_name ? ` – ${event.team_name}` : ""
       }`,
+      event,
     }));
 });
 
@@ -122,6 +132,10 @@ function step(now: number) {
   const dt = (now - last) / 1000;
   last = now;
   playback.advance(dt * playback.speed);
+  if (drill.active && playback.t >= drill.end) {
+    playback.seek(drill.end);
+    playback.pause();
+  }
   raf = requestAnimationFrame(step);
 }
 
@@ -159,6 +173,11 @@ function onSlide(event: Event) {
   playback.pause();
   playback.seek(Number((event.target as HTMLInputElement).value));
 }
+
+function onPlay() {
+  if (drill.active && playback.t >= drill.end) playback.seek(drill.start);
+  playback.toggle();
+}
 </script>
 
 <template>
@@ -167,7 +186,7 @@ function onSlide(event: Event) {
       class="play"
       type="button"
       :aria-label="playback.playing ? 'Pause' : 'Play'"
-      @click="playback.toggle()"
+      @click="onPlay()"
     >
       {{ playback.playing ? "❚❚" : "▶" }}
     </button>
@@ -209,20 +228,30 @@ function onSlide(event: Event) {
           class="marker"
           :style="{ left: pct(marker.t_sec) + '%', '--marker': marker.color }"
           :title="marker.label"
-          @click="playback.seek(marker.t_sec)"
+          @click="drill.toggle(marker.event)"
         />
       </div>
       <input
         class="slider"
         type="range"
-        min="0"
-        :max="maxT"
+        :min="rangeStart"
+        :max="rangeEnd"
         step="1"
         :value="Math.round(playback.t)"
         aria-label="Match time"
         @input="onSlide"
       />
     </div>
+
+    <button
+      v-if="drill.active"
+      class="drill-chip"
+      type="button"
+      title="Exit drill-down"
+      @click="drill.clear()"
+    >
+      × {{ drill.event?.minute }}' {{ drill.event?.label }}
+    </button>
 
     <span class="clock">{{ clock }}</span>
   </div>
@@ -336,6 +365,22 @@ function onSlide(event: Event) {
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
+}
+
+.drill-chip {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid rgba(230, 230, 230, 0.2);
+  border-radius: 999px;
+  background: rgba(230, 230, 230, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.drill-chip:hover {
+  background: rgba(230, 230, 230, 0.12);
 }
 
 .sr-only {

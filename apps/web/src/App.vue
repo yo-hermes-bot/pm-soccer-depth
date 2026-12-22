@@ -6,6 +6,7 @@ import GameSelect from "./features/game-select/GameSelect.vue";
 import MatchMeta from "./features/match-meta/MatchMeta.vue";
 import MetricsTable from "./features/metrics-table/MetricsTable.vue";
 import PlaybackBar from "./features/playback/PlaybackBar.vue";
+import EventTimeline from "./features/timeline/EventTimeline.vue";
 import WalkCharts from "./features/walk-charts/WalkCharts.vue";
 import { THEME } from "./shared/constants";
 import { useDataStore } from "./stores/data";
@@ -41,6 +42,7 @@ watch(
     <aside class="left-pane">
       <GameSelect />
       <MatchMeta />
+      <EventTimeline />
       <p v-if="store.error" class="error">{{ store.error }}</p>
       <p v-else-if="store.loading" class="muted">Loading…</p>
     </aside>

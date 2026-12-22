@@ -110,3 +110,69 @@ export function buildDepthSeries(
     maxY: Math.max(...running, 0),
   };
 }
+
+export interface MedianDepth {
+  bid: (number | null)[];
+  ask: (number | null)[];
+}
+
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  values.sort((a, b) => a - b);
+  const middle = values.length >> 1;
+  return values.length % 2
+    ? values[middle]
+    : (values[middle - 1] + values[middle]) / 2;
+}
+
+/**
+ * Per-cent-bin median cumulative notional over the seconds [from, to), used
+ * as the drill-down baseline on the depth chart.
+ */
+export function medianDepth(
+  column: (ProcessedRow | null)[],
+  from: number,
+  to: number,
+): MedianDepth {
+  const bidSamples: number[][] = Array.from({ length: 101 }, () => []);
+  const askSamples: number[][] = Array.from({ length: 101 }, () => []);
+  for (let t = Math.max(0, from); t < Math.min(to, column.length); t += 1) {
+    const row = column[t];
+    if (!row) continue;
+    const bids = (row.bid_px_micros ?? [])
+      .map((price, i) => ({
+        price: price / 10_000,
+        size: (price * (row.bid_sz_micros ?? [])[i]) / (MICROS * MICROS),
+      }))
+      .sort((a, b) => b.price - a.price);
+    const asks = (row.ask_px_micros ?? [])
+      .map((price, i) => ({
+        price: price / 10_000,
+        size: (price * (row.ask_sz_micros ?? [])[i]) / (MICROS * MICROS),
+      }))
+      .sort((a, b) => a.price - b.price);
+
+    let pointer = 0;
+    let sum = 0;
+    for (let bin = 100; bin >= 0; bin -= 1) {
+      while (pointer < bids.length && bids[pointer].price >= bin) {
+        sum += bids[pointer].size;
+        pointer += 1;
+      }
+      bidSamples[bin].push(sum);
+    }
+    pointer = 0;
+    sum = 0;
+    for (let bin = 0; bin <= 100; bin += 1) {
+      while (pointer < asks.length && asks[pointer].price <= bin) {
+        sum += asks[pointer].size;
+        pointer += 1;
+      }
+      askSamples[bin].push(sum);
+    }
+  }
+  return {
+    bid: bidSamples.map(median),
+    ask: askSamples.map(median),
+  };
+}

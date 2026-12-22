@@ -5,11 +5,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { extentOf, pathOf, sampleSegments, type WalkPoint } from "../../charts/walk";
 import { VENUE_COLORS, WALK_METRICS, type WalkMetric } from "../../shared/constants";
 import { useDataStore } from "../../stores/data";
+import { useDrillStore } from "../../stores/drill";
 import { useGameStore } from "../../stores/game";
 import { usePlaybackStore } from "../../stores/playback";
 
 const game = useGameStore();
 const data = useDataStore();
+const drill = useDrillStore();
 const playback = usePlaybackStore();
 
 const host = ref<HTMLElement | null>(null);
@@ -32,6 +34,10 @@ onBeforeUnmount(() => observer?.disconnect());
 const cardWidth = computed(() => Math.max((width.value - 2 * GAP) / 3, 180));
 const nSeconds = computed(() => game.meta?.n_seconds ?? 0);
 
+const range = computed<[number, number]>(() =>
+  drill.active ? [drill.start, drill.end] : [0, Math.max(nSeconds.value - 1, 1)],
+);
+
 const venues = computed(() => {
   const all = game.meta?.venues ?? [];
   const teams = all.filter((venue) => venue.slug !== "all" && !venue.low_data);
@@ -39,11 +45,13 @@ const venues = computed(() => {
   return [...teams, ...aggregate];
 });
 
-const step = computed(() => Math.max(1, Math.ceil(nSeconds.value / 500)));
+const step = computed(() =>
+  Math.max(1, Math.ceil((range.value[1] - range.value[0]) / 500)),
+);
 
 const x = computed(() =>
   scaleLinear()
-    .domain([0, Math.max(nSeconds.value - 1, 1)])
+    .domain([range.value[0], Math.max(range.value[1], range.value[0] + 1)])
     .range([PAD.left, cardWidth.value - PAD.right]),
 );
 
@@ -70,7 +78,13 @@ const charts = computed<WalkChart[]>(() =>
       .filter((venue) => venue.slug !== "all" || showAggregate)
       .map((venue) => {
         const column = data.byVenue[venue.index] ?? [];
-        const segments = sampleSegments(column, metric.key, step.value);
+        const segments = sampleSegments(
+          column,
+          metric.key,
+          step.value,
+          range.value[0],
+          range.value[1] + 1,
+        );
         return {
           key: venue.slug,
           color: VENUE_COLORS[venue.slug] ?? "#888",

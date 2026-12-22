@@ -2,14 +2,16 @@
 import { area, curveStepAfter, line, scaleLinear } from "d3";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
-import { buildDepthSeries, toDepthBook } from "../../charts/depth";
+import { buildDepthSeries, medianDepth, toDepthBook } from "../../charts/depth";
 import { DEFAULT_DEPTH_DOMAIN_C, VENUE_COLORS } from "../../shared/constants";
 import { useDataStore } from "../../stores/data";
+import { useDrillStore } from "../../stores/drill";
 import { useGameStore } from "../../stores/game";
 import { usePlaybackStore } from "../../stores/playback";
 
 const game = useGameStore();
 const data = useDataStore();
+const drill = useDrillStore();
 const playback = usePlaybackStore();
 
 const host = ref<HTMLElement | null>(null);
@@ -64,13 +66,38 @@ const series = computed(() =>
   buildDepthSeries(books.value, mid.value, domain.value),
 );
 
+const medians = computed(() => {
+  if (!drill.event) return [];
+  const from = Math.max(0, drill.event.t_sec - 600);
+  const to = drill.event.t_sec;
+  return venues.value.map((venue) => ({
+    key: venue.slug,
+    color: VENUE_COLORS[venue.slug] ?? "#888",
+    median: medianDepth(data.byVenue[venue.index] ?? [], from, to),
+  }));
+});
+
 const x = computed(() =>
   scaleLinear().domain(domain.value).range([0, innerWidth.value]),
 );
 
+const medianMax = computed(() =>
+  Math.max(
+    0,
+    ...medians.value.flatMap((entry) =>
+      [...entry.median.bid, ...entry.median.ask].filter(
+        (value): value is number => value !== null,
+      ),
+    ),
+  ),
+);
+
 const y = computed(() =>
   scaleLinear()
-    .domain([0, Math.max(series.value.maxY * 1.05, 1)])
+    .domain([
+      0,
+      Math.max(Math.max(series.value.maxY, medianMax.value) * 1.05, 1),
+    ])
     .range([innerHeight, 0])
     .nice(),
 );
@@ -95,6 +122,22 @@ const bands = computed(() =>
 );
 
 const aggregatePath = computed(() => lineGen(series.value.aggregate) ?? "");
+
+const medianPaths = computed(() => {
+  if (medians.value.length === 0) return [];
+  return medians.value.map((entry) => {
+    const points: { x: number; y: number }[] = [];
+    const lo = Math.ceil(domain.value[0]);
+    const hi = Math.floor(domain.value[1]);
+    for (let bin = lo; bin <= hi; bin += 1) {
+      const value =
+        bin <= mid.value ? entry.median.bid[bin] : entry.median.ask[bin];
+      if (value === null) continue;
+      points.push({ x: bin, y: value });
+    }
+    return { key: entry.key, color: entry.color, d: lineGen(points) ?? "" };
+  });
+});
 
 const xTicks = computed(() =>
   x.value.ticks(6).map((value) => ({ value, x: x.value(value) })),
@@ -139,6 +182,13 @@ function fmtUsd(value: number): string {
             stroke="none"
           />
           <path :d="aggregatePath" class="aggregate" />
+          <path
+            v-for="entry in medianPaths"
+            :key="`median-${entry.key}`"
+            :d="entry.d"
+            class="median"
+            :stroke="entry.color"
+          />
           <line
             class="mid"
             :x1="x(mid)"
@@ -221,6 +271,13 @@ svg {
   stroke: #ffffff;
   stroke-width: 1.4;
   stroke-dasharray: 4 3;
+}
+
+.median {
+  fill: none;
+  stroke-width: 1.1;
+  stroke-dasharray: 2 3;
+  opacity: 0.75;
 }
 
 .mid {
