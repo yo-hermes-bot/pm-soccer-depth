@@ -57,6 +57,12 @@ i want to visualize how prediction market orderbook depth behaves during soccer 
     - slider progress of animation
   4. home - draw - outcome - toggle choosing asset
 
+#### glossary 
+popup showing definitions of metrics
+
+#### notification and warning section
+footer - notify where there are data issues
+
 ##### data section
   1. liquidity depth - visualize current snapshot - $ price vs $ liquidity 
     - on event drill show, adds dotted line on median of all values from start of drill down to before the event
