@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
+
+# apps/prep/games.toml, independent of the current working directory.
+DEFAULT_GAMES = str(Path(__file__).resolve().parents[2] / "games.toml")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -19,7 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     build.add_argument(
         "--games",
-        default="games.toml",
+        default=DEFAULT_GAMES,
         help="Games config (default: games.toml).",
     )
     build.add_argument(
@@ -44,7 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     inspect.add_argument(
         "--games",
-        default="games.toml",
+        default=DEFAULT_GAMES,
         help="Games config (default: games.toml).",
     )
     inspect.add_argument(
@@ -69,7 +73,18 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    # Tasks are wired in later steps (T2/T3/T5).
+    if args.command == "inspect":
+        from .canonical import load_canonical
+        from .config import GamesConfig, load_games
+        from .report import format_inspect
+
+        games = load_games(args.games)
+        if args.game:
+            games = GamesConfig([games.get(args.game)])
+        data = load_canonical(games, args.parquet)
+        print(format_inspect(games, data.audit))
+        return 0
+    # build is wired in T5.
     parser.error(f"command {args.command!r} is not implemented yet")
     return 2
 
