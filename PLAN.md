@@ -111,4 +111,4 @@ footer - notify where there are data issues
 [ ] - show no of moneyline too
 [ ] - staleness cap (limitless last update was 42 mins ago)
 [ ] - player id to player map for events
-[ ] -
+[ ] - liquidity heatmap
