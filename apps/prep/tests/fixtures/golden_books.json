@@ -1,0 +1,64 @@
+[
+  {
+    "name": "two sided, no fill",
+    "bids": [{ "price": 490000, "size": 2000000 }],
+    "asks": [{ "price": 510000, "size": 2000000 }],
+    "expected": {
+      "mid_c": 50.0,
+      "best_bid_c": 49.0,
+      "best_ask_c": 51.0,
+      "spread_10_c": null,
+      "buy_slip_10_c": null,
+      "sell_slip_10_c": null,
+      "liq_5c_usd": 2.0
+    }
+  },
+  {
+    "name": "exactly ten dollars each side",
+    "bids": [{ "price": 400000, "size": 25000000 }],
+    "asks": [{ "price": 420000, "size": 25000000 }],
+    "expected": {
+      "mid_c": 41.0,
+      "best_bid_c": 40.0,
+      "best_ask_c": 42.0,
+      "spread_10_c": 2.0,
+      "buy_slip_10_c": 0.0,
+      "sell_slip_10_c": 0.0,
+      "buy_slip_100_c": null,
+      "sell_slip_100_c": null,
+      "liq_5c_usd": 20.5
+    }
+  },
+  {
+    "name": "walk across two levels",
+    "bids": [
+      { "price": 500000, "size": 10000000 },
+      { "price": 450000, "size": 20000000 }
+    ],
+    "asks": [
+      { "price": 520000, "size": 10000000 },
+      { "price": 560000, "size": 20000000 }
+    ],
+    "expected": {
+      "mid_c": 51.0,
+      "best_bid_c": 50.0,
+      "best_ask_c": 52.0,
+      "buy_slip_10_c": 1.8461538461538463,
+      "sell_slip_10_c": 2.6315789473684212,
+      "liq_5c_usd": 21.4
+    }
+  },
+  {
+    "name": "empty bid side",
+    "bids": [],
+    "asks": [{ "price": 610000, "size": 5000000 }],
+    "expected": {
+      "mid_c": null,
+      "best_bid_c": null,
+      "best_ask_c": 61.0,
+      "spread_10_c": null,
+      "sell_slip_10_c": null,
+      "liq_5c_usd": null
+    }
+  }
+]
