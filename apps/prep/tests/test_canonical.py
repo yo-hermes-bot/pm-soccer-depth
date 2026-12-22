@@ -7,7 +7,7 @@ import polars as pl
 from prep.canonical import canonicalize
 from prep.config import YES_PAIR, YES_SINGLE, parse_ingest_config
 
-CONFIG = Path(__file__).resolve().parents[3] / "data" / "ingest_config" / "man-city-vs-hull.toml"
+CONFIG = Path(__file__).parent / "fixtures" / "ingest_sample.toml"
 
 
 def test_parse_ingest_config_man_city():
@@ -19,20 +19,21 @@ def test_parse_ingest_config_man_city():
     assert by_key[("hyperliquid", "home")].yes_rule == YES_SINGLE
 
     # polymarket: even token index is Yes.
-    poly_home = by_key[("polymarket", "home")].instrument
-    poly_draw = by_key[("polymarket", "draw")].instrument
-    assert poly_home.endswith("440")
-    assert poly_draw.endswith("696")
+    assert by_key[("polymarket", "home")].instrument == "111"
+    assert by_key[("polymarket", "draw")].instrument == "113"
+    assert by_key[("polymarket", "away")].instrument == "115"
 
     # virtual venues are Yes/No pairs.
     assert by_key[("pascal", "home")].yes_rule == YES_PAIR
-    assert by_key[("magicmarkets", "draw")].instrument == "fb:2026-12-19,52,42:for,d"
-    assert by_key[("predictfun", "away")].instrument == "5181598"
+    assert by_key[("magicmarkets", "draw")].instrument == "fb:evt:for,d"
+    assert by_key[("predictfun", "away")].instrument == "3"
+    assert by_key[("sxbet", "home")].instrument == "0xaa"
+    assert by_key[("pred", "draw")].instrument == "pred-draw"
 
     # limitless has team children only: no draw market.
     assert ("limitless", "draw") not in by_key
-    assert by_key[("limitless", "home")].instrument == "manchester-city-1797238819511"
-    assert by_key[("limitless", "away")].instrument == "hull-city-1797238819521"
+    assert by_key[("limitless", "home")].instrument == "home-slug"
+    assert by_key[("limitless", "away")].instrument == "away-slug"
 
 
 def _raw(rows):

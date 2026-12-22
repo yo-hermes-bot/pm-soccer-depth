@@ -1,0 +1,54 @@
+# Representative ingest config used by the tests (the real ones live under
+# data/ingest_config and are git-ignored with the rest of data/).
+[ingest]
+parquet_dir = "data/parquet"
+
+[ingest.hyperliquid]
+outcome_ids = [71562, 71563, 71564]
+
+[ingest.pascal]
+symbols = [
+  "EPL_X_MCIHUL_ML.MCI",
+  "EPL_X_MCIHUL_ML.DRAW",
+  "EPL_X_MCIHUL_ML.HUL",
+]
+
+[ingest.polymarket]
+# Yes/No pairs in outcome order.
+tokens = ["111", "112", "113", "114", "115", "116"]
+
+[[ingest.pred.markets]]
+parent_market_id = "0xparent"
+market_id = "pred-home"
+
+[[ingest.pred.markets]]
+parent_market_id = "0xparent"
+market_id = "pred-draw"
+
+[[ingest.pred.markets]]
+parent_market_id = "0xparent"
+market_id = "pred-away"
+
+[ingest.limitless]
+slugs = ["home-slug", "away-slug"]
+
+[[ingest.magicmarkets.events]]
+sport = "fb"
+event_id = "evt"
+bet_type = "for,h"
+
+[[ingest.magicmarkets.events]]
+sport = "fb"
+event_id = "evt"
+bet_type = "for,d"
+
+[[ingest.magicmarkets.events]]
+sport = "fb"
+event_id = "evt"
+bet_type = "for,a"
+
+[ingest.predictfun]
+market_ids = [1, 2, 3]
+
+[ingest.sxbet]
+market_hashes = ["0xaa", "0xbb", "0xcc"]
