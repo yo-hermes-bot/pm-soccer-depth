@@ -22,6 +22,10 @@ I lose my concentration quickly. So instead of paragraphs, give me bullet points
 - Do not progress past a task without explicit permission from the human (this includes spec generation and saving too) - unless overriden with @exec_spec_push
 - Only the Human can commit code - unless overriden with @exec_spec_push
 
+# PLAN.md
+
+you will never touch [PLAN.md](PLAN.md)
+
 ## GitHub
 
 - Git: `GH_TOKEN=$(cat /run/secrets/github_pat) git -c credential.helper='!gh auth git-credential' ...`

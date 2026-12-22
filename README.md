@@ -9,11 +9,11 @@ We will analyze the following games:
 3. Liverpool vs Totenham - [PL](https://www.premierleague.com/en/match/2645351/liverpool-vs-tottenham-hotspur)
 
 We will ingest data from:
-* Polymarket
-* Outcomes
-* MagicMarkets
-* SXBet
-* Pred
-* Limitless
-* Pascal
-* Predict Fun
+1. Polymarket
+2. Outcomes
+3. MagicMarkets
+4. SXBet
+5. Pred
+6. Limitless
+7. Pascal
+8. Predict Fun
