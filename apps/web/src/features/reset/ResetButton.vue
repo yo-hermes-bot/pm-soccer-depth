@@ -29,8 +29,8 @@ function reset() {
 .reset {
   width: 100%;
   padding: 0.45rem 0.6rem;
-  border: 1px solid rgba(230, 230, 230, 0.16);
-  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -39,7 +39,7 @@ function reset() {
 }
 
 .reset:hover:not(:disabled) {
-  background: rgba(230, 230, 230, 0.08);
+  background: var(--border);
 }
 
 .reset:disabled {

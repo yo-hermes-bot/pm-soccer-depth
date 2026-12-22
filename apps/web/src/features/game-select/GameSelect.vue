@@ -38,9 +38,9 @@ select {
   appearance: none;
   width: 100%;
   padding: 0.6rem 0.7rem;
-  border: 1px solid rgba(230, 230, 230, 0.16);
-  border-radius: 8px;
-  background: #0f131c;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--input);
   color: inherit;
   font: inherit;
 }

@@ -21,7 +21,7 @@ const warnings = computed(() => game.meta?.warnings ?? []);
 .warnings {
   margin-top: auto;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(230, 230, 230, 0.08);
+  border-top: 1px solid var(--border);
 }
 
 h2 {
@@ -60,8 +60,8 @@ li::before {
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: rgba(240, 200, 8, 0.25);
-  color: #f0c808;
+  background: var(--warn-soft);
+  color: var(--warn);
   font-size: 0.5rem;
   line-height: 0.6rem;
   text-align: center;

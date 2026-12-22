@@ -111,11 +111,11 @@ li {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 li:hover {
-  background: rgba(230, 230, 230, 0.05);
+  background: var(--hover);
 }
 
 li.hidden {
@@ -162,8 +162,8 @@ li.hidden {
 
 .badge {
   padding: 0.02rem 0.3rem;
-  border-radius: 4px;
-  background: rgba(239, 83, 80, 0.18);
+  border-radius: var(--radius-xs);
+  background: var(--danger-soft);
   color: #ef9a9a;
   font-size: 0.58rem;
   text-transform: uppercase;
@@ -171,8 +171,8 @@ li.hidden {
 }
 
 .badge.warn {
-  background: rgba(240, 200, 8, 0.15);
-  color: #f0c808;
+  background: var(--warn-soft);
+  color: var(--warn);
 }
 
 .state {

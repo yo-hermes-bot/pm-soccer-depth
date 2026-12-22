@@ -3,7 +3,7 @@ import { scaleLinear } from "d3";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { extentOf, pathOf, sampleSegments, type WalkPoint } from "../../charts/walk";
-import { VENUE_COLORS, WALK_METRICS, type WalkMetric } from "../../shared/constants";
+import { CHART, VENUE_COLORS, WALK_METRICS, type WalkMetric } from "../../shared/constants";
 import { useDataStore } from "../../stores/data";
 import { useDrillStore } from "../../stores/drill";
 import { useFiltersStore } from "../../stores/filters";
@@ -19,9 +19,9 @@ const playback = usePlaybackStore();
 const host = ref<HTMLElement | null>(null);
 const width = ref(900);
 
-const GAP = 10;
-const CHART_H = 84;
-const PAD = { top: 6, right: 4, bottom: 4, left: 4 };
+const GAP = CHART.walkGap;
+const CHART_H = CHART.walkHeight;
+const PAD = CHART.walkPad;
 
 let observer: ResizeObserver | null = null;
 onMounted(() => {
@@ -43,7 +43,10 @@ const range = computed<[number, number]>(() =>
 const venues = computed(() => filters.visibleVenues);
 
 const step = computed(() =>
-  Math.max(1, Math.ceil((range.value[1] - range.value[0]) / 500)),
+  Math.max(
+    1,
+    Math.ceil((range.value[1] - range.value[0]) / CHART.walkSamples),
+  ),
 );
 
 const x = computed(() =>
@@ -156,7 +159,8 @@ function fmt(value: number | null, metric: WalkMetric): string {
   if (metric.format === "usd") {
     if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
     if (value >= 1_000) return `$${(value / 1_000).toFixed(0)}k`;
-    return `$${value.toFixed(0)}`;
+    if (value >= 1) return `$${value.toFixed(0)}`;
+    return `$${value.toFixed(2)}`;
   }
   return `${value.toFixed(2)}c`;
 }
@@ -232,8 +236,8 @@ function headline(chart: WalkChart): number | null {
   margin: 0;
   padding: 0.45rem 0.55rem 0.2rem;
   background: var(--panel);
-  border: 1px solid rgba(230, 230, 230, 0.08);
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -253,12 +257,13 @@ figcaption {
 }
 
 .value {
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
 
 .value.unfillable {
-  color: #ef5350;
+  color: var(--danger);
 }
 
 svg {
@@ -266,7 +271,7 @@ svg {
 }
 
 .zero {
-  stroke: rgba(230, 230, 230, 0.14);
+  stroke: var(--border-strong);
   stroke-width: 1;
 }
 
@@ -277,10 +282,10 @@ svg {
 }
 
 .line.faded {
-  opacity: 0.18;
+  opacity: var(--walk-fade);
 }
 
 .line.bright {
-  opacity: 0.9;
+  opacity: var(--walk-bright);
 }
 </style>

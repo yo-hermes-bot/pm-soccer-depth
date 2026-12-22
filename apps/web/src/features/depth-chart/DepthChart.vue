@@ -3,7 +3,7 @@ import { area, curveStepAfter, line, scaleLinear, scaleLog } from "d3";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { buildDepthSeries, medianDepth, toDepthBook } from "../../charts/depth";
-import { DEPTH_DOMAINS, VENUE_COLORS } from "../../shared/constants";
+import { CHART, DEPTH_DOMAINS, VENUE_COLORS } from "../../shared/constants";
 import { useDataStore } from "../../stores/data";
 import { useDrillStore } from "../../stores/drill";
 import { useFiltersStore } from "../../stores/filters";
@@ -18,7 +18,7 @@ const playback = usePlaybackStore();
 
 const host = ref<HTMLElement | null>(null);
 const width = ref(800);
-const height = 340;
+const height = CHART.depthHeight;
 
 let observer: ResizeObserver | null = null;
 onMounted(() => {
@@ -30,7 +30,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => observer?.disconnect());
 
-const margin = { top: 14, right: 14, bottom: 26, left: 46 };
+const margin = CHART.depthMargin;
 const innerWidth = computed(() => width.value - margin.left - margin.right);
 const innerHeight = height - margin.top - margin.bottom;
 
@@ -174,7 +174,8 @@ const yTicks = computed(() =>
 function fmtUsd(value: number): string {
   if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `$${(value / 1_000).toFixed(0)}k`;
-  return `$${value.toFixed(0)}`;
+  if (value >= 1) return `$${value.toFixed(0)}`;
+  return `$${value.toFixed(2)}`;
 }
 </script>
 
@@ -283,8 +284,8 @@ function fmtUsd(value: number): string {
   flex-direction: column;
   min-height: 0;
   background: var(--panel);
-  border: 1px solid rgba(230, 230, 230, 0.08);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -296,7 +297,7 @@ figcaption {
   padding: 0.6rem 0.9rem;
   font-size: 0.8rem;
   font-weight: 600;
-  border-bottom: 1px solid rgba(230, 230, 230, 0.06);
+  border-bottom: 1px solid var(--hover);
 }
 
 .hint {
@@ -313,9 +314,9 @@ figcaption {
 
 .controls select {
   padding: 0.15rem 0.35rem;
-  border: 1px solid rgba(230, 230, 230, 0.16);
-  border-radius: 5px;
-  background: #0f131c;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--input);
   color: inherit;
   font: inherit;
   font-size: 0.7rem;
@@ -323,8 +324,8 @@ figcaption {
 
 .log-toggle {
   padding: 0.15rem 0.5rem;
-  border: 1px solid rgba(230, 230, 230, 0.16);
-  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -356,7 +357,7 @@ svg {
 
 .aggregate {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--aggregate);
   stroke-width: 1.4;
   stroke-dasharray: 4 3;
 }
@@ -369,17 +370,18 @@ svg {
 }
 
 .mid {
-  stroke: rgba(230, 230, 230, 0.35);
+  stroke: var(--faint);
   stroke-width: 1;
   stroke-dasharray: 2 3;
 }
 
 .axis-x line {
-  stroke: rgba(230, 230, 230, 0.3);
+  stroke: var(--faint);
 }
 
 .axis-x text,
 .axis-y text {
+  font-family: var(--font-mono);
   fill: var(--fg);
   opacity: 0.55;
   font-size: 10px;

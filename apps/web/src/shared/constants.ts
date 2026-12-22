@@ -5,13 +5,104 @@
 export const THEME = {
   background: "#0B0E14",
   panel: "#131722",
+  panelRaised: "#171C29",
   text: "#E6E6E6",
+  textMuted: "rgba(230, 230, 230, 0.55)",
+  textFaint: "rgba(230, 230, 230, 0.35)",
   grid: "#2A2F3A",
+  border: "rgba(230, 230, 230, 0.08)",
+  borderStrong: "rgba(230, 230, 230, 0.16)",
+  hover: "rgba(230, 230, 230, 0.06)",
+  selection: "rgba(230, 230, 230, 0.12)",
+  input: "#0F131C",
   bid: "#26A69A",
   ask: "#EF5350",
+  danger: "#EF5350",
+  dangerSoft: "rgba(239, 83, 80, 0.18)",
+  dangerText: "#EF9A9A",
+  warn: "#F0C808",
+  warnSoft: "rgba(240, 200, 8, 0.18)",
+  played: "rgba(38, 166, 154, 0.07)",
+  playedEdge: "rgba(38, 166, 154, 0.55)",
+  playedText: "#7FD4C8",
+  aggregate: "#FFFFFF",
 } as const;
 
 export type Theme = typeof THEME;
+
+export const FONTS = {
+  sans: '"Inter", "Avenir Next", "Segoe UI", system-ui, sans-serif',
+  mono: '"JetBrains Mono", "SF Mono", ui-monospace, "Cascadia Mono", monospace',
+} as const;
+
+export const RADII = {
+  xs: "4px",
+  sm: "5px",
+  md: "8px",
+  lg: "10px",
+  pill: "999px",
+} as const;
+
+export const LAYOUT = {
+  leftPaneMin: "280px",
+  leftRatio: 1,
+  rightRatio: 3,
+  paneGap: "1px",
+  panePadding: "1.5rem",
+} as const;
+
+export const CHART = {
+  depthHeight: 340,
+  depthMargin: { top: 14, right: 14, bottom: 26, left: 46 },
+  walkHeight: 84,
+  walkGap: 10,
+  walkPad: { top: 6, right: 4, bottom: 4, left: 4 },
+  walkSamples: 500,
+  walkFade: 0.18,
+  walkBright: 0.9,
+} as const;
+
+/**
+ * The same tokens as CSS custom properties, bound once on the app root.
+ * Components only ever reference `var(--token)`.
+ */
+export const CSS_VARS: Record<string, string> = {
+  "--bg": THEME.background,
+  "--panel": THEME.panel,
+  "--panel-raised": THEME.panelRaised,
+  "--fg": THEME.text,
+  "--muted": THEME.textMuted,
+  "--faint": THEME.textFaint,
+  "--grid": THEME.grid,
+  "--border": THEME.border,
+  "--border-strong": THEME.borderStrong,
+  "--hover": THEME.hover,
+  "--selection": THEME.selection,
+  "--input": THEME.input,
+  "--bid": THEME.bid,
+  "--ask": THEME.ask,
+  "--danger": THEME.danger,
+  "--danger-soft": THEME.dangerSoft,
+  "--danger-text": THEME.dangerText,
+  "--warn": THEME.warn,
+  "--warn-soft": THEME.warnSoft,
+  "--played": THEME.played,
+  "--played-edge": THEME.playedEdge,
+  "--played-text": THEME.playedText,
+  "--aggregate": THEME.aggregate,
+  "--font-sans": FONTS.sans,
+  "--font-mono": FONTS.mono,
+  "--radius-sm": RADII.sm,
+  "--radius-xs": RADII.xs,
+  "--radius-md": RADII.md,
+  "--radius-lg": RADII.lg,
+  "--radius-pill": RADII.pill,
+  "--walk-fade": String(CHART.walkFade),
+  "--walk-bright": String(CHART.walkBright),
+  "--left-pane-min": LAYOUT.leftPaneMin,
+  "--pane-gap": LAYOUT.paneGap,
+  "--pane-padding": LAYOUT.panePadding,
+};
 
 /** Base URL of the committed prep output (served by the vite plugin). */
 export const DATA_BASE = "/data/processed";
@@ -23,9 +114,9 @@ export const SPEEDS = [10, 50, 100, 300, 1000] as const;
 export const DEFAULT_SPEED = 100;
 
 export const MARKER_COLORS = {
-  goal: "#FFFFFF",
-  yellow: "#F0C808",
-  red: "#EF5350",
+  goal: THEME.aggregate,
+  yellow: THEME.warn,
+  red: THEME.danger,
 } as const;
 
 export const PHASE_COLORS = {
@@ -44,10 +135,8 @@ export const VENUE_COLORS: Record<string, string> = {
   sxbet: "#CC79A7",
   limitless: "#F0E442",
   pred: "#999999",
-  all: "#FFFFFF",
+  all: THEME.aggregate,
 };
-
-export const DEFAULT_DEPTH_DOMAIN_C = 15;
 
 export interface DepthDomain {
   key: string;

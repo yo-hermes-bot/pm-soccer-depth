@@ -263,8 +263,8 @@ function onPlay() {
   gap: 0.75rem;
   padding: 0.6rem 0.9rem;
   background: var(--panel);
-  border: 1px solid rgba(230, 230, 230, 0.08);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
 
 .play {
@@ -280,9 +280,9 @@ function onPlay() {
 
 .speed select {
   padding: 0.35rem 0.5rem;
-  border: 1px solid rgba(230, 230, 230, 0.16);
-  border-radius: 6px;
-  background: #0f131c;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--input);
   color: inherit;
   font: inherit;
   font-size: 0.82rem;
@@ -346,7 +346,7 @@ function onPlay() {
 .slider::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: rgba(230, 230, 230, 0.16);
+  background: var(--border-strong);
 }
 
 .slider::-webkit-slider-thumb {
@@ -359,6 +359,7 @@ function onPlay() {
 }
 
 .clock {
+  font-family: var(--font-mono);
   min-width: 5.5rem;
   text-align: right;
   font-size: 0.8rem;
@@ -368,9 +369,9 @@ function onPlay() {
 
 .drill-chip {
   padding: 0.3rem 0.6rem;
-  border: 1px solid rgba(230, 230, 230, 0.2);
-  border-radius: 999px;
-  background: rgba(230, 230, 230, 0.06);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--hover);
   color: inherit;
   font: inherit;
   font-size: 0.72rem;
@@ -379,7 +380,7 @@ function onPlay() {
 }
 
 .drill-chip:hover {
-  background: rgba(230, 230, 230, 0.12);
+  background: var(--selection);
 }
 
 .sr-only {

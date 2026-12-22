@@ -19,9 +19,9 @@ function sameEvent(a: EventMeta | null, b: EventMeta): boolean {
 }
 
 function dotColor(event: EventMeta): string {
-  if (event.type === "GOAL") return "#FFFFFF";
-  if (event.type === "RED_CARD") return "#EF5350";
-  if (event.type === "YELLOW_CARD") return "#F0C808";
+  if (event.type === "GOAL") return "var(--aggregate)";
+  if (event.type === "RED_CARD") return "var(--danger)";
+  if (event.type === "YELLOW_CARD") return "var(--warn)";
   if (event.tag === "phase") return "rgba(230, 230, 230, 0.4)";
   return "rgba(230, 230, 230, 0.25)";
 }
@@ -102,7 +102,7 @@ button {
   gap: 0.45rem;
   padding: 0.3rem 0.4rem;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -112,22 +112,22 @@ button {
 }
 
 button:hover {
-  background: rgba(230, 230, 230, 0.06);
+  background: var(--hover);
 }
 
 button.selected {
-  background: rgba(230, 230, 230, 0.12);
-  outline: 1px solid rgba(230, 230, 230, 0.18);
+  background: var(--selection);
+  outline: 1px solid var(--border-strong);
 }
 
 button.played {
-  background: rgba(38, 166, 154, 0.07);
-  box-shadow: inset 2px 0 0 rgba(38, 166, 154, 0.55);
+  background: var(--played);
+  box-shadow: inset 2px 0 0 var(--played-edge);
 }
 
 button.played .minute {
   opacity: 1;
-  color: #7fd4c8;
+  color: var(--played-text);
 }
 
 .dot {
@@ -138,6 +138,7 @@ button.played .minute {
 }
 
 .minute {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   opacity: 0.6;
 }

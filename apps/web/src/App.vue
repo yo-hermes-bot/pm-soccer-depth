@@ -11,7 +11,7 @@ import WalkCharts from "./features/walk-charts/WalkCharts.vue";
 import ResetButton from "./features/reset/ResetButton.vue";
 import VenueList from "./features/venues/VenueList.vue";
 import WarningsFooter from "./features/warnings/WarningsFooter.vue";
-import { THEME } from "./shared/constants";
+import { CSS_VARS } from "./shared/constants";
 import { useDataStore } from "./stores/data";
 import { useFiltersStore } from "./stores/filters";
 import { useGameStore } from "./stores/game";
@@ -19,7 +19,6 @@ import { useGameStore } from "./stores/game";
 const store = useGameStore();
 const data = useDataStore();
 const filters = useFiltersStore();
-const theme = THEME;
 
 onMounted(() => {
   void store.init();
@@ -38,15 +37,7 @@ watch(
 </script>
 
 <template>
-  <div
-    class="app"
-    :style="{
-      '--bg': theme.background,
-      '--panel': theme.panel,
-      '--fg': theme.text,
-      '--grid': theme.grid,
-    }"
-  >
+  <div class="app" :style="CSS_VARS">
     <aside class="left-pane">
       <GameSelect />
       <MatchMeta />
@@ -81,14 +72,16 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
 }
 
 .app {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) 3fr;
-  gap: 1px;
+  grid-template-columns: minmax(var(--left-pane-min), 1fr) 3fr;
+  gap: var(--pane-gap);
   background: var(--grid);
 }
 
@@ -96,7 +89,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding: 1.5rem;
+  padding: var(--pane-padding);
   background: var(--panel);
   overflow-y: auto;
 }
@@ -105,7 +98,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 1.5rem;
+  padding: var(--pane-padding);
   background: var(--bg);
   overflow-y: auto;
 }
@@ -118,7 +111,7 @@ body {
 
 .error {
   margin: 0;
-  color: #ef5350;
+  color: var(--danger);
   font-size: 0.85rem;
 }
 </style>

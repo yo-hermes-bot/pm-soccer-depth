@@ -123,8 +123,8 @@ function age(value: number | null): string {
 <style scoped>
 .metrics-table {
   background: var(--panel);
-  border: 1px solid rgba(230, 230, 230, 0.08);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -133,7 +133,7 @@ header {
   align-items: baseline;
   justify-content: space-between;
   padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid rgba(230, 230, 230, 0.06);
+  border-bottom: 1px solid var(--hover);
 }
 
 h2 {
@@ -153,6 +153,7 @@ h2 {
 }
 
 table {
+  font-family: var(--font-mono);
   width: 100%;
   border-collapse: collapse;
   font-size: 0.76rem;
@@ -164,7 +165,7 @@ th,
 td {
   padding: 0.38rem 0.7rem;
   text-align: right;
-  border-bottom: 1px solid rgba(230, 230, 230, 0.05);
+  border-bottom: 1px solid var(--hover);
 }
 
 thead th {
@@ -194,8 +195,8 @@ thead th {
 .badge {
   margin-left: 0.35rem;
   padding: 0.05rem 0.3rem;
-  border-radius: 4px;
-  background: rgba(239, 83, 80, 0.18);
+  border-radius: var(--radius-xs);
+  background: var(--danger-soft);
   color: #ef9a9a;
   font-size: 0.6rem;
   text-transform: uppercase;
@@ -203,12 +204,12 @@ thead th {
 }
 
 td.missing {
-  color: #ef5350;
+  color: var(--danger);
   opacity: 0.8;
 }
 
 tbody tr:hover {
-  background: rgba(230, 230, 230, 0.03);
+  background: var(--hover);
 }
 
 .age {

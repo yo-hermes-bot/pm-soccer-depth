@@ -45,15 +45,15 @@ function select(outcome: Outcome) {
 .outcome-toggle {
   display: inline-flex;
   padding: 2px;
-  border: 1px solid rgba(230, 230, 230, 0.16);
-  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
 }
 
 button {
   width: 1.9rem;
   padding: 0.25rem 0;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -63,7 +63,7 @@ button {
 }
 
 button:hover {
-  background: rgba(230, 230, 230, 0.08);
+  background: var(--border);
 }
 
 button.active {

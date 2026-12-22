@@ -70,6 +70,7 @@ function clock(iso: string): string {
 }
 
 .score {
+  font-family: var(--font-mono);
   margin: 0;
   font-size: 2rem;
   font-variant-numeric: tabular-nums;
