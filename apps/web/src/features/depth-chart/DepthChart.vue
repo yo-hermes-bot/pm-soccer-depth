@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { area, curveStepAfter, line, scaleLinear } from "d3";
+import { area, curveStepAfter, line, scaleLinear, scaleLog } from "d3";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { buildDepthSeries, medianDepth, toDepthBook } from "../../charts/depth";
-import { DEFAULT_DEPTH_DOMAIN_C, VENUE_COLORS } from "../../shared/constants";
+import { DEPTH_DOMAINS, VENUE_COLORS } from "../../shared/constants";
 import { useDataStore } from "../../stores/data";
 import { useDrillStore } from "../../stores/drill";
 import { useFiltersStore } from "../../stores/filters";
@@ -47,12 +47,18 @@ const mid = computed(() => {
   return data.rowAt(aggregateIndex.value, playback.t)?.mid_c ?? 50;
 });
 
+const domainConfig = computed(
+  () =>
+    DEPTH_DOMAINS.find((item) => item.key === filters.depthDomain) ??
+    DEPTH_DOMAINS[2],
+);
+
 const domain = computed<[number, number]>(() => {
+  const config = domainConfig.value;
+  if (config.fixed) return config.fixed;
   const m = mid.value;
-  return [
-    Math.max(0, m - DEFAULT_DEPTH_DOMAIN_C),
-    Math.min(100, m + DEFAULT_DEPTH_DOMAIN_C),
-  ];
+  const half = config.half ?? 15;
+  return [Math.max(0, m - half), Math.min(100, m + half)];
 });
 
 const books = computed(() => {
@@ -83,26 +89,34 @@ const x = computed(() =>
   scaleLinear().domain(domain.value).range([0, innerWidth.value]),
 );
 
-const medianMax = computed(() =>
-  Math.max(
-    0,
+const yDomain = computed<[number, number]>(() => {
+  const values: number[] = [
+    ...series.value.aggregate.map((point) => point.y),
     ...medians.value.flatMap((entry) =>
       [...entry.median.bid, ...entry.median.ask].filter(
         (value): value is number => value !== null,
       ),
     ),
-  ),
-);
+  ];
+  for (const band of series.value.bands) {
+    for (const point of band.points) values.push(point.upper - point.lower);
+  }
+  if (filters.depthLog) {
+    const positive = values.filter((value) => value > 0);
+    const max = Math.max(...positive, 1);
+    const min = positive.length ? Math.min(...positive) : 1;
+    return [Math.max(min / 2, 1e-3), max * 1.1];
+  }
+  return [0, Math.max(...values, 1) * 1.05];
+});
 
-const y = computed(() =>
-  scaleLinear()
-    .domain([
-      0,
-      Math.max(Math.max(series.value.maxY, medianMax.value) * 1.05, 1),
-    ])
+const y = computed(() => {
+  const scale = filters.depthLog ? scaleLog() : scaleLinear();
+  return scale
+    .domain(yDomain.value)
     .range([innerHeight, 0])
-    .nice(),
-);
+    .clamp(true);
+});
 
 const areaGen = area<{ x: number; lower: number; upper: number }>()
   .x((d) => x.value(d.x))
@@ -119,7 +133,15 @@ const bands = computed(() =>
   series.value.bands.map((band) => ({
     key: band.key,
     color: VENUE_COLORS[band.key] ?? "#888",
-    d: areaGen(band.points) ?? "",
+    area: !filters.depthLog,
+    d: filters.depthLog
+      ? (lineGen(
+          band.points.map((point) => ({
+            x: point.x,
+            y: point.upper - point.lower,
+          })),
+        ) ?? "")
+      : (areaGen(band.points) ?? ""),
   })),
 );
 
@@ -160,7 +182,36 @@ function fmtUsd(value: number): string {
   <figure class="depth">
     <figcaption>
       <span>Liquidity depth</span>
-      <span class="hint">{{ Math.round(domain[0]) }}c – {{ Math.round(domain[1]) }}c · stacked by venue, aggregate outline</span>
+      <div class="controls">
+        <button
+          type="button"
+          class="log-toggle"
+          :aria-pressed="filters.depthLog"
+          :class="{ active: filters.depthLog }"
+          title="Log scale: unstacked venue lines"
+          @click="filters.toggleLog()"
+        >
+          log
+        </button>
+        <select
+          :value="filters.depthDomain"
+          aria-label="Depth x domain"
+          @change="
+            filters.setDepthDomain(
+              ($event.target as HTMLSelectElement).value,
+              data.outcome,
+            )
+          "
+        >
+          <option
+            v-for="option in DEPTH_DOMAINS"
+            :key="option.key"
+            :value="option.key"
+          >
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
     </figcaption>
     <div ref="host" class="plot">
       <svg :width="width" :height="height" role="img" aria-label="Order book depth by venue">
@@ -179,9 +230,10 @@ function fmtUsd(value: number): string {
             v-for="band in bands"
             :key="band.key"
             :d="band.d"
-            :fill="band.color"
+            :fill="band.area ? band.color : 'none'"
             fill-opacity="0.5"
-            stroke="none"
+            :stroke="band.area ? 'none' : band.color"
+            stroke-width="1"
           />
           <path :d="aggregatePath" class="aggregate" />
           <path
@@ -251,6 +303,40 @@ figcaption {
   font-weight: 400;
   opacity: 0.5;
   font-size: 0.72rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.controls select {
+  padding: 0.15rem 0.35rem;
+  border: 1px solid rgba(230, 230, 230, 0.16);
+  border-radius: 5px;
+  background: #0f131c;
+  color: inherit;
+  font: inherit;
+  font-size: 0.7rem;
+}
+
+.log-toggle {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid rgba(230, 230, 230, 0.16);
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.log-toggle.active {
+  background: var(--fg);
+  color: var(--bg);
 }
 
 .plot {

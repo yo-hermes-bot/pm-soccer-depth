@@ -49,6 +49,25 @@ export const VENUE_COLORS: Record<string, string> = {
 
 export const DEFAULT_DEPTH_DOMAIN_C = 15;
 
+export interface DepthDomain {
+  key: string;
+  label: string;
+  /** Half width around the mid, or an absolute range. */
+  half?: number;
+  fixed?: [number, number];
+}
+
+export const DEPTH_DOMAINS: DepthDomain[] = [
+  { key: "5c", label: "±5c", half: 5 },
+  { key: "10c", label: "±10c", half: 10 },
+  { key: "15c", label: "±15c", half: 15 },
+  { key: "20c", label: "±20c", half: 20 },
+  { key: "full", label: "full [0:100]", fixed: [0, 100] },
+  { key: "bounded", label: "bounded [5:95]", fixed: [5, 95] },
+];
+
+export const DEFAULT_DEPTH_DOMAIN = "15c";
+
 /** Drill-down half window around a match event, in minutes. */
 export const DRILL_HALF_WINDOW_MIN = 10;
 

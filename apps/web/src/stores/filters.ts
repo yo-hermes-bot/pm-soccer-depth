@@ -1,12 +1,16 @@
 import { defineStore } from "pinia";
 
-import type { GameMeta, VenueMeta } from "../shared/types";
+import { DEFAULT_DEPTH_DOMAIN } from "../shared/constants";
+import type { GameMeta, Outcome, VenueMeta } from "../shared/types";
+import { useDataStore } from "./data";
 import { useGameStore } from "./game";
 
 interface FiltersState {
   order: string[];
   hidden: string[];
   initialized: string | null;
+  depthDomains: Record<string, string>;
+  depthLog: boolean;
 }
 
 export const useFiltersStore = defineStore("filters", {
@@ -14,8 +18,14 @@ export const useFiltersStore = defineStore("filters", {
     order: [],
     hidden: [],
     initialized: null,
+    depthDomains: {},
+    depthLog: false,
   }),
   getters: {
+    depthDomain(state): string {
+      const outcome = useDataStore().outcome;
+      return state.depthDomains[outcome] ?? DEFAULT_DEPTH_DOMAIN;
+    },
     teamVenues(state): VenueMeta[] {
       const meta = useGameStore().meta;
       if (!meta) return [];
@@ -68,9 +78,17 @@ export const useFiltersStore = defineStore("filters", {
       next.splice(to, 0, item);
       this.order = next;
     },
+    setDepthDomain(key: string, outcome: Outcome) {
+      this.depthDomains = { ...this.depthDomains, [outcome]: key };
+    },
+    toggleLog() {
+      this.depthLog = !this.depthLog;
+    },
     reset() {
       const meta = useGameStore().meta;
       this.initialized = null;
+      this.depthDomains = {};
+      this.depthLog = false;
       if (meta) this.init(meta);
     },
   },
