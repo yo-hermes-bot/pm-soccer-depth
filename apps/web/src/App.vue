@@ -1,18 +1,29 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, watch } from "vue";
 
+import DepthChart from "./features/depth-chart/DepthChart.vue";
 import GameSelect from "./features/game-select/GameSelect.vue";
 import MatchMeta from "./features/match-meta/MatchMeta.vue";
 import PlaybackBar from "./features/playback/PlaybackBar.vue";
 import { THEME } from "./shared/constants";
+import { useDataStore } from "./stores/data";
 import { useGameStore } from "./stores/game";
 
 const store = useGameStore();
+const data = useDataStore();
 const theme = THEME;
 
 onMounted(() => {
   void store.init();
 });
+
+watch(
+  () => store.meta,
+  (meta) => {
+    if (meta) void data.load(meta.game, data.outcome);
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -33,7 +44,7 @@ onMounted(() => {
     </aside>
     <section class="right-pane">
       <PlaybackBar />
-      <p class="muted">Charts land here.</p>
+      <DepthChart />
     </section>
   </div>
 </template>

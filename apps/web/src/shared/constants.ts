@@ -33,3 +33,18 @@ export const PHASE_COLORS = {
   halfTime: "rgba(42, 47, 58, 0.85)",
   secondHalf: "rgba(38, 166, 154, 0.22)",
 } as const;
+
+/** Okabe–Ito, colorblind-safe; aggregate is dashed white. */
+export const VENUE_COLORS: Record<string, string> = {
+  polymarket: "#0072B2",
+  hyperliquid: "#009E73",
+  pascal: "#E69F00",
+  magicmarkets: "#D55E00",
+  predictfun: "#56B4E9",
+  sxbet: "#CC79A7",
+  limitless: "#F0E442",
+  pred: "#999999",
+  all: "#FFFFFF",
+};
+
+export const DEFAULT_DEPTH_DOMAIN_C = 15;

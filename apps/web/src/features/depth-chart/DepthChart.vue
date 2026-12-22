@@ -1,0 +1,252 @@
+<script setup lang="ts">
+import { area, curveStepAfter, line, scaleLinear } from "d3";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+
+import { buildDepthSeries, toDepthBook } from "../../charts/depth";
+import { DEFAULT_DEPTH_DOMAIN_C, VENUE_COLORS } from "../../shared/constants";
+import { useDataStore } from "../../stores/data";
+import { useGameStore } from "../../stores/game";
+import { usePlaybackStore } from "../../stores/playback";
+
+const game = useGameStore();
+const data = useDataStore();
+const playback = usePlaybackStore();
+
+const host = ref<HTMLElement | null>(null);
+const width = ref(800);
+const height = 340;
+
+let observer: ResizeObserver | null = null;
+onMounted(() => {
+  if (!host.value) return;
+  observer = new ResizeObserver((entries) => {
+    width.value = Math.max(entries[0].contentRect.width, 240);
+  });
+  observer.observe(host.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
+
+const margin = { top: 14, right: 14, bottom: 26, left: 46 };
+const innerWidth = computed(() => width.value - margin.left - margin.right);
+const innerHeight = height - margin.top - margin.bottom;
+
+const venues = computed(() =>
+  (game.meta?.venues ?? []).filter((venue) => venue.slug !== "all"),
+);
+
+const aggregateIndex = computed(
+  () => game.meta?.venues.find((venue) => venue.slug === "all")?.index ?? null,
+);
+
+const mid = computed(() => {
+  if (aggregateIndex.value === null) return 50;
+  return data.rowAt(aggregateIndex.value, playback.t)?.mid_c ?? 50;
+});
+
+const domain = computed<[number, number]>(() => {
+  const m = mid.value;
+  return [
+    Math.max(0, m - DEFAULT_DEPTH_DOMAIN_C),
+    Math.min(100, m + DEFAULT_DEPTH_DOMAIN_C),
+  ];
+});
+
+const books = computed(() => {
+  const out = [];
+  for (const venue of venues.value) {
+    const row = data.rowAt(venue.index, playback.t);
+    if (row) out.push(toDepthBook(venue.slug, row));
+  }
+  return out;
+});
+
+const series = computed(() =>
+  buildDepthSeries(books.value, mid.value, domain.value),
+);
+
+const x = computed(() =>
+  scaleLinear().domain(domain.value).range([0, innerWidth.value]),
+);
+
+const y = computed(() =>
+  scaleLinear()
+    .domain([0, Math.max(series.value.maxY * 1.05, 1)])
+    .range([innerHeight, 0])
+    .nice(),
+);
+
+const areaGen = area<{ x: number; lower: number; upper: number }>()
+  .x((d) => x.value(d.x))
+  .y0((d) => y.value(d.lower))
+  .y1((d) => y.value(d.upper))
+  .curve(curveStepAfter);
+
+const lineGen = line<{ x: number; y: number }>()
+  .x((d) => x.value(d.x))
+  .y((d) => y.value(d.y))
+  .curve(curveStepAfter);
+
+const bands = computed(() =>
+  series.value.bands.map((band) => ({
+    key: band.key,
+    color: VENUE_COLORS[band.key] ?? "#888",
+    d: areaGen(band.points) ?? "",
+  })),
+);
+
+const aggregatePath = computed(() => lineGen(series.value.aggregate) ?? "");
+
+const xTicks = computed(() =>
+  x.value.ticks(6).map((value) => ({ value, x: x.value(value) })),
+);
+
+const yTicks = computed(() =>
+  y.value.ticks(4).map((value) => ({ value, y: y.value(value) })),
+);
+
+function fmtUsd(value: number): string {
+  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `$${(value / 1_000).toFixed(0)}k`;
+  return `$${value.toFixed(0)}`;
+}
+</script>
+
+<template>
+  <figure class="depth">
+    <figcaption>
+      <span>Liquidity depth</span>
+      <span class="hint">{{ Math.round(domain[0]) }}c – {{ Math.round(domain[1]) }}c · stacked by venue, aggregate outline</span>
+    </figcaption>
+    <div ref="host" class="plot">
+      <svg :width="width" :height="height" role="img" aria-label="Order book depth by venue">
+        <g :transform="`translate(${margin.left},${margin.top})`">
+          <g class="grid">
+            <line
+              v-for="tick in yTicks"
+              :key="`gy-${tick.value}`"
+              :x1="0"
+              :x2="innerWidth"
+              :y1="tick.y"
+              :y2="tick.y"
+            />
+          </g>
+          <path
+            v-for="band in bands"
+            :key="band.key"
+            :d="band.d"
+            :fill="band.color"
+            fill-opacity="0.5"
+            stroke="none"
+          />
+          <path :d="aggregatePath" class="aggregate" />
+          <line
+            class="mid"
+            :x1="x(mid)"
+            :x2="x(mid)"
+            :y1="0"
+            :y2="innerHeight"
+          />
+          <g class="axis-x">
+            <g v-for="tick in xTicks" :key="`x-${tick.value}`" :transform="`translate(${tick.x},0)`">
+              <line :y1="innerHeight" :y2="innerHeight + 4" />
+              <text :y="innerHeight + 16" text-anchor="middle">{{ tick.value }}c</text>
+            </g>
+          </g>
+          <g class="axis-y">
+            <text
+              v-for="tick in yTicks"
+              :key="`y-${tick.value}`"
+              :x="-8"
+              :y="tick.y"
+              text-anchor="end"
+              dominant-baseline="middle"
+            >
+              {{ fmtUsd(tick.value) }}
+            </text>
+          </g>
+        </g>
+      </svg>
+      <p v-if="books.length === 0" class="empty">No book at this second.</p>
+    </div>
+  </figure>
+</template>
+
+<style scoped>
+.depth {
+  margin: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid rgba(230, 230, 230, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(230, 230, 230, 0.06);
+}
+
+.hint {
+  font-weight: 400;
+  opacity: 0.5;
+  font-size: 0.72rem;
+}
+
+.plot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+svg {
+  display: block;
+}
+
+.grid line {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.aggregate {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+
+.mid {
+  stroke: rgba(230, 230, 230, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.axis-x line {
+  stroke: rgba(230, 230, 230, 0.3);
+}
+
+.axis-x text,
+.axis-y text {
+  fill: var(--fg);
+  opacity: 0.55;
+  font-size: 10px;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.5;
+}
+</style>

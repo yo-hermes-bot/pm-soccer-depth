@@ -53,3 +53,35 @@ export interface GameMeta {
   events: EventMeta[];
   warnings: string[];
 }
+
+/** One row of data/processed/<game>/<outcome>.parquet. */
+export interface ProcessedRow {
+  t: number;
+  venue: number;
+  mid_c: number | null;
+  best_bid_c: number | null;
+  best_ask_c: number | null;
+  spread_10_c: number | null;
+  buy_slip_10_c: number | null;
+  buy_slip_100_c: number | null;
+  buy_slip_1000_c: number | null;
+  sell_slip_10_c: number | null;
+  sell_slip_100_c: number | null;
+  sell_slip_1000_c: number | null;
+  liq_5c_usd: number | null;
+  bid_px_micros: number[] | null;
+  bid_sz_micros: number[] | null;
+  ask_px_micros: number[] | null;
+  ask_sz_micros: number[] | null;
+}
+
+export interface BookLevel {
+  price: number;
+  size: number;
+}
+
+export interface VenueBook {
+  venue: string;
+  bids: BookLevel[];
+  asks: BookLevel[];
+}
