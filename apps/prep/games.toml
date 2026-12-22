@@ -1,0 +1,21 @@
+# Games in scope for the prep pipeline.
+# Paths are relative to the repository root.
+# team ids resolved once from the PL match data (teamId is the only team field
+# in the timeline JSON); cross-checked against the final score in meta.json.
+[games.man-city-vs-hull]
+ingest_config = "data/ingest_config/man-city-vs-hull.toml"
+match_id = 2645352
+timeline = "data/timeline/2645352/manchester-city-vs-hull-city.json"
+home_team = "Manchester City"
+away_team = "Hull City"
+home_team_id = "43"
+away_team_id = "88"
+
+[games.liverpool-vs-tottenham]
+ingest_config = "data/ingest_config/liverpool-vs-tottenham.toml"
+match_id = 2645351
+timeline = "data/timeline/2645351/liverpool-vs-tottenham-hotspur.json"
+home_team = "Liverpool"
+away_team = "Tottenham Hotspur"
+home_team_id = "14"
+away_team_id = "6"

@@ -1,0 +1,27 @@
+{
+  "name": "web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "d3": "^7.9.2",
+    "hyparquet": "^1.35.3",
+    "hyparquet-compressors": "^1.1.5",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "typescript": "5",
+    "vite": "^8.4.5",
+    "vue-tsc": "^3.4.4"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "games": [
+    {
+      "slug": "man-city-vs-hull",
+      "match_id": 2645352,
+      "home_team": "Manchester City",
+      "away_team": "Hull City"
+    },
+    {
+      "slug": "liverpool-vs-tottenham",
+      "match_id": 2645351,
+      "home_team": "Liverpool",
+      "away_team": "Tottenham Hotspur"
+    }
+  ]
+}
