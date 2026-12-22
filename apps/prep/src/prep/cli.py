@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -119,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
             games = GamesConfig([games.get(args.game)])
         outcomes = (args.outcome,) if args.outcome else ("home", "draw", "away")
         all_ok = True
+        built = []
         for game in games.games:
             timeline = load_timeline(game.timeline)
             window, frames, audit = build_game(
@@ -152,7 +154,19 @@ def main(argv: list[str] | None = None) -> int:
                     print(format_samples(frames[first], args.sample))
             else:
                 paths = write_game(args.out, game, window, frames, meta)
+                built.append(
+                    {
+                        "slug": game.slug,
+                        "match_id": game.match_id,
+                        "home_team": game.home_team,
+                        "away_team": game.away_team,
+                    }
+                )
                 print(f"  wrote {len(paths)} files under {args.out}/{game.slug}")
+        if not args.dry_run and built:
+            index_path = Path(args.out) / "index.json"
+            index_path.write_text(json.dumps({"games": built}, indent=2) + "\n")
+            print(f"  wrote {index_path}")
         return 0 if all_ok else 1
     parser.error(f"command {args.command!r} is not implemented yet")
     return 2

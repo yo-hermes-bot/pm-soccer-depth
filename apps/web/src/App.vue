@@ -1,23 +1,39 @@
 <script setup lang="ts">
-import { THEME } from "./shared/constants";
+import { onMounted } from "vue";
 
+import GameSelect from "./features/game-select/GameSelect.vue";
+import MatchMeta from "./features/match-meta/MatchMeta.vue";
+import { THEME } from "./shared/constants";
+import { useGameStore } from "./stores/game";
+
+const store = useGameStore();
 const theme = THEME;
+
+onMounted(() => {
+  void store.init();
+});
 </script>
 
 <template>
-  <main class="shell" :style="{ '--bg': theme.background, '--fg': theme.text }">
-    <header class="masthead">
-      <p class="eyebrow">Premier League · prediction markets</p>
-      <h1>Soccer depth visualizer</h1>
-      <p class="lede">
-        Order book depth replay for two matches, synchronised with the match
-        timeline.
-      </p>
-    </header>
-    <section class="placeholder">
-      <p>The replay workspace is being assembled.</p>
+  <div
+    class="app"
+    :style="{
+      '--bg': theme.background,
+      '--panel': theme.panel,
+      '--fg': theme.text,
+      '--grid': theme.grid,
+    }"
+  >
+    <aside class="left-pane">
+      <GameSelect />
+      <MatchMeta />
+      <p v-if="store.error" class="error">{{ store.error }}</p>
+      <p v-else-if="store.loading" class="muted">Loading…</p>
+    </aside>
+    <section class="right-pane">
+      <p class="muted">Playback and charts land here.</p>
     </section>
-  </main>
+  </div>
 </template>
 
 <style>
@@ -38,41 +54,39 @@ body {
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
-.shell {
-  min-height: 100%;
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 3fr;
+  gap: 1px;
+  background: var(--grid);
+}
+
+.left-pane {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  padding: 3rem clamp(1.5rem, 6vw, 5rem);
-  box-sizing: border-box;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--panel);
+  overflow-y: auto;
 }
 
-.masthead h1 {
-  margin: 0.35rem 0 0.75rem;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  letter-spacing: -0.03em;
-}
-
-.eyebrow {
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  font-size: 0.72rem;
-  opacity: 0.6;
-}
-
-.lede {
-  max-width: 46ch;
-  margin: 0;
-  opacity: 0.75;
-}
-
-.placeholder {
-  flex: 1;
+.right-pane {
   display: grid;
   place-items: center;
-  border: 1px dashed rgba(230, 230, 230, 0.18);
-  border-radius: 12px;
-  opacity: 0.6;
+  padding: 1.5rem;
+  background: var(--bg);
+}
+
+.muted {
+  margin: 0;
+  opacity: 0.55;
+  font-size: 0.85rem;
+}
+
+.error {
+  margin: 0;
+  color: #ef5350;
+  font-size: 0.85rem;
 }
 </style>

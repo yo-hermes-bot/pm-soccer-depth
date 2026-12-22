@@ -12,3 +12,8 @@ export const THEME = {
 } as const;
 
 export type Theme = typeof THEME;
+
+/** Base URL of the committed prep output (served by the vite plugin). */
+export const DATA_BASE = "/data/processed";
+
+export const DEFAULT_OUTCOME = "home" as const;
