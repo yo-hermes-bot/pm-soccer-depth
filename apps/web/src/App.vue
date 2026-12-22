@@ -3,6 +3,7 @@ import { onMounted } from "vue";
 
 import GameSelect from "./features/game-select/GameSelect.vue";
 import MatchMeta from "./features/match-meta/MatchMeta.vue";
+import PlaybackBar from "./features/playback/PlaybackBar.vue";
 import { THEME } from "./shared/constants";
 import { useGameStore } from "./stores/game";
 
@@ -31,7 +32,8 @@ onMounted(() => {
       <p v-else-if="store.loading" class="muted">Loading…</p>
     </aside>
     <section class="right-pane">
-      <p class="muted">Playback and charts land here.</p>
+      <PlaybackBar />
+      <p class="muted">Charts land here.</p>
     </section>
   </div>
 </template>
@@ -72,10 +74,12 @@ body {
 }
 
 .right-pane {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   padding: 1.5rem;
   background: var(--bg);
+  overflow: hidden;
 }
 
 .muted {

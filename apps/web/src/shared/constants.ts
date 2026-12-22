@@ -17,3 +17,19 @@ export type Theme = typeof THEME;
 export const DATA_BASE = "/data/processed";
 
 export const DEFAULT_OUTCOME = "home" as const;
+
+/** Match seconds per real second. */
+export const SPEEDS = [10, 50, 100, 300, 1000] as const;
+export const DEFAULT_SPEED = 100;
+
+export const MARKER_COLORS = {
+  goal: "#FFFFFF",
+  yellow: "#F0C808",
+  red: "#EF5350",
+} as const;
+
+export const PHASE_COLORS = {
+  firstHalf: "rgba(38, 166, 154, 0.22)",
+  halfTime: "rgba(42, 47, 58, 0.85)",
+  secondHalf: "rgba(38, 166, 154, 0.22)",
+} as const;
