@@ -1,0 +1,586 @@
+{
+  "game": "man-city-vs-hull",
+  "match_id": 2645352,
+  "home_team": "Manchester City",
+  "away_team": "Hull City",
+  "date": "2026-12-19",
+  "kickoff": "2026-12-19T15:01:42.735Z",
+  "fulltime": "2026-12-19T16:58:57.072Z",
+  "window_start": "2026-12-19T14:35:59.000Z",
+  "window_end": "2026-12-19T17:01:20.000Z",
+  "n_seconds": 8721,
+  "final_score": {
+    "home": 2,
+    "away": 1
+  },
+  "venues": [
+    {
+      "index": 0,
+      "slug": "polymarket",
+      "label": "Polymarket",
+      "low_data": false,
+      "instruments": {
+        "home": "918032195363338567921974452582014188270335212464016458121920100896803389440",
+        "draw": "918032195363338567921974452582014188270335212464016458121920100896803389696",
+        "away": "918032195363338567921974452582014188270335212464016458121920100896803389952"
+      },
+      "notes": []
+    },
+    {
+      "index": 1,
+      "slug": "hyperliquid",
+      "label": "Hyperliquid",
+      "low_data": false,
+      "instruments": {
+        "home": "#715620",
+        "draw": "#715630",
+        "away": "#715640"
+      },
+      "notes": []
+    },
+    {
+      "index": 2,
+      "slug": "pascal",
+      "label": "Pascal",
+      "low_data": false,
+      "instruments": {
+        "home": "EPL_26DEC19_MCIHUL_ML.MCI",
+        "draw": "EPL_26DEC19_MCIHUL_ML.DRAW",
+        "away": "EPL_26DEC19_MCIHUL_ML.HUL"
+      },
+      "notes": []
+    },
+    {
+      "index": 3,
+      "slug": "magicmarkets",
+      "label": "MagicMarkets",
+      "low_data": false,
+      "instruments": {
+        "home": "fb:2026-12-19,52,42:for,h",
+        "draw": "fb:2026-12-19,52,42:for,d",
+        "away": "fb:2026-12-19,52,42:for,a"
+      },
+      "notes": [
+        "Yes/No pair mid != $1"
+      ]
+    },
+    {
+      "index": 4,
+      "slug": "predictfun",
+      "label": "PredictFun",
+      "low_data": false,
+      "instruments": {
+        "home": "5181593",
+        "draw": "5181597",
+        "away": "5181598"
+      },
+      "notes": []
+    },
+    {
+      "index": 5,
+      "slug": "sxbet",
+      "label": "SXBet",
+      "low_data": false,
+      "instruments": {
+        "home": "0x06520bc4d09ed9784297d5c17eb564cbfe5a45e7b34dc0c206f8fc5fd80db882",
+        "draw": "0xef35e6c539e5bd4dbea3573c124c691b5e0508428b7214001bf108f009d23fa6",
+        "away": "0x03910bb9e092887df846923fd097c8b543d9b7289a4c40265b6d0808690c64fb"
+      },
+      "notes": [
+        "ts_exchange_ms missing, using ts_recv_ms"
+      ]
+    },
+    {
+      "index": 6,
+      "slug": "limitless",
+      "label": "Limitless",
+      "low_data": true,
+      "instruments": {
+        "home": "manchester-city-1797238819511",
+        "away": "hull-city-1797238819521"
+      },
+      "notes": [
+        "low data (7 active seconds)",
+        "draw market not ingested"
+      ]
+    },
+    {
+      "index": 7,
+      "slug": "pred",
+      "label": "Pred",
+      "low_data": true,
+      "instruments": {
+        "home": "0x6f3b564950b341e9472d382ab5e52a28fabb50da3a77b4355d9c22b5558dbd00",
+        "draw": "0x6f3b564950b341e9472d382ab5e52a28fabb50da3a77b4355d9c22b5558dbd01",
+        "away": "0x6f3b564950b341e9472d382ab5e52a28fabb50da3a77b4355d9c22b5558dbd02"
+      },
+      "notes": [
+        "low data (1 active seconds)"
+      ]
+    },
+    {
+      "index": 8,
+      "slug": "all",
+      "label": "Aggregate",
+      "low_data": false,
+      "instruments": {},
+      "notes": [
+        "merged book across all venues"
+      ]
+    }
+  ],
+  "team_names": {
+    "43": "Manchester City",
+    "88": "Hull City"
+  },
+  "events": [
+    {
+      "ts_iso": "2026-12-19T13:50:27.170Z",
+      "t_sec": -2732,
+      "minute": 0,
+      "period": "16",
+      "type": "LINEUP_CONFIRMED",
+      "tag": "lineup",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Lineup confirmed",
+      "player_id": null
+    },
+    {
+      "ts_iso": "2026-12-19T15:01:42.735Z",
+      "t_sec": 1543,
+      "minute": 0,
+      "period": "1",
+      "type": "FIRST_HALF_START",
+      "tag": "phase",
+      "team_id": null,
+      "team_name": null,
+      "side": null,
+      "label": "Kick-off",
+      "player_id": null
+    },
+    {
+      "ts_iso": "2026-12-19T15:36:24.393Z",
+      "t_sec": 3625,
+      "minute": 34,
+      "period": "1",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Yellow card",
+      "player_id": "243951"
+    },
+    {
+      "ts_iso": "2026-12-19T15:42:34.975Z",
+      "t_sec": 3995,
+      "minute": 40,
+      "period": "1",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Yellow card",
+      "player_id": "496181"
+    },
+    {
+      "ts_iso": "2026-12-19T15:42:58.469Z",
+      "t_sec": 4019,
+      "minute": 41,
+      "period": "1",
+      "type": "GOAL",
+      "tag": "goals",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Goal",
+      "player_id": "223094"
+    },
+    {
+      "ts_iso": "2026-12-19T15:51:47.753Z",
+      "t_sec": 4548,
+      "minute": 50,
+      "period": "1",
+      "type": "FIRST_HALF_END",
+      "tag": "phase",
+      "team_id": null,
+      "team_name": null,
+      "side": null,
+      "label": "Half-time",
+      "player_id": null
+    },
+    {
+      "ts_iso": "2026-12-19T16:07:33.901Z",
+      "t_sec": 5494,
+      "minute": 45,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "193278"
+    },
+    {
+      "ts_iso": "2026-12-19T16:07:33.902Z",
+      "t_sec": 5494,
+      "minute": 45,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "597462"
+    },
+    {
+      "ts_iso": "2026-12-19T16:07:34.001Z",
+      "t_sec": 5495,
+      "minute": 45,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "243951"
+    },
+    {
+      "ts_iso": "2026-12-19T16:07:34.002Z",
+      "t_sec": 5495,
+      "minute": 45,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "626751"
+    },
+    {
+      "ts_iso": "2026-12-19T16:07:55.894Z",
+      "t_sec": 5516,
+      "minute": 45,
+      "period": "2",
+      "type": "SECOND_HALF_START",
+      "tag": "phase",
+      "team_id": null,
+      "team_name": null,
+      "side": null,
+      "label": "Second half",
+      "player_id": null
+    },
+    {
+      "ts_iso": "2026-12-19T16:17:13.987Z",
+      "t_sec": 6074,
+      "minute": 54,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Yellow card",
+      "player_id": "473284"
+    },
+    {
+      "ts_iso": "2026-12-19T16:27:25.146Z",
+      "t_sec": 6686,
+      "minute": 64,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Yellow card",
+      "player_id": "171314"
+    },
+    {
+      "ts_iso": "2026-12-19T16:35:33.514Z",
+      "t_sec": 7174,
+      "minute": 72,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Yellow card",
+      "player_id": "108416"
+    },
+    {
+      "ts_iso": "2026-12-19T16:36:00.211Z",
+      "t_sec": 7201,
+      "minute": 73,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "101282"
+    },
+    {
+      "ts_iso": "2026-12-19T16:36:00.212Z",
+      "t_sec": 7201,
+      "minute": 73,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "490884"
+    },
+    {
+      "ts_iso": "2026-12-19T16:38:55.278Z",
+      "t_sec": 7376,
+      "minute": 75,
+      "period": "2",
+      "type": "GOAL",
+      "tag": "goals",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Goal",
+      "player_id": "223094"
+    },
+    {
+      "ts_iso": "2026-12-19T16:40:04.605Z",
+      "t_sec": 7445,
+      "minute": 77,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "440993"
+    },
+    {
+      "ts_iso": "2026-12-19T16:40:04.606Z",
+      "t_sec": 7445,
+      "minute": 77,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "437730"
+    },
+    {
+      "ts_iso": "2026-12-19T16:40:07.601Z",
+      "t_sec": 7448,
+      "minute": 77,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "448047"
+    },
+    {
+      "ts_iso": "2026-12-19T16:40:07.602Z",
+      "t_sec": 7448,
+      "minute": 77,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "472769"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:21.201Z",
+      "t_sec": 7762,
+      "minute": 82,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "496181"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:21.202Z",
+      "t_sec": 7762,
+      "minute": 82,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "160817"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:22.208Z",
+      "t_sec": 7763,
+      "minute": 82,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "108416"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:22.209Z",
+      "t_sec": 7763,
+      "minute": 82,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "462635"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:29.347Z",
+      "t_sec": 7770,
+      "minute": 82,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "215379"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:29.348Z",
+      "t_sec": 7770,
+      "minute": 82,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "637238"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:47.999Z",
+      "t_sec": 7788,
+      "minute": 82,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "171314"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:48Z",
+      "t_sec": 7789,
+      "minute": 82,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "465351"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:59.824Z",
+      "t_sec": 7800,
+      "minute": 83,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "466052"
+    },
+    {
+      "ts_iso": "2026-12-19T16:45:59.825Z",
+      "t_sec": 7800,
+      "minute": 83,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "209244"
+    },
+    {
+      "ts_iso": "2026-12-19T16:48:33.056Z",
+      "t_sec": 7954,
+      "minute": 85,
+      "period": "2",
+      "type": "GOAL",
+      "tag": "goals",
+      "team_id": "88",
+      "team_name": "Hull City",
+      "side": "away",
+      "label": "Goal",
+      "player_id": "626751"
+    },
+    {
+      "ts_iso": "2026-12-19T16:57:49.233Z",
+      "t_sec": 8510,
+      "minute": 94,
+      "period": "2",
+      "type": "GOAL_DISALLOWED",
+      "tag": "disallowed goals",
+      "team_id": "43",
+      "team_name": "Manchester City",
+      "side": "home",
+      "label": "Goal disallowed",
+      "player_id": "637238"
+    },
+    {
+      "ts_iso": "2026-12-19T16:58:57.072Z",
+      "t_sec": 8578,
+      "minute": 96,
+      "period": "2",
+      "type": "SECOND_HALF_END",
+      "tag": "phase",
+      "team_id": null,
+      "team_name": null,
+      "side": null,
+      "label": "Full-time",
+      "player_id": null
+    }
+  ],
+  "warnings": [
+    "limitless: draw market not ingested",
+    "low data (hidden by default on the web): limitless, pred",
+    "ts_exchange_ms missing, using ts_recv_ms: sxbet",
+    "timeline: disallowed goal at 94' has no GOAL to reconcile (score unaffected)"
+  ]
+}

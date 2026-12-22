@@ -99,12 +99,27 @@ def game_window(
     )
 
 
+def null_frame(window: Window, venue: str) -> pl.DataFrame:
+    """A full-grid row set with no book (venue configured but never seen)."""
+    return pl.DataFrame(
+        {
+            "t": pl.int_range(0, window.n_seconds, eager=True, dtype=pl.Int32),
+            "venue": pl.lit(venue, dtype=pl.String),
+            **{c: pl.lit(None, dtype=pl.Float32).alias(c) for c in METRIC_COLUMNS},
+            **{
+                c: pl.lit(None, dtype=pl.List(pl.Int64)).alias(c)
+                for c in DEPTH_OUT_COLUMNS
+            },
+        }
+    )
+
+
 def build_game(
     game: GameConfig,
     parquet_dir: str,
     outcomes: tuple[str, ...] = OUTCOMES,
     venues: list[str] | None = None,
-) -> tuple[Window, dict[str, pl.DataFrame]]:
+) -> tuple[Window, dict[str, pl.DataFrame], pl.DataFrame]:
     """Build every requested outcome for one game, one venue at a time."""
     one_game = GamesConfig([game])
     timeline = load_timeline(game.timeline)
@@ -124,6 +139,11 @@ def build_game(
         for outcome in outcomes:
             depth = load_depth(game, parquet_dir, venue, outcome)
             if depth.height == 0:
+                configured = any(
+                    s.venue == venue and s.outcome == outcome for s in game.specs
+                )
+                if configured:
+                    parts[outcome].append(null_frame(window, venue))
                 continue
             rows = bucket(depth)
             del depth
@@ -140,4 +160,4 @@ def build_game(
         if all_frame.height:
             frame = pl.concat([frame, all_frame], how="vertical_relaxed")
         result[outcome] = frame.sort(["venue", "t"])
-    return window, result
+    return window, result, flat.audit

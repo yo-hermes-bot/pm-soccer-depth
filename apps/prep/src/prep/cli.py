@@ -108,29 +108,52 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "build":
         from .config import GamesConfig, load_games
+        from .output import build_meta, derive_score, write_game
         from .pipeline import build_game
-        from .report import format_samples
+        from .report import format_samples, game_warnings
+        from .timeline import load_timeline
+        from .validate import validate_outcome
 
         games = load_games(args.games)
         if args.game:
             games = GamesConfig([games.get(args.game)])
-        outcomes = (args.outcome,) if args.outcome else None
+        outcomes = (args.outcome,) if args.outcome else ("home", "draw", "away")
+        all_ok = True
         for game in games.games:
-            window, frames = build_game(
-                game,
-                args.parquet,
-                outcomes=outcomes or ("home", "draw", "away"),
+            timeline = load_timeline(game.timeline)
+            window, frames, audit = build_game(
+                game, args.parquet, outcomes=outcomes
             )
+            score, score_warnings = derive_score(timeline, game)
+            warnings = game_warnings(game, audit) + score_warnings
+            reports = []
             for outcome, frame in frames.items():
-                if args.dry_run:
-                    print(
-                        f"# {game.slug} / {outcome}: {frame.height} rows, "
-                        f"{window.n_seconds} seconds x {frame['venue'].n_unique()} venues"
-                    )
-                    print(format_samples(frame, args.sample))
-                else:
-                    raise NotImplementedError("writing processed data lands in T5")
-        return 0
+                report = validate_outcome(
+                    outcome,
+                    frame,
+                    window.n_seconds,
+                    frame["venue"].n_unique(),
+                )
+                reports.append(report)
+                all_ok = all_ok and report.ok
+                warnings.extend(f"{outcome}: {p}" for p in report.problems)
+            meta = build_meta(
+                game, timeline, window, frames, audit, score, warnings
+            )
+            print(
+                f"# {game.slug}  match {game.match_id}  {window.n_seconds}s  "
+                f"{game.home_team} {score['home']}-{score['away']} {game.away_team}"
+            )
+            for report in reports:
+                print("  " + report.summary())
+            if args.dry_run:
+                if frames:
+                    first = next(iter(frames))
+                    print(format_samples(frames[first], args.sample))
+            else:
+                paths = write_game(args.out, game, window, frames, meta)
+                print(f"  wrote {len(paths)} files under {args.out}/{game.slug}")
+        return 0 if all_ok else 1
     parser.error(f"command {args.command!r} is not implemented yet")
     return 2
 

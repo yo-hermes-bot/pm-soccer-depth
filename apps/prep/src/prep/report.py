@@ -22,6 +22,34 @@ def _venue_order(venue: str) -> int:
     return VENUES.index(venue) if venue in VENUES else len(VENUES)
 
 
+def game_warnings(game: GamesConfig | object, audit: pl.DataFrame) -> list[str]:
+    slug = game.slug  # type: ignore[attr-defined]
+    rows = audit.filter(pl.col("game") == slug).to_dicts()
+    present = {(r["venue"], r["outcome"]) for r in rows}
+    warnings = []
+    for venue in VENUES:
+        if not any(v == venue for v, _ in present):
+            continue
+        missing = [o for o in OUTCOMES if (venue, o) not in present]
+        if missing:
+            warnings.append(f"{venue}: {', '.join(missing)} market not ingested")
+    low = sorted(
+        {
+            r["venue"]
+            for r in rows
+            if (r["active_seconds"] or 0) < LOW_DATA_MIN_ACTIVE_SECONDS
+        }
+    )
+    if low:
+        warnings.append(f"low data (hidden by default on the web): {', '.join(low)}")
+    fallback = sorted({r["venue"] for r in rows if (r["ts_fallback_rows"] or 0) > 0})
+    if fallback:
+        warnings.append(
+            f"ts_exchange_ms missing, using ts_recv_ms: {', '.join(fallback)}"
+        )
+    return warnings
+
+
 def format_inspect(games: GamesConfig, audit: pl.DataFrame) -> str:
     pair_venues = {
         spec.venue for game in games.games for spec in game.specs if spec.yes_rule == YES_PAIR
@@ -49,9 +77,7 @@ def format_inspect(games: GamesConfig, audit: pl.DataFrame) -> str:
         sub = audit.filter(pl.col("game") == game.slug)
         rows = sub.to_dicts()
         rows.sort(key=lambda r: (_venue_order(r["venue"]), OUTCOMES.index(r["outcome"])))
-        present: set[tuple[str, str]] = set()
         for row in rows:
-            present.add((row["venue"], row["outcome"]))
             flags = []
             active = row["active_seconds"] or 0
             if active < LOW_DATA_MIN_ACTIVE_SECONDS:
@@ -79,32 +105,10 @@ def format_inspect(games: GamesConfig, audit: pl.DataFrame) -> str:
                 f"{', '.join(flags)}"
             )
 
-        warnings = []
-        for venue in VENUES:
-            if not any(v == venue for v, _ in present):
-                continue
-            missing = [o for o in OUTCOMES if (venue, o) not in present]
-            if missing:
-                warnings.append(
-                    f"{venue}: {', '.join(missing)} market not ingested"
-                )
-        low = sorted(
-            {
-                r["venue"]
-                for r in rows
-                if (r["active_seconds"] or 0) < LOW_DATA_MIN_ACTIVE_SECONDS
-            }
-        )
-        if low:
-            warnings.append(f"low data (hidden by default on the web): {', '.join(low)}")
-        fallback = sorted({r["venue"] for r in rows if (r["ts_fallback_rows"] or 0) > 0})
-        if fallback:
-            warnings.append(
-                f"ts_exchange_ms missing, using ts_recv_ms: {', '.join(fallback)}"
-            )
-        if warnings:
+        warning_lines = game_warnings(game, audit)
+        if warning_lines:
             lines.append("  warnings:")
-            lines.extend(f"    - {w}" for w in warnings)
+            lines.extend(f"    - {w}" for w in warning_lines)
         lines.append("")
 
     total_rows = int(audit["yes_rows"].sum() or 0)
