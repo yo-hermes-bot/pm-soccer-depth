@@ -17,6 +17,77 @@ from .timeline import load_timeline
 VALUE_COLUMNS = list(METRIC_COLUMNS) + list(DEPTH_OUT_COLUMNS)
 
 
+def aggregate(frame: pl.DataFrame) -> pl.DataFrame:
+    """Merge every venue's book per second into the ``all`` pseudo-venue."""
+    from .config import AGGREGATE
+    from .metrics import book_metrics
+
+    depth = frame.filter(pl.col("venue") != AGGREGATE)
+    bids = (
+        depth.select(
+            "t",
+            pl.col("bid_px_micros").alias("px"),
+            pl.col("bid_sz_micros").alias("sz"),
+        )
+        .explode(["px", "sz"])
+        .drop_nulls()
+        .group_by(["t", "px"])
+        .agg(pl.col("sz").sum())
+        .sort(["t", "px"], descending=[False, True])
+        .group_by("t", maintain_order=True)
+        .agg(pl.col("px").alias("bpx"), pl.col("sz").alias("bsz"))
+    )
+    asks = (
+        depth.select(
+            "t",
+            pl.col("ask_px_micros").alias("px"),
+            pl.col("ask_sz_micros").alias("sz"),
+        )
+        .explode(["px", "sz"])
+        .drop_nulls()
+        .group_by(["t", "px"])
+        .agg(pl.col("sz").sum())
+        .sort(["t", "px"])
+        .group_by("t", maintain_order=True)
+        .agg(pl.col("px").alias("apx"), pl.col("sz").alias("asz"))
+    )
+    merged = bids.join(asks, on="t", how="full", coalesce=True).sort("t")
+
+    records = []
+    for row in merged.iter_rows(named=True):
+        bid_levels = [
+            {"price": p, "size": s}
+            for p, s in zip(row["bpx"] or [], row["bsz"] or [])
+        ]
+        ask_levels = [
+            {"price": p, "size": s}
+            for p, s in zip(row["apx"] or [], row["asz"] or [])
+        ]
+        metrics = book_metrics(bid_levels, ask_levels)
+        records.append(
+            {
+                "t": row["t"],
+                "venue": AGGREGATE,
+                **metrics,
+                "bid_px_micros": [level["price"] for level in bid_levels],
+                "bid_sz_micros": [level["size"] for level in bid_levels],
+                "ask_px_micros": [level["price"] for level in ask_levels],
+                "ask_sz_micros": [level["size"] for level in ask_levels],
+            }
+        )
+    if not records:
+        return pl.DataFrame()
+    out = pl.DataFrame(records)
+    # Every second gets an aggregate row; null before any venue has data.
+    grid = pl.DataFrame({"t": frame["t"].unique().sort()})
+    return (
+        grid.join(out, on="t", how="left")
+        .with_columns(pl.col("venue").fill_null(AGGREGATE))
+        .select(["t", "venue", *VALUE_COLUMNS])
+        .sort("t")
+    )
+
+
 def game_window(
     canonical: pl.DataFrame, game: GameConfig, kickoff_ms: int, fulltime_ms: int
 ) -> Window:
@@ -60,9 +131,13 @@ def build_game(
             rows = pl.concat([rows.select("sec", "venue"), metrics], how="horizontal")
             parts[outcome].append(fill_grid(rows, window, VALUE_COLUMNS))
 
-    result = {
-        outcome: pl.concat(frames).sort(["venue", "t"])
-        for outcome, frames in parts.items()
-        if frames
-    }
+    result = {}
+    for outcome, frames in parts.items():
+        if not frames:
+            continue
+        frame = pl.concat(frames)
+        all_frame = aggregate(frame)
+        if all_frame.height:
+            frame = pl.concat([frame, all_frame], how="vertical_relaxed")
+        result[outcome] = frame.sort(["venue", "t"])
     return window, result
