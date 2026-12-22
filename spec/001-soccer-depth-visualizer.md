@@ -230,72 +230,72 @@ Rules: each task ends in a human-verifiable state; function before theme; each n
 integration is its own step; do not start a task before the human reviews the previous one.
 Commit hashes are filled in after the human commits.
 
-- [ ] **T1 – Prep scaffold.**
+- [x] **T1 – Prep scaffold.**
   `apps/prep` uv project (polars, pytest), package layout, empty CLI entry point.
   Human verifier: `uv run --project apps/prep pytest` passes a placeholder test; `prep --help` prints commands.
-  Commit: TBD
-- [ ] **T2 – Canonical book report (writes nothing).**
+  Commit: 16ef195
+- [x] **T2 – Canonical book report (writes nothing).**
   Config→instrument mapping, Yes canonicalization, pair validation.
   Human verifier: `prep inspect` prints per game × outcome × venue row counts; brentford absent; limitless draw warning; low-data flags; sxbet fallback count shown.
-  Commit: TBD
-- [ ] **T3 – 1 s grid + per-venue metrics (one game/outcome).**
+  Commit: 52f9228
+- [x] **T3 – 1 s grid + per-venue metrics (one game/outcome).**
   Window, bucketing, forward fill, mid/spread/liquidity/slippage.
   Human verifier: CLI prints ~10 sampled seconds; one second spot-checked by hand against raw parquet levels.
-  Commit: TBD
-- [ ] **T4 – Aggregate pseudo-venue.**
+  Commit: e9f208d
+- [x] **T4 – Aggregate pseudo-venue.**
   Merged book per second + same metrics.
   Human verifier: for a sampled second, aggregate level sizes equal the sum of venue sizes at the same price; aggregate best bid/ask bracketed by venue quotes.
-  Commit: TBD
-- [ ] **T5 – Full build + validation + commit data.**
+  Commit: 757069a
+- [x] **T5 – Full build + validation + commit data.**
   All games/outcomes → `data/processed/` + `meta.json`.
   Human verifier: `du -sh data/processed` ≈ 6 MB; validation report passes; `meta.json` contains both games, venues, events; files committed.
-  Commit: TBD
-- [ ] **T6 – Web scaffold.**
+  Commit: 97a6efa
+- [x] **T6 – Web scaffold.**
   Vue 3 + TS + Vite + Bun, Pinia installed, placeholder page.
   Human verifier: `cd apps/web && bun run dev` serves the placeholder.
-  Commit: TBD
-- [ ] **T7 – Data loading + game selector + metadata.**
+  Commit: 2705d07
+- [x] **T7 – Data loading + game selector + metadata.**
   hyparquet integration (first new dependency), `meta.json` loading, left-pane header.
   Human verifier: page lists both games; switching shows correct teams/date/kickoff/score.
-  Commit: TBD
-- [ ] **T8 – Playback engine.**
+  Commit: 869f1b2
+- [x] **T8 – Playback engine.**
   Slider, play/pause, speed, match minute, event markers, Space bar.
   Human verifier: play advances the slider; speed dropdown changes the rate; markers seek.
-  Commit: TBD
-- [ ] **T9 – Depth chart.**
+  Commit: d153b87
+- [x] **T9 – Depth chart.**
   Linear stacked areas + aggregate outline, bound to the slider.
   Human verifier: scrubbing redraws depth; values match the parquet for a sampled second.
-  Commit: TBD
-- [ ] **T10 – Walk charts.**
+  Commit: ba9fbe4
+- [x] **T10 – Walk charts.**
   9 charts (buy 3, sell 3, spread, liquidity, price), venue lines + aggregate, progress dot.
   Human verifier: all 9 render and track the slider.
-  Commit: TBD
-- [ ] **T11 – Metrics table.**
+  Commit: c147160
+- [x] **T11 – Metrics table.**
   Rows = venues + aggregate, all columns, ✕/not-fillable.
   Human verifier: table values equal chart dots at the same second; a not-fillable case shows ✕ and text.
-  Commit: TBD
-- [ ] **T12 – Drill-down + median baselines.**
+  Commit: 623db91
+- [x] **T12 – Drill-down + median baselines.**
   Event click → ±10 min, dotted median curves per venue and aggregate on depth.
   Human verifier: clicking a goal narrows all charts; dotted curves appear; all exit paths work.
-  Commit: TBD
-- [ ] **T13 – Venue list: toggle, drag reorder, reset.**
+  Commit: 33a7684
+- [x] **T13 – Venue list: toggle, drag reorder, reset.**
   Human verifier: hiding a venue removes it from depth and line charts; reordering changes the stack; reset restores defaults.
-  Commit: TBD
-- [ ] **T14 – Outcome toggle, warnings, halftime shade, played-event highlight.**
+  Commit: e317bca
+- [x] **T14 – Outcome toggle, warnings, halftime shade, played-event highlight.**
   Human verifier: draw shows the limitless warning and disables it; switching outcome pauses and keeps time; halftime is shaded; played events are highlighted.
-  Commit: TBD
-- [ ] **T15 – Depth controls.**
+  Commit: d95df8f
+- [x] **T15 – Depth controls.**
   Log toggle (unstacked + aggregate), domain dropdown with all 6 options.
   Human verifier: each domain option changes the x range; log mode matches the spec; choice survives scrubbing.
-  Commit: TBD
-- [ ] **T16 – Theme pass.**
+  Commit: 1cccbc5
+- [x] **T16 – Theme pass.**
   Dark theme, colorblind-safe venue palette, typography, spacing – all values only in `shared/constants.ts`.
   Human verifier: editing a constant (e.g. a venue color, default speed) changes the app with no other file edits.
-  Commit: TBD
-- [ ] **T17 – Tests, README, static build.**
+  Commit: 1305dac
+- [x] **T17 – Tests, README, static build.**
   pytest golden fixture for metric formulas; README with commands.
   Human verifier: pytest green; `bun run build` emits `dist/`; README commands work from a clean checkout.
-  Commit: TBD
+  Commit: 30aaa70
 
 ## Key constants / config
 
@@ -336,3 +336,8 @@ Web (`shared/constants.ts`):
 - At 100× the halftime gap is ~9 s of dead animation (kept shaded by decision).
 - hyparquet nested-list support must be validated in T7; fallback is a build-time
   data conversion behind the loader interface.
+- Executed 2026-12-22: `data/processed` is 12 MB with zstd, not ~6 MB (the estimate
+  assumed more repeated forward-filled books). Content and schema match the contract.
+- The PL match page was not reachable from the execution environment; `teamId → name`
+  was resolved in `games.toml` and cross-checked with the full-time market prices
+  (home Yes mid ≈ 99.9c for both games, matching the derived 2–1 home wins).
