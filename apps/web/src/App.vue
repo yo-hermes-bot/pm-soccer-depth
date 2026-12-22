@@ -5,6 +5,7 @@ import DepthChart from "./features/depth-chart/DepthChart.vue";
 import GameSelect from "./features/game-select/GameSelect.vue";
 import MatchMeta from "./features/match-meta/MatchMeta.vue";
 import PlaybackBar from "./features/playback/PlaybackBar.vue";
+import WalkCharts from "./features/walk-charts/WalkCharts.vue";
 import { THEME } from "./shared/constants";
 import { useDataStore } from "./stores/data";
 import { useGameStore } from "./stores/game";
@@ -45,6 +46,7 @@ watch(
     <section class="right-pane">
       <PlaybackBar />
       <DepthChart />
+      <WalkCharts />
     </section>
   </div>
 </template>
@@ -90,7 +92,7 @@ body {
   gap: 1rem;
   padding: 1.5rem;
   background: var(--bg);
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .muted {

@@ -174,7 +174,7 @@ function fmtUsd(value: number): string {
 <style scoped>
 .depth {
   margin: 0;
-  flex: 1;
+  flex: none;
   display: flex;
   flex-direction: column;
   min-height: 0;
