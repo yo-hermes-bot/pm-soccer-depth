@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, watch } from "vue";
 
-import {
-  MARKER_COLORS,
-  PHASE_COLORS,
-  SPEEDS,
-} from "../../shared/constants";
+import { MARKER_COLORS, PHASE_COLORS, SPEEDS } from "../../shared/constants";
+import OutcomeToggle from "../outcome-toggle/OutcomeToggle.vue";
 import { useGameStore } from "../../stores/game";
 import { useDrillStore } from "../../stores/drill";
 import { usePlaybackStore } from "../../stores/playback";
@@ -254,6 +251,8 @@ function onPlay() {
     </button>
 
     <span class="clock">{{ clock }}</span>
+
+    <OutcomeToggle />
   </div>
 </template>
 

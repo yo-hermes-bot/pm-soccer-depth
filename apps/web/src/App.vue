@@ -10,6 +10,7 @@ import EventTimeline from "./features/timeline/EventTimeline.vue";
 import WalkCharts from "./features/walk-charts/WalkCharts.vue";
 import ResetButton from "./features/reset/ResetButton.vue";
 import VenueList from "./features/venues/VenueList.vue";
+import WarningsFooter from "./features/warnings/WarningsFooter.vue";
 import { THEME } from "./shared/constants";
 import { useDataStore } from "./stores/data";
 import { useFiltersStore } from "./stores/filters";
@@ -52,6 +53,7 @@ watch(
       <EventTimeline />
       <VenueList />
       <ResetButton />
+      <WarningsFooter />
       <p v-if="store.error" class="error">{{ store.error }}</p>
       <p v-else-if="store.loading" class="muted">Loading…</p>
     </aside>

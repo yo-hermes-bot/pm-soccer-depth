@@ -4,9 +4,11 @@ import { computed } from "vue";
 import type { EventMeta } from "../../shared/types";
 import { useDrillStore } from "../../stores/drill";
 import { useGameStore } from "../../stores/game";
+import { usePlaybackStore } from "../../stores/playback";
 
 const game = useGameStore();
 const drill = useDrillStore();
+const playback = usePlaybackStore();
 
 const events = computed(() =>
   (game.meta?.events ?? []).filter((event) => event.t_sec >= 0),
@@ -35,7 +37,10 @@ function dotColor(event: EventMeta): string {
       <li v-for="(event, index) in events" :key="index">
         <button
           type="button"
-          :class="{ selected: sameEvent(drill.event, event) }"
+          :class="{
+            selected: sameEvent(drill.event, event),
+            played: event.t_sec <= playback.t,
+          }"
           @click="drill.toggle(event)"
         >
           <span class="dot" :style="{ background: dotColor(event) }" />
@@ -113,6 +118,16 @@ button:hover {
 button.selected {
   background: rgba(230, 230, 230, 0.12);
   outline: 1px solid rgba(230, 230, 230, 0.18);
+}
+
+button.played {
+  background: rgba(38, 166, 154, 0.07);
+  box-shadow: inset 2px 0 0 rgba(38, 166, 154, 0.55);
+}
+
+button.played .minute {
+  opacity: 1;
+  color: #7fd4c8;
 }
 
 .dot {

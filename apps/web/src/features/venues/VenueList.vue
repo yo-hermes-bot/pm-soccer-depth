@@ -3,13 +3,20 @@ import { ref } from "vue";
 
 import { VENUE_COLORS } from "../../shared/constants";
 import type { VenueMeta } from "../../shared/types";
+import { useDataStore } from "../../stores/data";
 import { useFiltersStore } from "../../stores/filters";
 
 const filters = useFiltersStore();
+const data = useDataStore();
 const dragIndex = ref<number | null>(null);
 
 function toggle(venue: VenueMeta) {
+  if (!hasOutcome(venue)) return;
   filters.toggle(venue.slug);
+}
+
+function hasOutcome(venue: VenueMeta): boolean {
+  return !!venue.instruments[data.outcome];
 }
 
 function onDragStart(index: number) {
@@ -48,6 +55,12 @@ function onDrop(event: DragEvent) {
           type="button"
           class="entry"
           :aria-pressed="filters.isVisible(venue.slug)"
+          :disabled="!hasOutcome(venue)"
+          :title="
+            hasOutcome(venue)
+              ? undefined
+              : `${data.outcome} market not ingested for ${venue.label}`
+          "
           @click="toggle(venue)"
         >
           <span
@@ -56,6 +69,7 @@ function onDrop(event: DragEvent) {
           />
           <span class="name">{{ venue.label }}</span>
           <span v-if="venue.low_data" class="badge">low data</span>
+          <span v-if="!hasOutcome(venue)" class="badge warn">no {{ data.outcome }}</span>
           <span class="state">{{ filters.isVisible(venue.slug) ? "on" : "off" }}</span>
         </button>
       </li>
@@ -130,6 +144,11 @@ li.hidden {
   cursor: pointer;
 }
 
+.entry:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .swatch {
   width: 9px;
   height: 9px;
@@ -149,6 +168,11 @@ li.hidden {
   font-size: 0.58rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.badge.warn {
+  background: rgba(240, 200, 8, 0.15);
+  color: #f0c808;
 }
 
 .state {
