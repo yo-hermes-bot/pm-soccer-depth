@@ -41,6 +41,28 @@ def build_parser() -> argparse.ArgumentParser:
         default="data/processed",
         help="Output directory.",
     )
+    build.add_argument(
+        "--game",
+        default=None,
+        help="Restrict to one game slug (development aid).",
+    )
+    build.add_argument(
+        "--outcome",
+        default=None,
+        choices=["home", "draw", "away"],
+        help="Restrict to one outcome (development aid).",
+    )
+    build.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print sampled seconds instead of writing files.",
+    )
+    build.add_argument(
+        "--sample",
+        type=int,
+        default=10,
+        help="Number of sampled seconds printed by --dry-run.",
+    )
 
     inspect = sub.add_parser(
         "inspect",
@@ -84,7 +106,31 @@ def main(argv: list[str] | None = None) -> int:
         data = load_canonical(games, args.parquet)
         print(format_inspect(games, data.audit))
         return 0
-    # build is wired in T5.
+    if args.command == "build":
+        from .config import GamesConfig, load_games
+        from .pipeline import build_game
+        from .report import format_samples
+
+        games = load_games(args.games)
+        if args.game:
+            games = GamesConfig([games.get(args.game)])
+        outcomes = (args.outcome,) if args.outcome else None
+        for game in games.games:
+            window, frames = build_game(
+                game,
+                args.parquet,
+                outcomes=outcomes or ("home", "draw", "away"),
+            )
+            for outcome, frame in frames.items():
+                if args.dry_run:
+                    print(
+                        f"# {game.slug} / {outcome}: {frame.height} rows, "
+                        f"{window.n_seconds} seconds x {frame['venue'].n_unique()} venues"
+                    )
+                    print(format_samples(frame, args.sample))
+                else:
+                    raise NotImplementedError("writing processed data lands in T5")
+        return 0
     parser.error(f"command {args.command!r} is not implemented yet")
     return 2
 

@@ -69,9 +69,15 @@ def load_raw(
     games: GamesConfig,
     parquet_dir: str | Path,
     with_depth: bool = False,
+    game_slug: str | None = None,
+    venue: str | None = None,
 ) -> pl.DataFrame:
     """Read only the rows of instruments belonging to the configured games."""
     specs = _spec_frame(games)
+    if game_slug is not None:
+        specs = specs.filter(pl.col("game") == game_slug)
+    if venue is not None:
+        specs = specs.filter(pl.col("venue") == venue)
     instruments = specs["instrument"].unique().to_list()
     columns = list(BASE_COLUMNS) + (list(DEPTH_COLUMNS) if with_depth else [])
     raw = (
@@ -164,9 +170,72 @@ def canonicalize(raw: pl.DataFrame) -> CanonicalData:
     return CanonicalData(frame=frame, audit=audit)
 
 
+def load_depth(
+    game: GameConfig,
+    parquet_dir: str | Path,
+    venue: str,
+    outcome: str,
+) -> pl.DataFrame:
+    """Lean canonical Yes book for one (game, venue, outcome) with depth.
+
+    Only the rows of this single instrument are read, so the memory peak stays
+    at one book's raw snapshots.  Returns ``row_nr, t_ms, ts_recv_ms, sec,
+    bids, asks`` (plus constant ``venue``/``outcome`` columns).
+    """
+    spec = next(
+        (s for s in game.specs if s.venue == venue and s.outcome == outcome), None
+    )
+    if spec is None:
+        return pl.DataFrame()
+    raw = (
+        pl.scan_parquet(parquet_files(parquet_dir))
+        .with_row_index("row_nr")
+        .filter(pl.col("instrument") == spec.instrument)
+        .select(list(BASE_COLUMNS) + list(DEPTH_COLUMNS))
+        .collect()
+    )
+    if raw.height == 0:
+        return pl.DataFrame()
+    if spec.yes_rule == YES_PAIR:
+        # Yes/No rows share (instrument, seq) and arrive consecutively, Yes
+        # first; arrival order is the parquet row order.
+        keep = (
+            pl.int_range(pl.len())
+            .over(["venue", "instrument", "seq"])
+            .alias("pair_pos")
+        )
+        raw = raw.with_columns(keep).filter(pl.col("pair_pos") % 2 == 0)
+    raw = raw.with_columns(
+        pl.when(pl.col("ts_exchange_ms") > 0)
+        .then(pl.col("ts_exchange_ms"))
+        .otherwise(pl.col("ts_recv_ms"))
+        .alias("t_ms"),
+    )
+    return raw.select(
+        "row_nr",
+        "t_ms",
+        "ts_recv_ms",
+        (pl.col("t_ms") // BUCKET_MS).alias("sec"),
+        "bids",
+        "asks",
+        pl.lit(venue).alias("venue"),
+        pl.lit(outcome).alias("outcome"),
+    )
+
+
 def load_canonical(
     games: GamesConfig,
     parquet_dir: str | Path,
     with_depth: bool = False,
+    game_slug: str | None = None,
+    venue: str | None = None,
 ) -> CanonicalData:
-    return canonicalize(load_raw(games, parquet_dir, with_depth=with_depth))
+    return canonicalize(
+        load_raw(
+            games,
+            parquet_dir,
+            with_depth=with_depth,
+            game_slug=game_slug,
+            venue=venue,
+        )
+    )

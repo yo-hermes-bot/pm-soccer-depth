@@ -110,3 +110,36 @@ def format_inspect(games: GamesConfig, audit: pl.DataFrame) -> str:
     total_rows = int(audit["yes_rows"].sum() or 0)
     lines.append(f"total canonical Yes rows: {total_rows}")
     return "\n".join(lines)
+
+
+def _num(value: float | None, width: int = 7, digits: int = 3) -> str:
+    if value is None:
+        return f"{'-':>{width}}"
+    return f"{value:>{width}.{digits}f}"
+
+
+def format_samples(frame: pl.DataFrame, n: int = 10, venue: str | None = None) -> str:
+    if frame.height == 0:
+        return "  (no rows)"
+    if venue is None:
+        venue = frame["venue"].value_counts().sort("count", descending=True)["venue"][0]
+    frame = frame.filter(pl.col("venue") == venue).sort("t")
+    header = (
+        f"  {venue}: {'t':>6} {'bid':>6} {'ask':>6} {'mid':>6} "
+        f"{'spr10':>7} {'liq5c':>10} {'buy10':>7} {'sell10':>7} "
+        f"{'buy100':>7} {'sell100':>7} {'buy1k':>7} {'sell1k':>7} {'nb':>4} {'na':>4}"
+    )
+    step = max(1, frame.height // n)
+    lines = [header]
+    for row in frame[::step].head(n).iter_rows(named=True):
+        lines.append(
+            f"  {row['t']:>6} "
+            f"{_num(row['best_bid_c'], 6, 1)} {_num(row['best_ask_c'], 6, 1)} "
+            f"{_num(row['mid_c'], 6, 1)} {_num(row['spread_10_c'], 7, 2)} "
+            f"{_num(row['liq_5c_usd'], 10, 1)} "
+            f"{_num(row['buy_slip_10_c'])} {_num(row['sell_slip_10_c'])} "
+            f"{_num(row['buy_slip_100_c'])} {_num(row['sell_slip_100_c'])} "
+            f"{_num(row['buy_slip_1000_c'])} {_num(row['sell_slip_1000_c'])} "
+            f"{len(row['bid_px_micros'] or []):>4} {len(row['ask_px_micros'] or []):>4}"
+        )
+    return "\n".join(lines)
