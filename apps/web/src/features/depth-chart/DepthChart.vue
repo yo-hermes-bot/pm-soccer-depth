@@ -6,12 +6,14 @@ import { buildDepthSeries, medianDepth, toDepthBook } from "../../charts/depth";
 import { DEFAULT_DEPTH_DOMAIN_C, VENUE_COLORS } from "../../shared/constants";
 import { useDataStore } from "../../stores/data";
 import { useDrillStore } from "../../stores/drill";
+import { useFiltersStore } from "../../stores/filters";
 import { useGameStore } from "../../stores/game";
 import { usePlaybackStore } from "../../stores/playback";
 
 const game = useGameStore();
 const data = useDataStore();
 const drill = useDrillStore();
+const filters = useFiltersStore();
 const playback = usePlaybackStore();
 
 const host = ref<HTMLElement | null>(null);
@@ -33,7 +35,7 @@ const innerWidth = computed(() => width.value - margin.left - margin.right);
 const innerHeight = height - margin.top - margin.bottom;
 
 const venues = computed(() =>
-  (game.meta?.venues ?? []).filter((venue) => venue.slug !== "all"),
+  filters.visibleVenues.filter((venue) => venue.slug !== "all"),
 );
 
 const aggregateIndex = computed(

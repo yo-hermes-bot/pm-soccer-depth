@@ -6,12 +6,14 @@ import { extentOf, pathOf, sampleSegments, type WalkPoint } from "../../charts/w
 import { VENUE_COLORS, WALK_METRICS, type WalkMetric } from "../../shared/constants";
 import { useDataStore } from "../../stores/data";
 import { useDrillStore } from "../../stores/drill";
+import { useFiltersStore } from "../../stores/filters";
 import { useGameStore } from "../../stores/game";
 import { usePlaybackStore } from "../../stores/playback";
 
 const game = useGameStore();
 const data = useDataStore();
 const drill = useDrillStore();
+const filters = useFiltersStore();
 const playback = usePlaybackStore();
 
 const host = ref<HTMLElement | null>(null);
@@ -38,12 +40,7 @@ const range = computed<[number, number]>(() =>
   drill.active ? [drill.start, drill.end] : [0, Math.max(nSeconds.value - 1, 1)],
 );
 
-const venues = computed(() => {
-  const all = game.meta?.venues ?? [];
-  const teams = all.filter((venue) => venue.slug !== "all" && !venue.low_data);
-  const aggregate = all.filter((venue) => venue.slug === "all");
-  return [...teams, ...aggregate];
-});
+const venues = computed(() => filters.visibleVenues);
 
 const step = computed(() =>
   Math.max(1, Math.ceil((range.value[1] - range.value[0]) / 500)),

@@ -4,11 +4,11 @@ import { computed } from "vue";
 import { VENUE_COLORS } from "../../shared/constants";
 import type { ProcessedRow, VenueMeta } from "../../shared/types";
 import { useDataStore } from "../../stores/data";
-import { useGameStore } from "../../stores/game";
+import { useFiltersStore } from "../../stores/filters";
 import { usePlaybackStore } from "../../stores/playback";
 
-const game = useGameStore();
 const data = useDataStore();
+const filters = useFiltersStore();
 const playback = usePlaybackStore();
 
 const t = computed(() => Math.floor(playback.t));
@@ -20,7 +20,7 @@ interface TableRow {
 }
 
 const rows = computed<TableRow[]>(() =>
-  (game.meta?.venues ?? []).map((venue) => {
+  filters.visibleVenues.map((venue) => {
     const row = data.rowAt(venue.index, t.value);
     const last = data.lastUpdate[venue.index]?.[t.value] ?? -1;
     return {

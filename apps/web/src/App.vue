@@ -8,12 +8,16 @@ import MetricsTable from "./features/metrics-table/MetricsTable.vue";
 import PlaybackBar from "./features/playback/PlaybackBar.vue";
 import EventTimeline from "./features/timeline/EventTimeline.vue";
 import WalkCharts from "./features/walk-charts/WalkCharts.vue";
+import ResetButton from "./features/reset/ResetButton.vue";
+import VenueList from "./features/venues/VenueList.vue";
 import { THEME } from "./shared/constants";
 import { useDataStore } from "./stores/data";
+import { useFiltersStore } from "./stores/filters";
 import { useGameStore } from "./stores/game";
 
 const store = useGameStore();
 const data = useDataStore();
+const filters = useFiltersStore();
 const theme = THEME;
 
 onMounted(() => {
@@ -23,7 +27,10 @@ onMounted(() => {
 watch(
   () => store.meta,
   (meta) => {
-    if (meta) void data.load(meta.game, data.outcome);
+    if (meta) {
+      filters.init(meta);
+      void data.load(meta.game, data.outcome);
+    }
   },
   { immediate: true },
 );
@@ -43,6 +50,8 @@ watch(
       <GameSelect />
       <MatchMeta />
       <EventTimeline />
+      <VenueList />
+      <ResetButton />
       <p v-if="store.error" class="error">{{ store.error }}</p>
       <p v-else-if="store.loading" class="muted">Loading…</p>
     </aside>
