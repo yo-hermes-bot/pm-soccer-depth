@@ -4,6 +4,7 @@ import { onMounted, watch } from "vue";
 import DepthChart from "./features/depth-chart/DepthChart.vue";
 import GameSelect from "./features/game-select/GameSelect.vue";
 import MatchMeta from "./features/match-meta/MatchMeta.vue";
+import MetricsTable from "./features/metrics-table/MetricsTable.vue";
 import PlaybackBar from "./features/playback/PlaybackBar.vue";
 import WalkCharts from "./features/walk-charts/WalkCharts.vue";
 import { THEME } from "./shared/constants";
@@ -47,6 +48,7 @@ watch(
       <PlaybackBar />
       <DepthChart />
       <WalkCharts />
+      <MetricsTable />
     </section>
   </div>
 </template>

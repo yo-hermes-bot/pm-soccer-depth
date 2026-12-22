@@ -9,11 +9,59 @@ interface DataState {
   slug: string | null;
   outcome: Outcome;
   byVenue: Record<number, (ProcessedRow | null)[]>;
+  lastUpdate: Record<number, Int32Array>;
   loading: boolean;
   error: string | null;
 }
 
 const cache = new Map<string, Record<number, (ProcessedRow | null)[]>>();
+const ageCache = new Map<string, Record<number, Int32Array>>();
+
+function equalLevels(a: number[] | null, b: number[] | null): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+function sameBook(a: ProcessedRow, b: ProcessedRow): boolean {
+  return (
+    equalLevels(a.bid_px_micros, b.bid_px_micros) &&
+    equalLevels(a.bid_sz_micros, b.bid_sz_micros) &&
+    equalLevels(a.ask_px_micros, b.ask_px_micros) &&
+    equalLevels(a.ask_sz_micros, b.ask_sz_micros)
+  );
+}
+
+/**
+ * For every second, the last second in which the venue's book actually
+ * changed. Forward-filled rows repeat the same book, so this is the real
+ * "last update" behind the age column.
+ */
+function indexLastUpdate(
+  byVenue: Record<number, (ProcessedRow | null)[]>,
+  nSeconds: number,
+): Record<number, Int32Array> {
+  const out: Record<number, Int32Array> = {};
+  for (const [key, column] of Object.entries(byVenue)) {
+    const venue = Number(key);
+    const ages = new Int32Array(nSeconds);
+    let last = -1;
+    let previous: ProcessedRow | null = null;
+    for (let t = 0; t < nSeconds; t += 1) {
+      const row = column[t];
+      if (row) {
+        if (!previous || !sameBook(previous, row)) last = t;
+        previous = row;
+      }
+      ages[t] = last;
+    }
+    out[venue] = ages;
+  }
+  return out;
+}
 
 function indexByVenue(
   rows: ProcessedRow[],
@@ -36,6 +84,7 @@ export const useDataStore = defineStore("data", {
     slug: null,
     outcome: DEFAULT_OUTCOME,
     byVenue: {},
+    lastUpdate: {},
     loading: false,
     error: null,
   }),
@@ -56,6 +105,7 @@ export const useDataStore = defineStore("data", {
       const cached = cache.get(key);
       if (cached) {
         this.byVenue = cached;
+        this.lastUpdate = ageCache.get(key) ?? {};
         return;
       }
       this.loading = true;
@@ -63,9 +113,12 @@ export const useDataStore = defineStore("data", {
       try {
         const rows = await loadOutcome(slug, target);
         const indexed = indexByVenue(rows, nSeconds);
+        const ages = indexLastUpdate(indexed, nSeconds);
         cache.set(key, indexed);
+        ageCache.set(key, ages);
         if (this.slug === slug && this.outcome === target) {
           this.byVenue = indexed;
+          this.lastUpdate = ages;
         }
       } catch (error) {
         this.error = String(error);
