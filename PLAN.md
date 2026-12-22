@@ -7,6 +7,19 @@ i want to visualize how prediction market orderbook depth behaves during soccer 
 1. orderbook data across 8 prediction market venues - schema `docs/parquet.md` - data in `data/ingested_data`, config to map data to match `data/ingest_config`
 2. match event timeline from premier league website - `data/timeline` 
 
+### data schema:
+
+#### orderbook:
+1. `ts_exchange_ms` - `Int64` - timestamp on venue
+2. `ts_recv_ms` - `Int64` - timestamp on ingester - drop
+3. `venue` - `Utf8[hyperliquid|polymarket|pascal|pred|tiprun|magicmarkets|limitless]` - venue
+4. `instrument` - `Utf8` - instrument - map with config for match
+5. `seq` - `Int64` - drop
+6. `best_bid_micros` - `Int64` - drop
+7. `best_ask_micros` - `Int64` - drop
+8. `bids` - full depth `List<Struct<price:Int64,size:Int64>>` 
+9. `asks` - full depth `List<Struct<price:Int64,size:Int64>>`
+
 ## architecture
 1. vue - for frontend
 2. d3.js - for charts
