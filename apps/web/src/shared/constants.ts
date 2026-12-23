@@ -56,6 +56,28 @@ export const DEPTH_CHART = {
   legendSwatchSize: 9,
 } as const
 
+export const WALK_CHART = {
+  height: 156,
+  margin: { top: 10, right: 14, bottom: 24, left: 58 },
+  xTicks: 5,
+  yTicks: 3,
+  contextStrokeWidth: 1.1,
+  brightStrokeWidth: 1.6,
+  aggregateStrokeWidth: 1.7,
+  contextOpacity: 0.28,
+  brightOpacity: 0.95,
+  aggregateDash: '5 4',
+  dotRadius: 3,
+  dotStrokeWidth: 1.25,
+  headGuideOpacity: 0.4,
+  gridStrokeWidth: 1,
+  axisStrokeWidth: 1,
+  tickFontSize: 10,
+  axisLabelFontSize: 10,
+  legendFontSize: 11,
+  legendSwatchSize: 9,
+} as const
+
 // Filters / defaults
 export const LOW_DATA_MIN_ACTIVE_SECONDS = 300
 export const DEFAULT_OUTCOME: Outcome = 'home'

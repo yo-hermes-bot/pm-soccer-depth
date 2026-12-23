@@ -6,6 +6,7 @@ import GameSelect from './features/game-select/GameSelect.vue'
 import MatchMeta from './features/match-meta/MatchMeta.vue'
 import Playback from './features/playback/Playback.vue'
 import DepthChart from './features/depth-chart/DepthChart.vue'
+import WalkCharts from './features/walk-charts/WalkCharts.vue'
 
 const store = useGameStore()
 onMounted(() => {
@@ -38,6 +39,7 @@ const themeStyle = computed(() => ({
     <section class="right-pane">
       <Playback />
       <DepthChart />
+      <WalkCharts />
     </section>
   </main>
 </template>
