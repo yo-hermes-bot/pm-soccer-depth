@@ -1,6 +1,6 @@
 # 002 – Comparison Replay Page
 
-- Status: in progress – 2026-12-23 (branch `spec/002-comparison-page`, stacked on `spec/001-soccer-depth-visualizer-v2`)
+- Status: complete – 2026-12-23 (branch `spec/002-comparison-page`, stacked on `spec/001-soccer-depth-visualizer-v2`)
 - Owner: human
 - Executor: agent, task by task, with `@exec_spec_push`
 - Zero code in this spec – pseudo code only.
@@ -87,14 +87,14 @@ top of existing processed parquet data:
 Rules: every task ends in a human-verifiable state; function before theme; each new
 integration is its own step. Commit hashes recorded after commits.
 
-- [ ] **T1 – Route, comparison store, shell and data wiring.**
+- [x] **T1 – Route, comparison store, shell and data wiring.**
   Add `/compare` route + ComparisonPage shell, link from existing app, comparison store
   loading default game meta and all outcomes; plain readouts for title, venues, outcome
   mids, clock, loading/error. Human verifier: `cd apps/web && bun run typecheck` and `/`
   link opens `/compare`; page shows `Liverpool 2–1 Tottenham Hotspur`, venue/outcome lists
   with mid values, and `/` still works.
   Commit: 2a98578
-- [ ] **T2 – Top bar controls, playback and timeline.**
+- [x] **T2 – Top bar controls, playback and timeline.**
   Venue A/B selects, outcome buttons with live mid at current t, play/pause, speed
   `[1,10,60,100,300]` default 60, clock formatting (`KO−mm:ss`, `mm:ss`, `45+mm:ss`, `HT mm:ss`,
   `90+mm:ss`, `FT+mm:ss`), event zoom select `[±10m, ±2m, ±30s]`, Full match, two-handle
@@ -106,7 +106,7 @@ integration is its own step. Commit hashes recorded after commits.
   stretches match match phases.
   Commit: 45188bb
 
-- [ ] **T3 – Events sidebar and event zoom.**
+- [x] **T3 – Events sidebar and event zoom.**
   Sidebar event list with "Yellows & subs" toggle (default off), minutes, icons, team
   abbreviations, running goal score; goal rows emphasized; clicking an event stops playback,
   highlights it, sets window to `[event - zoom, event + zoom]` clipped to full window, seeks
@@ -116,7 +116,7 @@ integration is its own step. Commit hashes recorded after commits.
   to ±10 min, seeks, and marks liquidity reference; Full match restores all.
   Commit: ade3bb9
 
-- [ ] **T4 – Order books: controls, depth curves, ladder and bid/ask bar.**
+- [x] **T4 – Order books: controls, depth curves, ladder and bid/ask bar.**
   Controls: Order book ladder checkbox (checked), Depth range select (`Mid ±5¢`, `Mid ±10¢`
   default, `Mid ±25¢`, `0–100¢`, `5–95¢`, `10–90¢`), Heatmap 0–100¢ checkbox. Two venue
   panels: cumulative shares step area (bid/ask filled, auto x domain around both mids or
@@ -129,7 +129,7 @@ integration is its own step. Commit hashes recorded after commits.
   checkbox hides/shows ladder.
   Commit: e1aa830
 
-- [ ] **T5 – Liquidity heatmap canvas pair.**
+- [x] **T5 – Liquidity heatmap canvas pair.**
   Toggle shows two venue heatmap cards; y range auto from event window mids ±8 clipped to
   0–100, or full 0–100 when Heatmap 0–100¢ checked; x maps full current window to canvas
   columns; per-second per-cent notional from both sides with log-scaled alpha (bids green
@@ -137,7 +137,7 @@ integration is its own step. Commit hashes recorded after commits.
   caption. Human verifier: enabling heatmap shows green/red density bands that redraw on
   range change; checking 0–100 turns labels to 0¢..100¢; scrubbing moves current line.
   Commit: 026b4db
-- [ ] **T6 – Metric line charts (price, spread, liquidity, slippage).**
+- [x] **T6 – Metric line charts (price, spread, liquidity, slippage).**
   Paired panels per venue: best ask/mid/best bid; spread (touch); liquidity within 5¢;
   buy slippage and sell slippage for $10/$100/$1,000. Shared x = current window, phase-based
   clock ticks, y domain per metric pair computed across both venues/window (price quantiles
@@ -151,7 +151,7 @@ integration is its own step. Commit hashes recorded after commits.
   event click shows liquidity reference label.
   Commit: 0b25e09
 
-- [ ] **T7 – Theme pass matching claude.html.**
+- [x] **T7 – Theme pass matching claude.html.**
   Visual system matching claude.html: light default and dark via `prefers-color-scheme`
   (css tokens in constants), titles/headings Bricolage Grotesque, data/controls JetBrains
   Mono, body Merriweather (bundle local fonts or documented fallback), card surfaces, sticky
@@ -160,7 +160,7 @@ integration is its own step. Commit hashes recorded after commits.
   dark system themes; all colors live in constants; no layout overflow at ~390px and 1280px.
   Commit: 7d58d3e
 
-- [ ] **T8 – Export video.**
+- [x] **T8 – Export video.**
   Export bar in title row: lengths 15/30/60 s (default 30), Export video button, Save button
   after ready, status message; WebCodecs VideoEncoder + `mp4-muxer` dependency (new dep only
   here) at 10 fps over current window (start..end), snapshot whole page per frame via DOM
@@ -171,7 +171,7 @@ integration is its own step. Commit hashes recorded after commits.
   shows guidance without crashing.
   Commit: a281a5d
 
-- [ ] **T9 – Verification pass, docs and final fixes.**
+- [x] **T9 – Verification pass, docs and final fixes.**
   Agent-browser checks for all flows (routing, outcomes, playback, range, events, ladder,
   heatmap, charts, theme, export), typecheck/build, README comparison route mention, verify
   ER diagram unchanged/absent; fix any defects found. Human verifier: `bun run typecheck`,
