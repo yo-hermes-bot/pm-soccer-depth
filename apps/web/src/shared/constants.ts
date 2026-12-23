@@ -516,3 +516,9 @@ export const COMPARE_TIMELINE_LABELS = {
   scrubberAriaValue: 'Match time',
   windowLabel: 'Match window',
 } as const
+
+export const COMPARE_EVENTS_LABELS = {
+  sidebarAria: 'Match events',
+  minorToggle: 'Yellows & subs',
+  listAria: 'Timeline events',
+} as const

@@ -318,6 +318,18 @@ export const useCompareStore = defineStore('compare', () => {
     currentSec.value = clamp(currentSec.value, 0, max)
   }
 
+  /** Zoom the window to an event, seek to it and set the 1-min-before reference. */
+  function selectEvent(event: MatchEvent): void {
+    if (!meta.value) return
+    const max = maxSec.value
+    const t = clamp(Math.round(event.t_sec), 0, max)
+    const zoom = zoomSec.value
+    setWindow(t - zoom, t + zoom)
+    selectedEvent.value = event
+    refSec.value = Math.max(0, t - 60)
+    seek(t)
+  }
+
   return {
     selectedSlug,
     meta,
@@ -363,5 +375,6 @@ export const useCompareStore = defineStore('compare', () => {
     seek,
     setWindow,
     fullMatch,
+    selectEvent,
   }
 })

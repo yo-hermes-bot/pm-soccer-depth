@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { useCompareStore } from '../stores/compare'
 import CompareTopbar from '../features/compare-topbar/CompareTopbar.vue'
 import CompareTimeline from '../features/compare-timeline/CompareTimeline.vue'
+import CompareEvents from '../features/compare-events/CompareEvents.vue'
 
 const store = useCompareStore()
 
@@ -28,12 +29,18 @@ onBeforeUnmount(() => {
     <template v-else-if="store.meta">
       <CompareTimeline />
 
-      <section class="compare-card compare-placeholder">
-        <p>
-          Replay controls ready. Order books, heatmap and metric charts arrive in the next
-          slices.
-        </p>
-      </section>
+      <div class="compare-body">
+        <CompareEvents />
+
+        <div class="compare-main">
+          <section class="compare-card compare-placeholder">
+            <p>
+              Replay controls ready. Order books, heatmap and metric charts arrive in the next
+              slices.
+            </p>
+          </section>
+        </div>
+      </div>
     </template>
   </main>
 </template>
@@ -58,6 +65,23 @@ onBeforeUnmount(() => {
   margin: 0;
   color: var(--color-muted);
   font-size: var(--font-sm);
+}
+
+.compare-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.compare-main {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .compare-body {
+    flex-direction: column;
+  }
 }
 
 .compare-error {

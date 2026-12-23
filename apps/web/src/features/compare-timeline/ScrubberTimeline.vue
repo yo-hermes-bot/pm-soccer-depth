@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { COMPARE_TIMELINE_LABELS } from '../../shared/constants'
-import { clamp, getPhaseBands, getScoreStretches } from '../../shared/compare'
+import { clamp, formatClock, getCompareEvents, getPhaseBands, getScoreStretches } from '../../shared/compare'
 import { useCompareStore } from '../../stores/compare'
 
 const store = useCompareStore()
@@ -39,6 +39,27 @@ const visibleStretches = computed(() => {
     const width = ((to - from) / span) * 100
     if (width <= 0) return []
     return [{ ...stretch, left, width, showLabel: width > 3 }]
+  })
+})
+
+const eventMarkers = computed(() => {
+  const meta = store.meta
+  const start = store.windowStart
+  const end = store.windowEnd
+  const span = end - start
+  if (!meta || span <= 0) return []
+  return getCompareEvents(meta, store.minorEvents).flatMap((item) => {
+    if (item.icon === '•') return []
+    const t = item.event.t_sec
+    if (t < start || t > end) return []
+    return [
+      {
+        key: `${item.index}-${item.event.type}`,
+        left: ((t - start) / span) * 100,
+        icon: item.icon,
+        title: `${item.label} ${formatClock(Math.round(t), store.phases)}`,
+      },
+    ]
   })
 })
 
@@ -113,6 +134,15 @@ function onKeydown(event: KeyboardEvent): void {
     </div>
     <div class="scrubber-track" />
     <div class="scrubber-fill" :style="{ width: `${currentPct}%` }" />
+
+    <span
+      v-for="marker in eventMarkers"
+      :key="marker.key"
+      class="event-marker"
+      :style="{ left: `${marker.left}%` }"
+      :title="marker.title"
+      >{{ marker.icon }}</span
+    >
 
     <div
       v-for="band in visibleBands"
@@ -195,6 +225,15 @@ function onKeydown(event: KeyboardEvent): void {
 .scrubber-fill {
   left: 0;
   background: var(--color-accent);
+}
+
+.event-marker {
+  position: absolute;
+  top: 17px;
+  transform: translateX(-50%);
+  font-size: 9px;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .phase-band {

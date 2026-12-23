@@ -79,6 +79,79 @@ export function isMinorEvent(event: MatchEvent): boolean {
   return event.type === 'YELLOW_CARD' || event.type.includes('SUB')
 }
 
+/** Icon used by the event list and scrubber markers, matching claude.html. */
+export function eventIcon(event: MatchEvent): string {
+  const type = event.type
+  if (/DISALLOW|CANCEL/.test(type)) return '🚫'
+  if (type === 'GOAL') return '⚽'
+  if (/RED|SECOND_YELLOW/.test(type)) return '🟥'
+  if (type === 'YELLOW_CARD') return '🟨'
+  if (type.includes('SUB')) return '⇄'
+  return '•'
+}
+
+/** Event label with the reference's substitution " on" suffix trimmed. */
+export function eventLabel(event: MatchEvent): string {
+  return event.label.replace(/\s+on$/i, '')
+}
+
+/** Whether an event belongs in the visible match window and minor toggle. */
+export function isEventShown(event: MatchEvent, includeMinor: boolean, maxSec: number): boolean {
+  if (event.t_sec < 0 || event.t_sec > maxSec) return false
+  if (event.type.includes('_OFF')) return false
+  if (!includeMinor && isMinorEvent(event)) return false
+  return true
+}
+
+export interface CompareEventItem {
+  event: MatchEvent
+  index: number
+  icon: string
+  label: string
+  minute: number | null
+  teamAbbr: string
+  score: string | null
+  isGoal: boolean
+}
+
+/**
+ * Visible events in timeline order with icons and running goal score.
+ * The running score counts every goal in meta.events, in order.
+ */
+export function getCompareEvents(meta: GameMeta, includeMinor: boolean): CompareEventItem[] {
+  const maxT = Math.max(0, meta.n_seconds - 1)
+  const items: CompareEventItem[] = []
+  let home = 0
+  let away = 0
+  meta.events.forEach((event, index) => {
+    let score: string | null = null
+    if (event.type === 'GOAL') {
+      if (event.side === 'home') home += 1
+      else if (event.side === 'away') away += 1
+      score = `${home}–${away}`
+    }
+    if (!isEventShown(event, includeMinor, maxT)) return
+    const teamName =
+      event.team_name ??
+      (event.side === 'home'
+        ? meta.home_team
+        : event.side === 'away'
+          ? meta.away_team
+          : null)
+    items.push({
+      event,
+      index,
+      icon: eventIcon(event),
+      label: eventLabel(event),
+      minute: event.side ? event.minute : null,
+      teamAbbr: eventTeamAbbreviation(teamName),
+      score,
+      isGoal: event.type === 'GOAL',
+    })
+  })
+  return items
+}
+
 export interface ComparePhaseBand {
   key: 'pre' | 'first_half' | 'half_time' | 'second_half' | 'post'
   label: string
