@@ -136,7 +136,7 @@ integration is its own step. Commit hashes recorded after commits.
   below mid, asks red at/above mid), mid line, current-time vertical line, price labels and
   caption. Human verifier: enabling heatmap shows green/red density bands that redraw on
   range change; checking 0–100 turns labels to 0¢..100¢; scrubbing moves current line.
-  Commit: TBD
+  Commit: 026b4db
 - [ ] **T6 – Metric line charts (price, spread, liquidity, slippage).**
   Paired panels per venue: best ask/mid/best bid; spread (touch); liquidity within 5¢;
   buy slippage and sell slippage for $10/$100/$1,000. Shared x = current window, phase-based
