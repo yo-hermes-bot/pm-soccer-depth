@@ -53,13 +53,7 @@ onBeforeUnmount(() => {
 const meta = computed(() => gameStore.meta)
 const bookIndex = computed(() => (gameStore.book ? getBookIndex(gameStore.book) : null))
 
-const visibleVenues = computed<VenueMeta[]>(() => {
-  const currentMeta = meta.value
-  if (!currentMeta) return []
-  return currentMeta.venues
-    .filter((venue) => venue.slug !== 'all' && !venue.low_data)
-    .sort((a, b) => a.index - b.index)
-})
+const visibleVenues = computed<VenueMeta[]>(() => filters.visibleVenues)
 
 const aggregateVenue = computed<VenueMeta | null>(() => {
   const currentMeta = meta.value

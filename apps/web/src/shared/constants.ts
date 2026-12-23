@@ -139,6 +139,15 @@ export const THEME_COLORS = {
   ask: '#EF5350',
 } as const
 
+// Venue list
+export const VENUE_LIST = {
+  dragOverBorder: DRILL_COLORS.chipBorder,
+  dragOverBackground: DRILL_COLORS.chipBackground,
+  lowDataBadgeColor: '#E6A23C',
+  lowDataLabel: 'low data',
+  handle: '⋮⋮',
+} as const
+
 // Layout
 export const LAYOUT = {
   leftPaneWidth: '340px',

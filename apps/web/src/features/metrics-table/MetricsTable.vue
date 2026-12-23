@@ -12,21 +12,17 @@ import {
 import { TABLE_CHART, THEME_COLORS, VENUE_COLORS } from '../../shared/constants'
 import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
+import { useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
 
 const gameStore = useGameStore()
+const filters = useFiltersStore()
 const playback = usePlaybackStore()
 
 const meta = computed(() => gameStore.meta)
 const nSeconds = computed(() => meta.value?.n_seconds ?? 0)
 
-const visibleVenues = computed<VenueMeta[]>(() => {
-  const currentMeta = meta.value
-  if (!currentMeta) return []
-  return currentMeta.venues
-    .filter((venue) => venue.slug !== 'all' && !venue.low_data)
-    .sort((a, b) => a.index - b.index)
-})
+const visibleVenues = computed<VenueMeta[]>(() => filters.visibleVenues)
 
 const aggregateVenue = computed<VenueMeta | null>(() => {
   const currentMeta = meta.value

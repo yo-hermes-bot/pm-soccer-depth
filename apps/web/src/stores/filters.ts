@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { DRILL_HALF_WINDOW_MIN } from '../shared/constants'
-import type { MatchEvent } from '../shared/types'
+import type { MatchEvent, VenueMeta } from '../shared/types'
 import { useGameStore } from './game'
 import { usePlaybackStore } from './playback'
 
@@ -83,11 +83,75 @@ export const useFiltersStore = defineStore('filters', () => {
     enterDrill(event)
   }
 
+  const venueOrder = ref<string[]>([])
+  const hiddenVenues = ref<string[]>([])
+
+  function defaultVenueOrder(venues: VenueMeta[]): string[] {
+    return venues
+      .filter((venue) => venue.slug !== 'all')
+      .slice()
+      .sort((a, b) => a.index - b.index)
+      .map((venue) => venue.slug)
+  }
+
+  function resetVenues(): void {
+    const venues = gameStore.meta?.venues ?? []
+    venueOrder.value = defaultVenueOrder(venues)
+    hiddenVenues.value = venues
+      .filter((venue) => venue.slug !== 'all' && venue.low_data)
+      .map((venue) => venue.slug)
+  }
+
+  const orderedVenues = computed<VenueMeta[]>(() => {
+    const venues = (gameStore.meta?.venues ?? []).filter((venue) => venue.slug !== 'all')
+    const bySlug = new Map(venues.map((venue) => [venue.slug, venue]))
+    const ordered: VenueMeta[] = []
+    for (const slug of venueOrder.value) {
+      const venue = bySlug.get(slug)
+      if (!venue) continue
+      ordered.push(venue)
+      bySlug.delete(slug)
+    }
+    const remaining = Array.from(bySlug.values()).sort((a, b) => a.index - b.index)
+    return [...ordered, ...remaining]
+  })
+
+  const visibleVenues = computed<VenueMeta[]>(() =>
+    orderedVenues.value.filter((venue) => !hiddenVenues.value.includes(venue.slug)),
+  )
+
+  function isVenueVisible(slug: string): boolean {
+    if (slug === 'all') return true
+    return !hiddenVenues.value.includes(slug)
+  }
+
+  function toggleVenue(slug: string): void {
+    if (slug === 'all') return
+    if (hiddenVenues.value.includes(slug)) {
+      hiddenVenues.value = hiddenVenues.value.filter((item) => item !== slug)
+      return
+    }
+    hiddenVenues.value = [...hiddenVenues.value, slug]
+  }
+
+  function moveVenue(fromSlug: string, toSlug: string): void {
+    if (fromSlug === toSlug) return
+    const slugs = orderedVenues.value.map((venue) => venue.slug)
+    const fromIndex = slugs.indexOf(fromSlug)
+    const toIndex = slugs.indexOf(toSlug)
+    if (fromIndex < 0 || toIndex < 0) return
+    slugs.splice(fromIndex, 1)
+    slugs.splice(toIndex, 0, fromSlug)
+    venueOrder.value = slugs
+  }
+
   watch(
     () => gameStore.meta?.game ?? null,
     () => {
       drilledEvent.value = null
+      resetVenues()
     },
+    { immediate: true },
   )
 
   return {
@@ -98,5 +162,13 @@ export const useFiltersStore = defineStore('filters', () => {
     enterDrill,
     exitDrill,
     toggleDrill,
+    venueOrder,
+    hiddenVenues,
+    orderedVenues,
+    visibleVenues,
+    isVenueVisible,
+    toggleVenue,
+    moveVenue,
+    resetVenues,
   }
 })

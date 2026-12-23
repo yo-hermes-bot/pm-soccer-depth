@@ -9,22 +9,18 @@ import { getBookIndex } from '../../data/bookIndex'
 import { THEME_COLORS, VENUE_COLORS } from '../../shared/constants'
 import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
+import { useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
 import WalkChart from './WalkChart.vue'
 
 const gameStore = useGameStore()
+const filters = useFiltersStore()
 const playback = usePlaybackStore()
 
 const meta = computed(() => gameStore.meta)
 const bookIndex = computed(() => (gameStore.book ? getBookIndex(gameStore.book) : null))
 
-const visibleVenues = computed<VenueMeta[]>(() => {
-  const currentMeta = meta.value
-  if (!currentMeta) return []
-  return currentMeta.venues
-    .filter((venue) => venue.slug !== 'all' && !venue.low_data)
-    .sort((a, b) => a.index - b.index)
-})
+const visibleVenues = computed<VenueMeta[]>(() => filters.visibleVenues)
 
 const aggregateVenue = computed<VenueMeta | null>(() => {
   const currentMeta = meta.value

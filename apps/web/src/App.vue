@@ -7,6 +7,7 @@ import { usePlaybackStore } from './stores/playback'
 import GameSelect from './features/game-select/GameSelect.vue'
 import MatchMeta from './features/match-meta/MatchMeta.vue'
 import Timeline from './features/timeline/Timeline.vue'
+import VenueList from './features/venues/VenueList.vue'
 import Playback from './features/playback/Playback.vue'
 import DepthChart from './features/depth-chart/DepthChart.vue'
 import WalkCharts from './features/walk-charts/WalkCharts.vue'
@@ -21,6 +22,7 @@ onMounted(() => {
 
 function resetAll(): void {
   filters.exitDrill()
+  filters.resetVenues()
   playback.reset(store.meta?.n_seconds ?? 0)
 }
 
@@ -47,6 +49,7 @@ const themeStyle = computed(() => ({
       <GameSelect />
       <MatchMeta />
       <Timeline />
+      <VenueList />
       <button type="button" class="reset-button" :disabled="!store.meta" @click="resetAll">
         Reset
       </button>
