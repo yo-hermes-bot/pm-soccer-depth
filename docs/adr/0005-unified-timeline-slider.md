@@ -1,6 +1,6 @@
 # ADR 0005 – Unified persistent timeline slider
 
-- Status: accepted – implemented and verified 2026-12-23 (T1–T3; T3 pending commit)
+- Status: accepted – implemented and verified 2026-12-23 (T1–T3)
 - Date: 2026-12-23
 - Branch: `spec/005-unified-timeline-slider` (stacked on `spec/004-comparison-game-selector`)
 - Related spec: `spec/005-unified-timeline-slider.md`

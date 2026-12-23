@@ -1,6 +1,6 @@
 # 005 – Unified persistent timeline slider
 
-- Status: implemented and verified – 2026-12-23 (branch `spec/005-unified-timeline-slider`, stacked on `spec/004-comparison-game-selector`; T3 pending commit)
+- Status: complete – 2026-12-23 (branch `spec/005-unified-timeline-slider`, stacked on `spec/004-comparison-game-selector`)
 - Owner: human
 - Executor: orchestrator with per-task subagents (`deepseek/deepseek-v4.1-flash-1214`)
 - Zero code in this spec – pseudo code only.
@@ -228,7 +228,7 @@ task without human permission unless executing the active spec directive.
   three-row grid (controls, full-width slider, outcome toggle); clock bubble now
   edge-clamps inside the track instead of clipping at 0%/100%. `docs/er-diagram.md`
   remains absent/unchanged. Screenshots captured in `/tmp/opencode/t3-*.png`.
-  Commit: TBD
+  Commit: b6d75f3
 
 ## Key constants / config
 
