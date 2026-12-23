@@ -472,3 +472,257 @@ export const TABLE_COLUMN_TITLES = {
   usd100: '$100',
   usd1000: '$1,000',
 } as const
+
+// Comparison page defaults (spec 002)
+export const COMPARE_DEFAULT_GAME = 'liverpool-vs-tottenham'
+export const COMPARE_DEFAULT_VENUE_A = 'polymarket'
+export const COMPARE_DEFAULT_VENUE_B = 'hyperliquid'
+export const COMPARE_OUTCOMES = ['home', 'draw', 'away'] as const
+export const COMPARE_START_SEC = 1800
+export const COMPARE_SPEEDS = [1, 10, 60, 100, 300] as const
+export const COMPARE_DEFAULT_SPEED = 60
+export const COMPARE_ZOOM_OPTIONS = [600, 120, 30] as const
+export const COMPARE_DEFAULT_ZOOM = 600
+export const COMPARE_MIN_WINDOW_SPAN = 30
+
+export const COMPARE_VENUE_COLORS = {
+  a: '#0284c7',
+  b: '#d97706',
+} as const
+
+export const COMPARE_TIMELINE_COLORS = {
+  pre: '#71717a',
+  firstHalf: '#22c55e',
+  halfTime: '#eab308',
+  secondHalf: '#ef4444',
+  post: '#71717a',
+  scoreStretches: ['#64748b', '#0d9488', '#7c3aed', '#b45309'],
+  track: '#3f3f46',
+  fill: '#2dd4bf',
+} as const
+
+export const COMPARE_TIMELINE_LABELS = {
+  window: 'Window',
+  playAria: 'Play',
+  pauseAria: 'Pause',
+  speedAria: 'Speed',
+  venueA: 'Venue A',
+  venueB: 'Venue B',
+  zoomAria: 'Event zoom',
+  fullMatch: 'Full match',
+  rangeStart: 'Range start',
+  rangeEnd: 'Range end',
+  scrubberAria: 'Time',
+  scrubberAriaValue: 'Match time',
+  windowLabel: 'Match window',
+} as const
+
+export const COMPARE_EVENTS_LABELS = {
+  sidebarAria: 'Match events',
+  minorToggle: 'Yellows & subs',
+  listAria: 'Timeline events',
+} as const
+
+// Comparison order books (T4)
+export const COMPARE_DEPTH_RANGES = ['mid5', 'mid10', 'mid25', '0-100', '5-95', '10-90'] as const
+export type CompareDepthRange = (typeof COMPARE_DEPTH_RANGES)[number]
+export const COMPARE_DEFAULT_DEPTH_RANGE: CompareDepthRange = 'mid10'
+export const COMPARE_DEPTH_RANGE_LABELS: Record<CompareDepthRange, string> = {
+  mid5: 'Mid ±5¢',
+  mid10: 'Mid ±10¢',
+  mid25: 'Mid ±25¢',
+  '0-100': '0–100¢',
+  '5-95': '5–95¢',
+  '10-90': '10–90¢',
+}
+export const COMPARE_BOOKS_LABELS = {
+  controlsAria: 'Order book display controls',
+  ladderToggle: 'Order book ladder',
+  depthRange: 'Depth range',
+  depthRangeAria: 'Depth chart range',
+  heatmapToggle: 'Heatmap',
+  heatmapFull: 'Heatmap 0–100¢',
+  depthCaption: 'cumulative shares',
+  refCaption: 'dotted: 1 min before event',
+  priceColumn: 'Price (¢)',
+  sharesColumn: 'Shares',
+  totalColumn: 'Total sh',
+  midSuffix: 'mid',
+  noBook: 'No two-sided book',
+  bidPctPrefix: 'Bids',
+  askPctPrefix: 'Asks',
+  emptyPanel: 'No order book data',
+} as const
+export const COMPARE_BOOKS = {
+  chartHeight: 200,
+  margin: { left: 52, right: 6, top: 12, bottom: 22 },
+  yMaxPadding: 1.08,
+  ladderRows: 9,
+  areaFillOpacity: 0.4,
+  refDash: '2 3',
+} as const
+
+// Comparison liquidity heatmap (T5)
+export const COMPARE_HEATMAP = {
+  width: 700,
+  height: 200,
+  binCount: 101,
+  autoPadCents: 8,
+  fallbackMid: 50,
+  alphaScale: 2.2,
+  labelWidth: '40px',
+} as const
+export const COMPARE_HEATMAP_LABELS = {
+  titleSuffix: 'depth heatmap (price ¢)',
+  caption: 'Green bids, red asks. Stronger = more $ (log scale).',
+  empty: 'No order book data',
+  canvasAria: 'order book depth heatmap',
+} as const
+
+// Comparison metric charts (T6)
+export const COMPARE_CHART = {
+  height: 200,
+  margin: { left: 52, right: 6, top: 8, bottom: 22 },
+  marksTop: 34,
+  pathSampleLimit: 1200,
+  domainSampleLimit: 600,
+  tickPixels: 80,
+  tickMinGap: 52,
+  markCellPixels: 7,
+  markRowHeight: 10,
+  headRadius: 3.5,
+  axisSteps: [10, 15, 30, 60, 120, 300, 600, 900, 1800],
+  lineWidth: 1.5,
+  contextOpacity: 0.4,
+  currentOpacity: 0.5,
+  domain: {
+    priceLowQuantile: 0.005,
+    priceHighQuantile: 0.995,
+    pricePad: 1,
+    nonNegativeQuantile: 0.98,
+    nonNegativePad: 1.15,
+    fallbackMax: 1,
+  },
+} as const
+export const COMPARE_CHART_SERIES_COLORS = {
+  ask: '#fb7185',
+  mid: '#e4e4e7',
+  bid: '#2dd4bf',
+  s1: '#c4b5fd',
+  s2: '#a3e635',
+  s3: '#fdba74',
+} as const
+export const COMPARE_CHART_LABELS = {
+  priceTitle: 'best ask / mid / best bid (¢)',
+  spreadTitle: 'spread (¢)',
+  liquidityTitle: 'liquidity within 5¢ of mid ($)',
+  buySlippageTitle: 'buy slippage from mid (¢) · ✕ can’t fill',
+  sellSlippageTitle: 'sell slippage from mid (¢) · ✕ can’t fill',
+  ask: 'Ask',
+  mid: 'Mid',
+  bid: 'Bid',
+  spread: 'Spread',
+  liquidity: 'Liquidity',
+  size10: '$10',
+  size100: '$100',
+  size1000: '$1000',
+  na: 'n/a',
+  cantFill: '✕ can’t fill',
+  referencePrefix: '1 min before: ',
+  sectionAria: 'Metric charts',
+} as const
+
+// Comparison visual system (T7) – claude.html light/dark palettes
+export const COMPARE_FONTS = {
+  body: "'Merriweather', Georgia, serif",
+  heading: "'Bricolage Grotesque', 'Trebuchet MS', sans-serif",
+  mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+} as const
+export const COMPARE_THEMES = {
+  light: {
+    bg: '#fafafa',
+    card: '#ffffff',
+    fg: '#18181b',
+    mut: '#52525b',
+    line: '#e4e4e7',
+    grid: '#e5e7eb',
+    acc: '#0f766e',
+    onacc: '#ffffff',
+    a: '#0284c7',
+    b: '#d97706',
+    bid: '#0d9488',
+    ask: '#e11d48',
+    s1: '#7c3aed',
+    s2: '#65a30d',
+    s3: '#ea580c',
+    scoreText: '#ffffff',
+  },
+  dark: {
+    bg: '#18181b',
+    card: '#27272a',
+    fg: '#e4e4e7',
+    mut: '#a1a1aa',
+    line: '#3f3f46',
+    grid: '#3f3f46',
+    acc: '#2dd4bf',
+    onacc: '#0f172a',
+    a: '#7dd3fc',
+    b: '#fbbf24',
+    bid: '#2dd4bf',
+    ask: '#fb7185',
+    s1: '#c4b5fd',
+    s2: '#a3e635',
+    s3: '#fdba74',
+    scoreText: '#ffffff',
+  },
+} as const
+export type CompareThemeMode = keyof typeof COMPARE_THEMES
+export const COMPARE_LAYOUT = {
+  shellPadding: '12px',
+  bodyGap: '16px',
+  sidebarWidth: '12rem',
+  stickyTop: '132px',
+  mobileBreakpoint: 767,
+  cardRadius: '0.75rem',
+  controlRadius: '0.5rem',
+  bodyFontSize: '13px',
+  headingSize: '14px',
+  titleSize: '18px',
+} as const
+
+// Comparison export (T8)
+export const COMPARE_EXPORT = {
+  fps: 10,
+  lengths: [15, 30, 60],
+  defaultLength: 30,
+  maxWidth: 1920,
+  maxArea: 8_000_000,
+  maxHeight: 4096,
+  bitrate: 6_000_000,
+  codec: 'avc1.640033',
+  keyFrameInterval: 30,
+  filenameBase: 'liverpool-spurs-replay',
+  mimeType: 'video/mp4',
+} as const
+export const COMPARE_EXPORT_LABELS = {
+  statusAria: 'Export status',
+  lengthAria: 'Video length',
+  secondsSuffix: 's',
+  exportButton: 'Export video',
+  cancelButton: 'Cancel',
+  saveButton: 'Save',
+  exports: 'Exports',
+  unsupported: 'This browser cannot encode video. Try desktop Chrome or Edge.',
+  cancelled: 'Export cancelled.',
+  ready: 'Ready. Press Save.',
+  saved: 'Saved.',
+  renderingPrefix: 'Rendering ',
+  failedPrefix: 'Export failed: ',
+  notSavedPrefix: 'Not saved (',
+  notSavedSuffix: '). Press Save to retry.',
+} as const
+export const COMPARE_EXPORT_STYLE = {
+  maxEmbeddedFonts: 8,
+  latinUnicodeHints: ['U+0000-00FF', 'U+0000-00FF'],
+  snapshotRemoveSelector: '[data-compare-export]',
+} as const

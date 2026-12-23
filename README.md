@@ -27,7 +27,8 @@ We will ingest data from:
 - `apps/web` – Vue 3 + TypeScript frontend (Bun, Vite, Pinia, d3, hyparquet).
 - `data/processed/` – committed, generated replay data (parquet + `meta.json` + `index.json`).
 - `data/` – raw inputs (ingest configs, timelines, raw parquet); git-ignored, not needed for the web app.
-- `spec/` – specs; the current one is `spec/001-soccer-depth-visualizer.md`.
+- `spec/` – specs; current ones are `spec/001-soccer-depth-visualizer.md` and
+  `spec/002-comparison-page.md` (comparison replay page).
 - `docs/` – schema references (`docs/parquet.md`) and ADRs.
 
 ## Commands
@@ -43,6 +44,10 @@ bun run build                            # type-check + static build into dist/
 bun run preview                          # serve dist/ locally (needs bun run build first)
 bun run typecheck
 ```
+
+Routes: `/` is the match depth visualizer and `/compare` is the venue comparison replay
+page (ladders, depth curves, liquidity heatmap, metric charts, event zoom and MP4 export,
+porting `claude.html` onto the processed parquet data).
 
 The web app reads `data/processed/` through a Vite plugin: served at `/data/` in dev
 and copied into `dist/data/` on build, so the committed processed data is all that

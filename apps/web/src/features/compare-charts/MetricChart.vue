@@ -1,0 +1,459 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { scaleLinear } from 'd3-scale'
+import { line } from 'd3-shape'
+import {
+  COMPARE_CHART,
+  COMPARE_CHART_LABELS,
+} from '../../shared/constants'
+import { clamp, formatClock, type PhaseTimes } from '../../shared/compare'
+import {
+  compareAxisTickLabel,
+  formatCompareTick,
+  formatCompareValue,
+  getCompareTimeTicks,
+  type CompareChartRow,
+  type CompareRowAt,
+  type CompareChartSample,
+} from '../../charts/compareCharts'
+import { useCompareStore } from '../../stores/compare'
+
+const props = defineProps<{
+  rowDef: CompareChartRow
+  panelLabel: string
+  venueIndex: number | null
+  rowAt: CompareRowAt
+  samples: CompareChartSample[]
+  domain: [number, number]
+  windowStart: number
+  windowEnd: number
+  goalTimes: number[]
+  refValue: number | null
+}>()
+
+const store = useCompareStore()
+const containerRef = ref<HTMLElement | null>(null)
+const containerWidth = ref(480)
+let resizeObserver: ResizeObserver | null = null
+
+let uidSeed = 0
+const clipId = `compare-chart-clip-${(uidSeed += 1)}-${Math.random().toString(36).slice(2, 8)}`
+
+onMounted(() => {
+  const element = containerRef.value
+  if (!element) return
+  if (element.clientWidth > 0) containerWidth.value = element.clientWidth
+  resizeObserver = new ResizeObserver((entries) => {
+    const entry = entries[0]
+    if (entry && entry.contentRect.width > 0) {
+      containerWidth.value = entry.contentRect.width
+    }
+  })
+  resizeObserver.observe(element)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+})
+
+const width = computed(() => Math.max(120, containerWidth.value))
+const height = COMPARE_CHART.height
+const margin = COMPARE_CHART.margin
+const hasMarks = computed(() => props.rowDef.series.some((s) => s.unfillable))
+const top = computed(() => (hasMarks.value ? COMPARE_CHART.marksTop : margin.top))
+const plotBottom = height - margin.bottom
+const plotLeft = margin.left
+const plotWidth = computed(() => Math.max(1, width.value - margin.right - plotLeft))
+
+const xScale = computed(() =>
+  scaleLinear()
+    .domain([props.windowStart, props.windowEnd])
+    .range([plotLeft, width.value - margin.right]),
+)
+
+const yScale = computed(() =>
+  scaleLinear()
+    .domain(props.domain)
+    .range([plotBottom, top.value])
+    .clamp(true),
+)
+
+const xTicks = computed(() => {
+  const phases = store.phases as PhaseTimes | null
+  return getCompareTimeTicks(
+    phases,
+    props.windowStart,
+    props.windowEnd,
+    plotLeft,
+    plotWidth.value,
+  )
+})
+
+const yTicks = computed(() => yScale.value.ticks(5))
+
+const paths = computed(() => {
+  const xs = xScale.value
+  const ys = yScale.value
+  return props.rowDef.series.map((_, seriesIndex) => {
+    const data = props.samples.map((sample) => ({
+      t: sample.t,
+      value: sample.values[seriesIndex],
+    }))
+    return (
+      line<{ t: number; value: number | null }>()
+        .defined((d) => d.value != null)
+        .x((d) => xs(d.t))
+        .y((d) => ys(d.value as number))(data) ?? ''
+    )
+  })
+})
+
+const goalLines = computed(() =>
+  props.goalTimes
+    .filter((t) => t >= props.windowStart && t <= props.windowEnd)
+    .map((t) => ({ t, x: xScale.value(t) })),
+)
+
+const currentSec = computed(() => store.currentSec)
+const insideWindow = computed(
+  () =>
+    currentSec.value >= props.windowStart &&
+    currentSec.value <= props.windowEnd,
+)
+const currentX = computed(() => xScale.value(currentSec.value))
+const clipped = computed(() =>
+  clamp(currentSec.value, props.windowStart, props.windowEnd),
+)
+const clipWidth = computed(() =>
+  Math.max(0, xScale.value(clipped.value) - plotLeft),
+)
+const currentT = computed(() => Math.round(currentSec.value))
+const currentRow = computed(() =>
+  props.venueIndex == null ? null : props.rowAt(props.venueIndex, currentT.value),
+)
+
+const readouts = computed(() =>
+  props.rowDef.series.map((series) => {
+    const row = currentRow.value
+    const value = series.value(row)
+    const text =
+      series.unfillable?.(row)
+        ? COMPARE_CHART_LABELS.cantFill
+        : value == null
+          ? COMPARE_CHART_LABELS.na
+          : formatCompareValue(value, props.rowDef.format)
+    return {
+      key: series.key,
+      label: series.label,
+      color: series.color,
+      text,
+      value: insideWindow.value ? value : null,
+    }
+  }),
+)
+
+const dots = computed(() =>
+  props.rowDef.series.map((series) => {
+    const value = series.value(currentRow.value)
+    return {
+      key: series.key,
+      color: series.color,
+      cx: currentX.value,
+      cy: value == null ? 0 : yScale.value(value),
+      visible: value != null && insideWindow.value,
+    }
+  }),
+)
+
+const marks = computed(() => {
+  if (!hasMarks.value) return []
+  const result: Array<{ key: string; x: number; y: number; color: string }> = []
+  const start = Math.ceil(props.windowStart)
+  const end = Math.floor(props.windowEnd)
+  if (props.venueIndex == null) return result
+  const xs = xScale.value
+  props.rowDef.series.forEach((series, seriesIndex) => {
+    if (!series.unfillable) return
+    const bins = new Set<number>()
+    for (let t = start; t <= end; t += 1) {
+      if (series.unfillable(props.rowAt(props.venueIndex as number, t))) {
+        bins.add(Math.floor((xs(t) - plotLeft) / COMPARE_CHART.markCellPixels))
+      }
+    }
+    bins.forEach((bin) => {
+      result.push({
+        key: `${series.key}-${bin}`,
+        x: plotLeft + 3.5 + bin * COMPARE_CHART.markCellPixels,
+        y: 10 + seriesIndex * COMPARE_CHART.markRowHeight,
+        color: series.color,
+      })
+    })
+  })
+  return result
+})
+
+const yAxisLabel = computed(() => (value: number) =>
+  formatCompareTick(value, props.rowDef.format),
+)
+
+function tickLabel(sec: number): string {
+  const phases = store.phases as PhaseTimes | null
+  return compareAxisTickLabel(sec, phases) || formatClock(sec, phases)
+}
+</script>
+
+<template>
+  <section class="metric-chart">
+    <h2 class="chart-title">{{ panelLabel }} · {{ rowDef.title }}</h2>
+    <div class="readouts">
+      <span
+        v-for="item in readouts"
+        :key="item.key"
+        :style="{ color: item.color }"
+      >
+        {{ item.label }} {{ item.text }}
+      </span>
+    </div>
+
+    <div ref="containerRef" class="chart-body">
+      <svg
+        :width="width"
+        :height="height"
+        role="img"
+        :aria-label="`${panelLabel} ${rowDef.title}`"
+      >
+        <defs>
+          <clipPath :id="clipId">
+            <rect
+              :x="plotLeft"
+              y="0"
+              :height="height"
+              :width="clipWidth"
+            />
+          </clipPath>
+        </defs>
+
+        <g class="grid">
+          <line
+            v-for="tick in yTicks"
+            :key="`yg-${tick}`"
+            :x1="plotLeft"
+            :x2="width - margin.right"
+            :y1="yScale(tick)"
+            :y2="yScale(tick)"
+            class="grid-line"
+          />
+        </g>
+
+        <line
+          v-for="goal in goalLines"
+          :key="`goal-${goal.t}`"
+          :x1="goal.x"
+          :x2="goal.x"
+          :y1="top"
+          :y2="plotBottom"
+          class="goal-line"
+        />
+
+        <path
+          v-for="(path, index) in paths"
+          :key="`ctx-${index}`"
+          :d="path"
+          fill="none"
+          stroke="var(--color-muted)"
+          :stroke-opacity="COMPARE_CHART.contextOpacity"
+        />
+
+        <path
+          v-for="(path, index) in paths"
+          :key="`line-${index}`"
+          :d="path"
+          fill="none"
+          :stroke="rowDef.series[index].color"
+          :stroke-width="COMPARE_CHART.lineWidth"
+          :clip-path="`url(#${clipId})`"
+        />
+
+        <text
+          v-for="mark in marks"
+          :key="mark.key"
+          :x="mark.x"
+          :y="mark.y"
+          text-anchor="middle"
+          class="cant-fill-mark"
+          :style="{ fill: mark.color }"
+        >
+          ✕
+        </text>
+
+        <template v-if="refValue != null">
+          <line
+            :x1="plotLeft"
+            :x2="width - margin.right"
+            :y1="yScale(refValue)"
+            :y2="yScale(refValue)"
+            class="ref-line"
+          />
+          <text
+            :x="width - margin.right - 2"
+            :y="yScale(refValue) - 3"
+            text-anchor="end"
+            class="ref-label"
+          >
+            {{ COMPARE_CHART_LABELS.referencePrefix
+            }}{{ formatCompareValue(refValue, rowDef.format) }}
+          </text>
+        </template>
+
+        <line
+          :x1="currentX"
+          :x2="currentX"
+          :y1="top"
+          :y2="plotBottom"
+          class="current-line"
+          :opacity="insideWindow ? COMPARE_CHART.currentOpacity : 0"
+        />
+
+        <circle
+          v-for="dot in dots"
+          :key="`dot-${dot.key}`"
+          :cx="dot.cx"
+          :cy="dot.cy"
+          :r="COMPARE_CHART.headRadius"
+          :style="{
+            fill: dot.color,
+            filter: `drop-shadow(0 0 3px ${dot.color}) drop-shadow(0 0 7px ${dot.color})`,
+          }"
+          :display="dot.visible ? undefined : 'none'"
+        />
+
+        <g class="axis">
+          <line
+            :x1="plotLeft"
+            :x2="width - margin.right"
+            :y1="plotBottom"
+            :y2="plotBottom"
+            class="axis-line"
+          />
+          <line
+            :x1="plotLeft"
+            :x2="plotLeft"
+            :y1="top"
+            :y2="plotBottom"
+            class="axis-line"
+          />
+          <g v-for="tick in xTicks" :key="`xt-${tick}`">
+            <line
+              :x1="xScale(tick)"
+              :x2="xScale(tick)"
+              :y1="plotBottom"
+              :y2="plotBottom + 4"
+              class="axis-line"
+            />
+            <text
+              :x="xScale(tick)"
+              :y="plotBottom + 14"
+              text-anchor="middle"
+            >
+              {{ tickLabel(tick) }}
+            </text>
+          </g>
+          <g v-for="tick in yTicks" :key="`yt-${tick}`">
+            <line
+              :x1="plotLeft - 4"
+              :x2="plotLeft"
+              :y1="yScale(tick)"
+              :y2="yScale(tick)"
+              class="axis-line"
+            />
+            <text
+              :x="plotLeft - 6"
+              :y="yScale(tick)"
+              dy="0.32em"
+              text-anchor="end"
+            >
+              {{ yAxisLabel(tick) }}
+            </text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.metric-chart {
+  min-width: 0;
+  padding: 8px 10px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+}
+
+.chart-title {
+  margin: 0 0 2px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+
+.readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  min-height: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+}
+
+.chart-body {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chart-body svg {
+  display: block;
+  max-width: 100%;
+}
+
+.chart-body text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--color-muted);
+}
+
+.grid-line {
+  stroke: var(--color-grid);
+  stroke-width: 1;
+}
+
+.axis-line {
+  stroke: var(--color-muted);
+  stroke-width: 1;
+}
+
+.goal-line,
+.ref-line {
+  stroke: var(--color-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.ref-line {
+  stroke: var(--color-text);
+}
+
+.ref-label {
+  fill: var(--color-text);
+}
+
+.current-line {
+  stroke: var(--color-text);
+  stroke-width: 1;
+}
+
+.cant-fill-mark {
+  font-size: 9px;
+}
+</style>
