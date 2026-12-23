@@ -257,7 +257,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T7 – Data loading + game selector + metadata.**
   hyparquet integration (first new dependency), `meta.json` loading, left-pane header.
   Human verifier: page lists both games; switching shows correct teams/date/kickoff/score.
-  Commit: TBD
+  Commit: cdcef94
 - [ ] **T8 – Playback engine.**
   Slider, play/pause, speed, match minute, event markers, Space bar.
   Human verifier: play advances the slider; speed dropdown changes the rate; markers seek.
