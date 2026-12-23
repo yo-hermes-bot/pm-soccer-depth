@@ -7,6 +7,7 @@ import {
 } from '../../shared/constants'
 import { formatMid } from '../../shared/compare'
 import { useCompareStore } from '../../stores/compare'
+import CompareExport from '../compare-export/CompareExport.vue'
 
 const store = useCompareStore()
 
@@ -38,6 +39,7 @@ function onZoomChange(event: Event): void {
     <header class="compare-title-row">
       <a href="/" class="back-link">← Match depth</a>
       <h1 class="compare-title">{{ store.title || 'Comparison replay' }}</h1>
+      <CompareExport />
     </header>
 
     <div class="compare-controls" role="group" aria-label="Comparison controls">

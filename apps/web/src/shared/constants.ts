@@ -689,3 +689,40 @@ export const COMPARE_LAYOUT = {
   headingSize: '14px',
   titleSize: '18px',
 } as const
+
+// Comparison export (T8)
+export const COMPARE_EXPORT = {
+  fps: 10,
+  lengths: [15, 30, 60],
+  defaultLength: 30,
+  maxWidth: 1920,
+  maxArea: 8_000_000,
+  maxHeight: 4096,
+  bitrate: 6_000_000,
+  codec: 'avc1.640033',
+  keyFrameInterval: 30,
+  filenameBase: 'liverpool-spurs-replay',
+  mimeType: 'video/mp4',
+} as const
+export const COMPARE_EXPORT_LABELS = {
+  statusAria: 'Export status',
+  lengthAria: 'Video length',
+  secondsSuffix: 's',
+  exportButton: 'Export video',
+  cancelButton: 'Cancel',
+  saveButton: 'Save',
+  exports: 'Exports',
+  unsupported: 'This browser cannot encode video. Try desktop Chrome or Edge.',
+  cancelled: 'Export cancelled.',
+  ready: 'Ready. Press Save.',
+  saved: 'Saved.',
+  renderingPrefix: 'Rendering ',
+  failedPrefix: 'Export failed: ',
+  notSavedPrefix: 'Not saved (',
+  notSavedSuffix: '). Press Save to retry.',
+} as const
+export const COMPARE_EXPORT_STYLE = {
+  maxEmbeddedFonts: 8,
+  latinUnicodeHints: ['U+0000-00FF', 'U+0000-00FF'],
+  snapshotRemoveSelector: '[data-compare-export]',
+} as const
