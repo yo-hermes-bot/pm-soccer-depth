@@ -35,6 +35,18 @@ class GameConfig:
     timeline: Path | None
     mappings: tuple[InstrumentSpec, ...]
     warnings: tuple[str, ...] = ()
+    home_team_id: str | None = None
+    away_team_id: str | None = None
+
+    def team_name(self, team_id: str | int | None) -> str | None:
+        if team_id is None:
+            return None
+        tid = str(team_id)
+        if self.home_team_id is not None and tid == self.home_team_id:
+            return self.home_team
+        if self.away_team_id is not None and tid == self.away_team_id:
+            return self.away_team
+        return None
 
 
 def _venue_outcomes(
@@ -322,6 +334,8 @@ def load_games(games_path: Path | str) -> list[GameConfig]:
         ingest_path = (base / ingest_config_raw).resolve()
         timeline_raw = raw.get("timeline")
         timeline_path = (base / str(timeline_raw)).resolve() if timeline_raw else None
+        home_team_id_raw = raw.get("home_team_id")
+        away_team_id_raw = raw.get("away_team_id")
         mappings, warnings = parse_ingest_config(slug, ingest_path)
         games.append(
             GameConfig(
@@ -333,6 +347,8 @@ def load_games(games_path: Path | str) -> list[GameConfig]:
                 timeline=timeline_path,
                 mappings=tuple(mappings),
                 warnings=tuple(warnings),
+                home_team_id=str(home_team_id_raw) if home_team_id_raw is not None else None,
+                away_team_id=str(away_team_id_raw) if away_team_id_raw is not None else None,
             )
         )
     return games

@@ -46,3 +46,5 @@ PAIR_MID_TOLERANCE_MICROS = 1_000
 
 DEFAULT_GAMES_FILE = "games.toml"
 DEFAULT_PARQUET_DIR = "data/ingested_data/parquet"
+DEFAULT_TIMELINE_DIR = "data/timeline"
+DEFAULT_OUT_DIR = "data/processed"

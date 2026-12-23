@@ -1,0 +1,570 @@
+{
+  "game": "liverpool-vs-tottenham",
+  "match_id": 2645351,
+  "home_team": "Liverpool",
+  "away_team": "Tottenham Hotspur",
+  "date": "2026-12-19",
+  "kickoff": "2026-12-19T17:30:10.992Z",
+  "fulltime": "2026-12-19T19:23:13.681Z",
+  "window_start": "2026-12-19T17:00:10.000Z",
+  "window_end": "2026-12-19T19:25:42.000Z",
+  "n_seconds": 8732,
+  "final_score": {
+    "home": 2,
+    "away": 1
+  },
+  "venues": [
+    {
+      "index": 0,
+      "slug": "polymarket",
+      "label": "Polymarket",
+      "low_data": false,
+      "instruments": {
+        "home": "1149414779922099831644266829839810594666181992733513907149153844104657895424",
+        "draw": "1149414779922099831644266829839810594666181992733513907149153844104657895680",
+        "away": "1149414779922099831644266829839810594666181992733513907149153844104657895936"
+      },
+      "notes": []
+    },
+    {
+      "index": 1,
+      "slug": "hyperliquid",
+      "label": "Hyperliquid",
+      "low_data": false,
+      "instruments": {
+        "home": "#715710",
+        "draw": "#715720",
+        "away": "#715730"
+      },
+      "notes": []
+    },
+    {
+      "index": 2,
+      "slug": "pascal",
+      "label": "Pascal",
+      "low_data": false,
+      "instruments": {
+        "home": "EPL_26DEC19_LIVTOT_ML.LIV",
+        "draw": "EPL_26DEC19_LIVTOT_ML.DRAW",
+        "away": "EPL_26DEC19_LIVTOT_ML.TOT"
+      },
+      "notes": []
+    },
+    {
+      "index": 3,
+      "slug": "magicmarkets",
+      "label": "MagicMarkets",
+      "low_data": false,
+      "instruments": {
+        "home": "fb:2026-12-19,49,89:for,h",
+        "draw": "fb:2026-12-19,49,89:for,d",
+        "away": "fb:2026-12-19,49,89:for,a"
+      },
+      "notes": []
+    },
+    {
+      "index": 4,
+      "slug": "predictfun",
+      "label": "PredictFun",
+      "low_data": false,
+      "instruments": {
+        "home": "5183963",
+        "draw": "5183964",
+        "away": "5183965"
+      },
+      "notes": []
+    },
+    {
+      "index": 5,
+      "slug": "sxbet",
+      "label": "SXBet",
+      "low_data": false,
+      "instruments": {
+        "home": "0x72d9d3bb5803473252ddd2d0174b0f0cd749f06107e1283925b3378e1aaa5187",
+        "draw": "0x1109d5a53d6e454347dcacc86ea489d9a12b2dd65cc1203012ff1cdf8faf062a",
+        "away": "0x41851ad36f04bd7053cf594ceebfbe1b1a3934f58f75ebaa6cf73f8bf496b017"
+      },
+      "notes": [
+        "ts_exchange_ms missing, using ts_recv_ms"
+      ]
+    },
+    {
+      "index": 6,
+      "slug": "limitless",
+      "label": "Limitless",
+      "low_data": true,
+      "instruments": {
+        "home": "liverpool-1797238823111",
+        "away": "tottenham-1797238823149"
+      },
+      "notes": [
+        "low data (16 active seconds)",
+        "draw market not ingested"
+      ]
+    },
+    {
+      "index": 7,
+      "slug": "pred",
+      "label": "Pred",
+      "low_data": true,
+      "instruments": {
+        "home": "0x19b416f41e8e333df754d9944cb195848785478609aa2543b23ae4135a17dc00",
+        "draw": "0x19b416f41e8e333df754d9944cb195848785478609aa2543b23ae4135a17dc01",
+        "away": "0x19b416f41e8e333df754d9944cb195848785478609aa2543b23ae4135a17dc02"
+      },
+      "notes": [
+        "low data (2 active seconds)"
+      ]
+    },
+    {
+      "index": 8,
+      "slug": "all",
+      "label": "Aggregate",
+      "low_data": false,
+      "instruments": {},
+      "notes": [
+        "merged book across all venues"
+      ]
+    }
+  ],
+  "team_names": {
+    "14": "Liverpool",
+    "6": "Tottenham Hotspur"
+  },
+  "events": [
+    {
+      "ts_iso": "2026-12-19T16:24:44.285Z",
+      "t_sec": -2126,
+      "minute": 0,
+      "period": "16",
+      "type": "LINEUP_CONFIRMED",
+      "tag": "lineup",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Lineup confirmed",
+      "player_id": null
+    },
+    {
+      "ts_iso": "2026-12-19T17:30:10.992Z",
+      "t_sec": 1800,
+      "minute": 0,
+      "period": "1",
+      "type": "FIRST_HALF_START",
+      "tag": "phase",
+      "team_id": null,
+      "team_name": null,
+      "side": null,
+      "label": "Kick-off",
+      "player_id": null
+    },
+    {
+      "ts_iso": "2026-12-19T18:04:44.611Z",
+      "t_sec": 3874,
+      "minute": 34,
+      "period": "1",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Yellow card",
+      "player_id": "544877"
+    },
+    {
+      "ts_iso": "2026-12-19T18:06:34.548Z",
+      "t_sec": 3984,
+      "minute": 36,
+      "period": "1",
+      "type": "GOAL",
+      "tag": "goals",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Goal",
+      "player_id": "243298"
+    },
+    {
+      "ts_iso": "2026-12-19T18:16:13.830Z",
+      "t_sec": 4563,
+      "minute": 46,
+      "period": "1",
+      "type": "FIRST_HALF_END",
+      "tag": "phase",
+      "team_id": null,
+      "team_name": null,
+      "side": null,
+      "label": "Half-time",
+      "player_id": null
+    },
+    {
+      "ts_iso": "2026-12-19T18:31:47.755Z",
+      "t_sec": 5497,
+      "minute": 45,
+      "period": "2",
+      "type": "SECOND_HALF_START",
+      "tag": "phase",
+      "team_id": null,
+      "team_name": null,
+      "side": null,
+      "label": "Second half",
+      "player_id": null
+    },
+    {
+      "ts_iso": "2026-12-19T18:34:07.241Z",
+      "t_sec": 5637,
+      "minute": 47,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Yellow card",
+      "player_id": "606702"
+    },
+    {
+      "ts_iso": "2026-12-19T18:41:24.272Z",
+      "t_sec": 6074,
+      "minute": 54,
+      "period": "2",
+      "type": "GOAL",
+      "tag": "goals",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Goal",
+      "player_id": "172780"
+    },
+    {
+      "ts_iso": "2026-12-19T18:45:36.188Z",
+      "t_sec": 6326,
+      "minute": 58,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Yellow card",
+      "player_id": "460842"
+    },
+    {
+      "ts_iso": "2026-12-19T18:47:07.828Z",
+      "t_sec": 6417,
+      "minute": 60,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Yellow card",
+      "player_id": "551226"
+    },
+    {
+      "ts_iso": "2026-12-19T18:56:37.186Z",
+      "t_sec": 6987,
+      "minute": 69,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Yellow card",
+      "player_id": "511499"
+    },
+    {
+      "ts_iso": "2026-12-19T18:57:17.967Z",
+      "t_sec": 7027,
+      "minute": 70,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "511499"
+    },
+    {
+      "ts_iso": "2026-12-19T18:57:17.968Z",
+      "t_sec": 7027,
+      "minute": 70,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "438234"
+    },
+    {
+      "ts_iso": "2026-12-19T18:57:23.165Z",
+      "t_sec": 7033,
+      "minute": 70,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "122798"
+    },
+    {
+      "ts_iso": "2026-12-19T18:57:23.166Z",
+      "t_sec": 7033,
+      "minute": 70,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "487053"
+    },
+    {
+      "ts_iso": "2026-12-19T19:01:55.815Z",
+      "t_sec": 7305,
+      "minute": 75,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Yellow card",
+      "player_id": "116535"
+    },
+    {
+      "ts_iso": "2026-12-19T19:02:58.568Z",
+      "t_sec": 7368,
+      "minute": 76,
+      "period": "2",
+      "type": "YELLOW_CARD",
+      "tag": "booking",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Yellow card",
+      "player_id": "445087"
+    },
+    {
+      "ts_iso": "2026-12-19T19:03:41.892Z",
+      "t_sec": 7411,
+      "minute": 76,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "219168"
+    },
+    {
+      "ts_iso": "2026-12-19T19:03:41.893Z",
+      "t_sec": 7411,
+      "minute": 76,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "551499"
+    },
+    {
+      "ts_iso": "2026-12-19T19:03:55.288Z",
+      "t_sec": 7425,
+      "minute": 77,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "424876"
+    },
+    {
+      "ts_iso": "2026-12-19T19:03:55.289Z",
+      "t_sec": 7425,
+      "minute": 77,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "216094"
+    },
+    {
+      "ts_iso": "2026-12-19T19:08:56.044Z",
+      "t_sec": 7726,
+      "minute": 82,
+      "period": "2",
+      "type": "GOAL",
+      "tag": "goals",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Goal",
+      "player_id": "243298"
+    },
+    {
+      "ts_iso": "2026-12-19T19:14:43.351Z",
+      "t_sec": 8073,
+      "minute": 87,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "243298"
+    },
+    {
+      "ts_iso": "2026-12-19T19:14:43.352Z",
+      "t_sec": 8073,
+      "minute": 87,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "611922"
+    },
+    {
+      "ts_iso": "2026-12-19T19:14:47.786Z",
+      "t_sec": 8077,
+      "minute": 88,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "482616"
+    },
+    {
+      "ts_iso": "2026-12-19T19:14:47.787Z",
+      "t_sec": 8077,
+      "minute": 88,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "171287"
+    },
+    {
+      "ts_iso": "2026-12-19T19:15:12.485Z",
+      "t_sec": 8102,
+      "minute": 88,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "154566"
+    },
+    {
+      "ts_iso": "2026-12-19T19:15:12.486Z",
+      "t_sec": 8102,
+      "minute": 88,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "445044"
+    },
+    {
+      "ts_iso": "2026-12-19T19:15:25.950Z",
+      "t_sec": 8115,
+      "minute": 88,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Substitution off",
+      "player_id": "441164"
+    },
+    {
+      "ts_iso": "2026-12-19T19:15:25.951Z",
+      "t_sec": 8115,
+      "minute": 88,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "6",
+      "team_name": "Tottenham Hotspur",
+      "side": "away",
+      "label": "Substitution on",
+      "player_id": "570526"
+    },
+    {
+      "ts_iso": "2026-12-19T19:22:22.394Z",
+      "t_sec": 8532,
+      "minute": 95,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_OFF",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution off",
+      "player_id": "494595"
+    },
+    {
+      "ts_iso": "2026-12-19T19:22:22.395Z",
+      "t_sec": 8532,
+      "minute": 95,
+      "period": "2",
+      "type": "PLAYER_SUBSTITUTE_ON",
+      "tag": "substitutes",
+      "team_id": "14",
+      "team_name": "Liverpool",
+      "side": "home",
+      "label": "Substitution on",
+      "player_id": "491501"
+    },
+    {
+      "ts_iso": "2026-12-19T19:23:13.681Z",
+      "t_sec": 8583,
+      "minute": 96,
+      "period": "2",
+      "type": "SECOND_HALF_END",
+      "tag": "phase",
+      "team_id": null,
+      "team_name": null,
+      "side": null,
+      "label": "Full-time",
+      "player_id": null
+    }
+  ],
+  "warnings": [
+    "limitless: draw market not ingested",
+    "limitless: low data (home 16s, away 11s; threshold 300 active s)",
+    "pred: low data (home 2s, draw 2s, away 2s; threshold 300 active s)"
+  ]
+}

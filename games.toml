@@ -5,6 +5,9 @@
 match_id = "2645352"
 home_team = "Manchester City"
 away_team = "Hull City"
+# teamId values resolved from the PL match page (timeline JSON only has ids).
+home_team_id = "43"
+away_team_id = "88"
 ingest_config = "data/ingest_config/man-city-vs-hull.toml"
 timeline = "data/timeline/2645352/manchester-city-vs-hull-city.json"
 
@@ -12,5 +15,7 @@ timeline = "data/timeline/2645352/manchester-city-vs-hull-city.json"
 match_id = "2645351"
 home_team = "Liverpool"
 away_team = "Tottenham Hotspur"
+home_team_id = "14"
+away_team_id = "6"
 ingest_config = "data/ingest_config/liverpool-vs-tottenham.toml"
 timeline = "data/timeline/2645351/liverpool-vs-tottenham-hotspur.json"
