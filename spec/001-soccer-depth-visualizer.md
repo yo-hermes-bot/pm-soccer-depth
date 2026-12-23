@@ -291,7 +291,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T16 – Theme pass.**
   Dark theme, colorblind-safe venue palette, typography, spacing – all values only in `shared/constants.ts`.
   Human verifier: editing a constant (e.g. a venue color, default speed) changes the app with no other file edits.
-  Commit: TBD
+  Commit: 4dd43a9
 - [ ] **T17 – Tests, README, static build.**
   pytest golden fixture for metric formulas; README with commands.
   Human verifier: pytest green; `bun run build` emits `dist/`; README commands work from a clean checkout.
