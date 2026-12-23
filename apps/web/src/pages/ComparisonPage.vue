@@ -127,7 +127,7 @@ onBeforeUnmount(() => {
       <template v-else-if="store.meta">
         <CompareTimeline />
         <CompareBooks />
-        <CompareHeatmap v-if="store.showHeatmap" />
+        <CompareHeatmap />
         <CompareCharts />
       </template>
     </section>

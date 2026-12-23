@@ -639,7 +639,6 @@ export const COMPARE_BOOKS_LABELS = {
   ladderToggle: 'Order book ladder',
   depthRange: 'Depth range',
   depthRangeAria: 'Depth chart range',
-  heatmapToggle: 'Heatmap',
   heatmapFull: 'Heatmap 0–100¢',
   depthCaption: 'cumulative shares',
   refCaption: 'dotted: 1 min before event',
