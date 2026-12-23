@@ -169,7 +169,7 @@ integration is its own step. Commit hashes recorded after commits.
   unsupported-browser message. Human verifier: in desktop Chromium export of 15 s completes
   and Save downloads a playable mp4; Cancel aborts and status reports; unsupported browser
   shows guidance without crashing.
-  Commit: TBD
+  Commit: a281a5d
 
 - [ ] **T9 – Verification pass, docs and final fixes.**
   Agent-browser checks for all flows (routing, outcomes, playback, range, events, ladder,
