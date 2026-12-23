@@ -149,7 +149,7 @@ integration is its own step. Commit hashes recorded after commits.
   Human verifier: all 4 chart rows render for both venues; readouts match parquet-derived
   values at sampled t; slippage switches to ✕ can't fill where unfillable; goal lines align;
   event click shows liquidity reference label.
-  Commit: TBD
+  Commit: 0b25e09
 
 - [ ] **T7 – Theme pass matching claude.html.**
   Visual system matching claude.html: light default and dark via `prefers-color-scheme`
