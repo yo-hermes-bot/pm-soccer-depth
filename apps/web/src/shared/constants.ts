@@ -578,3 +578,56 @@ export const COMPARE_HEATMAP_LABELS = {
   empty: 'No order book data',
   canvasAria: 'order book depth heatmap',
 } as const
+
+// Comparison metric charts (T6)
+export const COMPARE_CHART = {
+  height: 200,
+  margin: { left: 52, right: 6, top: 8, bottom: 22 },
+  marksTop: 34,
+  pathSampleLimit: 1200,
+  domainSampleLimit: 600,
+  tickPixels: 80,
+  tickMinGap: 52,
+  markCellPixels: 7,
+  markRowHeight: 10,
+  headRadius: 3.5,
+  axisSteps: [10, 15, 30, 60, 120, 300, 600, 900, 1800],
+  lineWidth: 1.5,
+  contextOpacity: 0.4,
+  currentOpacity: 0.5,
+  domain: {
+    priceLowQuantile: 0.005,
+    priceHighQuantile: 0.995,
+    pricePad: 1,
+    nonNegativeQuantile: 0.98,
+    nonNegativePad: 1.15,
+    fallbackMax: 1,
+  },
+} as const
+export const COMPARE_CHART_SERIES_COLORS = {
+  ask: '#fb7185',
+  mid: '#e4e4e7',
+  bid: '#2dd4bf',
+  s1: '#c4b5fd',
+  s2: '#a3e635',
+  s3: '#fdba74',
+} as const
+export const COMPARE_CHART_LABELS = {
+  priceTitle: 'best ask / mid / best bid (¢)',
+  spreadTitle: 'spread (¢)',
+  liquidityTitle: 'liquidity within 5¢ of mid ($)',
+  buySlippageTitle: 'buy slippage from mid (¢) · ✕ can’t fill',
+  sellSlippageTitle: 'sell slippage from mid (¢) · ✕ can’t fill',
+  ask: 'Ask',
+  mid: 'Mid',
+  bid: 'Bid',
+  spread: 'Spread',
+  liquidity: 'Liquidity',
+  size10: '$10',
+  size100: '$100',
+  size1000: '$1000',
+  na: 'n/a',
+  cantFill: '✕ can’t fill',
+  referencePrefix: '1 min before: ',
+  sectionAria: 'Metric charts',
+} as const
