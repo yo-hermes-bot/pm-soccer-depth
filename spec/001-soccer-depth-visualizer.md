@@ -245,7 +245,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T4 – Aggregate pseudo-venue.**
   Merged book per second + same metrics.
   Human verifier: for a sampled second, aggregate level sizes equal the sum of venue sizes at the same price; aggregate best bid/ask bracketed by venue quotes.
-  Commit: TBD
+  Commit: 8748328
 - [ ] **T5 – Full build + validation + commit data.**
   All games/outcomes → `data/processed/` + `meta.json`.
   Human verifier: `du -sh data/processed` ≈ 6 MB; validation report passes; `meta.json` contains both games, venues, events; files committed.
