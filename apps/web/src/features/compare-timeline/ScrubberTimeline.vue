@@ -177,7 +177,9 @@ function onKeydown(event: KeyboardEvent): void {
 .scrubber {
   position: relative;
   height: 76px;
-  margin-top: 4px;
+  margin-top: var(--space-2xs);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   outline: none;
   touch-action: none;
@@ -198,14 +200,14 @@ function onKeydown(event: KeyboardEvent): void {
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  padding: 0 8px;
+  padding: 0 var(--space-xs);
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--compare-on-accent);
+  background: var(--timeline-fill);
+  color: var(--color-on-accent);
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: var(--font-xs);
+  line-height: var(--leading-normal);
   white-space: nowrap;
 }
 
@@ -219,19 +221,19 @@ function onKeydown(event: KeyboardEvent): void {
 
 .scrubber-track {
   width: 100%;
-  background: var(--color-border);
+  background: var(--timeline-track);
 }
 
 .scrubber-fill {
   left: 0;
-  background: var(--color-accent);
+  background: var(--timeline-fill);
 }
 
 .event-marker {
   position: absolute;
   top: 17px;
   transform: translateX(-50%);
-  font-size: 9px;
+  font-size: var(--font-xs);
   line-height: 1;
   white-space: nowrap;
 }
@@ -239,7 +241,7 @@ function onKeydown(event: KeyboardEvent): void {
 .phase-band {
   position: absolute;
   top: 41px;
-  padding: 0 1px;
+  padding: 0 var(--space-3xs);
 }
 
 .phase-band-bar {
@@ -250,8 +252,9 @@ function onKeydown(event: KeyboardEvent): void {
 .phase-band-label {
   overflow: hidden;
   color: var(--color-muted);
-  font-size: 10px;
-  line-height: 1.4;
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  line-height: var(--leading-snug);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -262,11 +265,11 @@ function onKeydown(event: KeyboardEvent): void {
   top: 58px;
   height: 15px;
   overflow: hidden;
-  border-right: 1px solid var(--color-panel);
-  border-radius: 4px;
-  color: var(--compare-score-text);
+  border-right: var(--border-width) solid var(--color-hairline);
+  border-radius: var(--radius-xs);
+  color: var(--color-score-text);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--font-xs);
   line-height: 15px;
   text-align: center;
   text-overflow: ellipsis;

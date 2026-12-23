@@ -188,16 +188,18 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
 
 <style scoped>
 .window-slider {
-  margin-top: 8px;
+  min-width: 0;
 }
 
 .window-label-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-xs) var(--space-md);
   color: var(--color-muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .window-label-value {
@@ -206,8 +208,8 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
 
 .range-track {
   position: relative;
-  height: 20px;
-  margin-top: 2px;
+  height: var(--space-lg);
+  margin-top: var(--space-2xs);
   touch-action: none;
   cursor: ew-resize;
   user-select: none;
@@ -216,27 +218,27 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
 .range-base,
 .range-selection {
   position: absolute;
-  top: 8px;
-  height: 4px;
+  top: var(--space-xs);
+  height: var(--space-2xs);
   border-radius: var(--radius-pill);
 }
 
 .range-base {
   width: 100%;
-  background: var(--color-border);
+  background: var(--timeline-track);
 }
 
 .range-selection {
-  background: var(--color-accent);
+  background: var(--timeline-fill);
 }
 
 .range-handle {
   position: absolute;
-  top: 2px;
-  width: 8px;
-  height: 16px;
-  margin-left: -4px;
-  border-radius: 2px;
+  top: var(--space-3xs);
+  width: var(--space-2xs);
+  height: var(--space-md);
+  margin-left: calc(-1 * var(--space-2xs));
+  border-radius: var(--radius-xs);
   background: var(--color-text-strong);
   cursor: ew-resize;
 }

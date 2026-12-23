@@ -122,10 +122,10 @@ function onSaveClick(): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-xs);
 }
 
 .export-message {
@@ -134,24 +134,42 @@ function onSaveClick(): void {
 
 .compare-export select,
 .export-button {
-  height: 30px;
-  padding: 0 9px;
+  height: var(--control-height);
+  padding: 0 var(--space-sm);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  background: var(--color-panel-inset);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-sm);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition:
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
 }
 
 .export-button {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: var(--color-panel-raised);
+}
+
+.compare-export select:hover:not(:disabled),
+.export-button:hover {
+  border-color: var(--color-accent);
+}
+
+.export-button:hover {
+  background: var(--tint-active-row);
 }
 
 .compare-export select:disabled {
   opacity: var(--disabled-opacity);
   cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .compare-export {
+    margin-left: 0;
+  }
 }
 </style>

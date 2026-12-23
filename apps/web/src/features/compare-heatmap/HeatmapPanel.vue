@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { COMPARE_HEATMAP, COMPARE_HEATMAP_LABELS, THEME_COLORS } from '../../shared/constants'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { COMPARE_HEATMAP, COMPARE_HEATMAP_LABELS, THEME_PALETTES } from '../../shared/constants'
 import { clamp } from '../../shared/compare'
 import {
   compareHeatmapLabels,
@@ -48,9 +48,9 @@ function draw(): void {
   ctx.globalAlpha = 1
   if (grid.hi < grid.lo) return
 
-  const bidColor = cssColor(canvas, '--color-bid', THEME_COLORS.bid)
-  const askColor = cssColor(canvas, '--color-ask', THEME_COLORS.ask)
-  const fgColor = cssColor(canvas, '--color-text', THEME_COLORS.text)
+  const bidColor = cssColor(canvas, '--color-bid', THEME_PALETTES.dark.bid)
+  const askColor = cssColor(canvas, '--color-ask', THEME_PALETTES.dark.ask)
+  const fgColor = cssColor(canvas, '--color-text', THEME_PALETTES.dark.fg)
   const h = height / (grid.hi - grid.lo + 1)
 
   for (let px = 0; px < width; px += 1) {
@@ -74,7 +74,19 @@ function draw(): void {
   ctx.globalAlpha = 1
 }
 
-onMounted(draw)
+function onThemeChange(): void {
+  draw()
+}
+
+onMounted(() => {
+  draw()
+  window.addEventListener('themechange', onThemeChange)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('themechange', onThemeChange)
+})
+
 watch(() => props.panel.grid, draw, { flush: 'post' })
 </script>
 
@@ -110,23 +122,24 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
 <style scoped>
 .heatmap-panel {
   min-width: 0;
-  padding: 8px 10px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  padding: var(--space-md) var(--space-lg);
+  border: none;
+  border-radius: 0;
   background: var(--color-panel);
 }
 
 .heatmap-title {
-  margin: 0 0 4px;
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 600;
+  margin: 0 0 var(--space-2xs);
+  font-family: var(--font-family);
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
   color: var(--color-text-strong);
 }
 
 .heatmap-body {
   display: flex;
-  gap: 4px;
+  gap: var(--space-2xs);
   min-width: 0;
 }
 
@@ -139,7 +152,8 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
   height: v-bind('`${COMPARE_HEATMAP.height}px`');
   color: var(--color-muted);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -159,13 +173,13 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1px;
+  width: var(--hairline-width);
   background: var(--color-text);
   pointer-events: none;
 }
 
 .heatmap-caption {
-  margin-top: 4px;
+  margin-top: var(--space-2xs);
   color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: var(--font-sm);

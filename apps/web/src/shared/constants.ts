@@ -11,32 +11,125 @@ export const processedMetaUrl = (slug: string) => `${DATA_BASE_PATH}/${slug}/met
 export const processedOutcomeUrl = (slug: string, outcome: Outcome) =>
   `${DATA_BASE_PATH}/${slug}/${outcome}.parquet`
 
-// Theme — dark, low-glare palette (all colors live here)
+// Shared theme — canonical light/dark palette (comparison / claude.html)
+export const THEME_PALETTES = {
+  light: {
+    bg: '#fafafa',
+    card: '#ffffff',
+    fg: '#18181b',
+    mut: '#52525b',
+    line: '#e4e4e7',
+    grid: '#e5e7eb',
+    acc: '#0f766e',
+    onacc: '#ffffff',
+    a: '#0284c7',
+    b: '#d97706',
+    bid: '#0d9488',
+    ask: '#e11d48',
+    s1: '#7c3aed',
+    s2: '#65a30d',
+    s3: '#ea580c',
+    scoreText: '#ffffff',
+  },
+  dark: {
+    bg: '#18181b',
+    card: '#27272a',
+    fg: '#e4e4e7',
+    mut: '#a1a1aa',
+    line: '#3f3f46',
+    grid: '#3f3f46',
+    acc: '#2dd4bf',
+    onacc: '#0f172a',
+    a: '#7dd3fc',
+    b: '#fbbf24',
+    bid: '#2dd4bf',
+    ask: '#fb7185',
+    s1: '#c4b5fd',
+    s2: '#a3e635',
+    s3: '#fdba74',
+    scoreText: '#ffffff',
+  },
+} as const
+export type ThemeMode = keyof typeof THEME_PALETTES
+export type ThemePalette = (typeof THEME_PALETTES)[ThemeMode]
+export type ThemePaletteKey = keyof ThemePalette
+
+export const THEME_MUTED_DIM = '#71717a'
+
+export function themeTints(palette: ThemePalette) {
+  return {
+    selection: `color-mix(in srgb, ${palette.acc} 35%, transparent)`,
+    activeVenue: `color-mix(in srgb, ${palette.bid} 14%, transparent)`,
+    rowHover: `color-mix(in srgb, ${palette.fg} 4%, transparent)`,
+    activeRow: `color-mix(in srgb, ${palette.acc} 11%, transparent)`,
+    warningRow: `color-mix(in srgb, ${palette.s3} 9%, transparent)`,
+    chip: `color-mix(in srgb, ${palette.acc} 14%, transparent)`,
+  }
+}
+export type ThemeTints = ReturnType<typeof themeTints>
+
+// Venue color mapping (palette-derived; aggregate = text-strong)
+export const VENUE_COLOR_TOKENS = {
+  polymarket: 'a',
+  hyperliquid: 'bid',
+  pascal: 'b',
+  magicmarkets: 'ask',
+  predictfun: 's1',
+  sxbet: 's2',
+  limitless: 's3',
+  pred: 'mut',
+  all: 'fg',
+} as const satisfies Record<string, ThemePaletteKey>
+export type VenueSlug = keyof typeof VENUE_COLOR_TOKENS
+
+export function themeVenueColors(palette: ThemePalette): Record<VenueSlug, string> {
+  const colors = {} as Record<VenueSlug, string>
+  for (const slug of Object.keys(VENUE_COLOR_TOKENS) as VenueSlug[]) {
+    colors[slug] = palette[VENUE_COLOR_TOKENS[slug]]
+  }
+  return colors
+}
+
+// Shared timeline phases and markers (comparison palette-derived tokens)
+export const TIMELINE_PHASE_COLORS = {
+  pre: '#71717a',
+  firstHalf: '#22c55e',
+  halfTime: '#eab308',
+  secondHalf: '#ef4444',
+  post: '#71717a',
+  scoreStretches: ['#64748b', '#0d9488', '#7c3aed', '#b45309'],
+  trackLight: '#e4e4e7',
+  trackDark: '#3f3f46',
+  markerYellow: '#eab308',
+} as const
+
+// Legacy aliases resolve through the active theme CSS variables.
 export const THEME_COLORS = {
-  background: '#0B0E14',
-  rail: '#0D1119',
-  panel: '#131722',
-  panelRaised: '#1A1F2B',
-  panelInset: '#0F131C',
-  text: '#E6E6E6',
-  textStrong: '#F3F5F8',
-  muted: '#9AA4B2',
-  mutedDim: '#6E7989',
-  grid: '#2A2F3A',
-  border: '#2A2F3A',
-  hairline: '#202632',
-  bid: '#26A69A',
-  ask: '#EF5350',
-  accent: '#56B4E9',
-  warning: '#E6A23C',
+  background: 'var(--color-bg)',
+  rail: 'var(--color-rail)',
+  panel: 'var(--color-panel)',
+  panelRaised: 'var(--color-panel-raised)',
+  panelInset: 'var(--color-panel-inset)',
+  text: 'var(--color-text)',
+  textStrong: 'var(--color-text-strong)',
+  muted: 'var(--color-muted)',
+  mutedDim: 'var(--color-muted-dim)',
+  grid: 'var(--color-grid)',
+  border: 'var(--color-border)',
+  hairline: 'var(--color-hairline)',
+  bid: 'var(--color-bid)',
+  ask: 'var(--color-ask)',
+  accent: 'var(--color-accent)',
+  warning: 'var(--color-warning)',
 } as const
 
 export const THEME_TINTS = {
-  selection: `color-mix(in srgb, ${THEME_COLORS.accent} 35%, transparent)`,
-  activeVenue: `color-mix(in srgb, ${THEME_COLORS.bid} 14%, transparent)`,
-  rowHover: `color-mix(in srgb, ${THEME_COLORS.text} 4%, transparent)`,
-  activeRow: `color-mix(in srgb, ${THEME_COLORS.accent} 11%, transparent)`,
-  warningRow: `color-mix(in srgb, ${THEME_COLORS.warning} 9%, transparent)`,
+  selection: 'var(--tint-selection)',
+  activeVenue: 'var(--tint-active-venue)',
+  rowHover: 'var(--tint-row-hover)',
+  activeRow: 'var(--tint-active-row)',
+  warningRow: 'var(--tint-warning-row)',
+  chip: 'var(--tint-chip)',
 } as const
 
 // Typography tokens
@@ -106,21 +199,21 @@ export const SPEEDS = [10, 50, 100, 300, 1000]
 export const DEFAULT_SPEED = 100
 export const SLIDER_STEP = 1
 export const PLAYBACK_COLORS = {
-  goalMarker: '#FFFFFF',
-  yellowCardMarker: '#F0E442',
-  redCardMarker: THEME_COLORS.ask,
-  phaseMarker: THEME_COLORS.muted,
-  bandPre: THEME_COLORS.panelRaised,
-  bandFirstHalf: '#1D2433',
-  bandHalfTime: THEME_COLORS.grid,
-  bandSecondHalf: '#1D2433',
-  bandPost: THEME_COLORS.panelRaised,
+  goalMarker: 'var(--marker-goal)',
+  yellowCardMarker: 'var(--marker-yellow)',
+  redCardMarker: 'var(--marker-red)',
+  phaseMarker: 'var(--color-muted)',
+  bandPre: 'var(--timeline-phase-pre)',
+  bandFirstHalf: 'var(--timeline-phase-first-half)',
+  bandHalfTime: 'var(--timeline-phase-half-time)',
+  bandSecondHalf: 'var(--timeline-phase-second-half)',
+  bandPost: 'var(--timeline-phase-post)',
 } as const
 
 export const HALFTIME_SHADE = {
-  color: PLAYBACK_COLORS.bandHalfTime,
-  opacity: 0.75,
-  stripeColor: 'rgba(230, 230, 230, 0.08)',
+  color: 'var(--color-grid)',
+  opacity: 0.55,
+  stripeColor: 'color-mix(in srgb, var(--color-text) 8%, transparent)',
   stripeWidth: '3px',
   stripeGap: '3px',
 } as const
@@ -275,8 +368,8 @@ export const DEFAULT_OUTCOME: Outcome = 'home'
 export const DRILL_HALF_WINDOW_MIN = 10
 export const DRILL_MEDIAN_BIN_CENTS = 1
 export const DRILL_COLORS = {
-  chipBorder: THEME_COLORS.accent,
-  chipBackground: '#152433',
+  chipBorder: 'var(--color-accent)',
+  chipBackground: 'var(--tint-chip)',
 } as const
 
 // Outcome toggle
@@ -314,7 +407,7 @@ export const TIMELINE_COLORS = {
   goal: PLAYBACK_COLORS.goalMarker,
   card: PLAYBACK_COLORS.yellowCardMarker,
   var: PLAYBACK_COLORS.redCardMarker,
-  other: THEME_COLORS.muted,
+  other: 'var(--marker-other)',
   hoverBackground: THEME_TINTS.rowHover,
 } as const
 // Layout
@@ -357,18 +450,10 @@ export const TIMELINE_LAYOUT = {
   summaryPadding: `0 0 ${SPACING.xs}`,
 } as const
 
-// Venue palette (Okabe-Ito, colorblind-safe)
-export const VENUE_COLORS: Record<string, string> = {
-  polymarket: '#0072B2',
-  hyperliquid: '#009E73',
-  pascal: '#E69F00',
-  magicmarkets: '#D55E00',
-  predictfun: '#56B4E9',
-  sxbet: '#CC79A7',
-  limitless: '#F0E442',
-  pred: '#999999',
-  all: '#FFFFFF',
-}
+// Venue palette (CSS variables resolved from the active theme palette)
+export const VENUE_COLORS: Record<string, string> = Object.fromEntries(
+  Object.keys(VENUE_COLOR_TOKENS).map((slug) => [slug, `var(--venue-${slug})`]),
+)
 
 // Venue list
 export const VENUE_LIST = {
@@ -486,19 +571,24 @@ export const COMPARE_DEFAULT_ZOOM = 600
 export const COMPARE_MIN_WINDOW_SPAN = 30
 
 export const COMPARE_VENUE_COLORS = {
-  a: '#0284c7',
-  b: '#d97706',
+  a: 'var(--color-a)',
+  b: 'var(--color-b)',
 } as const
 
 export const COMPARE_TIMELINE_COLORS = {
-  pre: '#71717a',
-  firstHalf: '#22c55e',
-  halfTime: '#eab308',
-  secondHalf: '#ef4444',
-  post: '#71717a',
-  scoreStretches: ['#64748b', '#0d9488', '#7c3aed', '#b45309'],
-  track: '#3f3f46',
-  fill: '#2dd4bf',
+  pre: 'var(--timeline-phase-pre)',
+  firstHalf: 'var(--timeline-phase-first-half)',
+  halfTime: 'var(--timeline-phase-half-time)',
+  secondHalf: 'var(--timeline-phase-second-half)',
+  post: 'var(--timeline-phase-post)',
+  scoreStretches: [
+    'var(--timeline-score-1)',
+    'var(--timeline-score-2)',
+    'var(--timeline-score-3)',
+    'var(--timeline-score-4)',
+  ],
+  track: 'var(--timeline-track)',
+  fill: 'var(--timeline-fill)',
 } as const
 
 export const COMPARE_TIMELINE_LABELS = {
@@ -519,6 +609,8 @@ export const COMPARE_TIMELINE_LABELS = {
 
 export const COMPARE_EVENTS_LABELS = {
   sidebarAria: 'Match events',
+  heading: 'Events',
+  countSuffix: 'events',
   minorToggle: 'Yellows & subs',
   listAria: 'Timeline events',
 } as const
@@ -604,14 +696,6 @@ export const COMPARE_CHART = {
     fallbackMax: 1,
   },
 } as const
-export const COMPARE_CHART_SERIES_COLORS = {
-  ask: '#fb7185',
-  mid: '#e4e4e7',
-  bid: '#2dd4bf',
-  s1: '#c4b5fd',
-  s2: '#a3e635',
-  s3: '#fdba74',
-} as const
 export const COMPARE_CHART_LABELS = {
   priceTitle: 'best ask / mid / best bid (¢)',
   spreadTitle: 'spread (¢)',
@@ -632,51 +716,7 @@ export const COMPARE_CHART_LABELS = {
   sectionAria: 'Metric charts',
 } as const
 
-// Comparison visual system (T7) – claude.html light/dark palettes
-export const COMPARE_FONTS = {
-  body: "'Merriweather', Georgia, serif",
-  heading: "'Bricolage Grotesque', 'Trebuchet MS', sans-serif",
-  mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-} as const
-export const COMPARE_THEMES = {
-  light: {
-    bg: '#fafafa',
-    card: '#ffffff',
-    fg: '#18181b',
-    mut: '#52525b',
-    line: '#e4e4e7',
-    grid: '#e5e7eb',
-    acc: '#0f766e',
-    onacc: '#ffffff',
-    a: '#0284c7',
-    b: '#d97706',
-    bid: '#0d9488',
-    ask: '#e11d48',
-    s1: '#7c3aed',
-    s2: '#65a30d',
-    s3: '#ea580c',
-    scoreText: '#ffffff',
-  },
-  dark: {
-    bg: '#18181b',
-    card: '#27272a',
-    fg: '#e4e4e7',
-    mut: '#a1a1aa',
-    line: '#3f3f46',
-    grid: '#3f3f46',
-    acc: '#2dd4bf',
-    onacc: '#0f172a',
-    a: '#7dd3fc',
-    b: '#fbbf24',
-    bid: '#2dd4bf',
-    ask: '#fb7185',
-    s1: '#c4b5fd',
-    s2: '#a3e635',
-    s3: '#fdba74',
-    scoreText: '#ffffff',
-  },
-} as const
-export type CompareThemeMode = keyof typeof COMPARE_THEMES
+// Comparison layout tokens
 export const COMPARE_LAYOUT = {
   shellPadding: '12px',
   bodyGap: '16px',

@@ -383,28 +383,35 @@ function tickLabel(sec: number): string {
 
 <style scoped>
 .metric-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--walk-body-gap);
   min-width: 0;
-  padding: 8px 10px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  padding: var(--space-md) var(--space-lg);
+  border: none;
+  border-radius: 0;
   background: var(--color-panel);
 }
 
 .chart-title {
-  margin: 0 0 2px;
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-strong);
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
 }
 
 .readouts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 10px;
-  min-height: 16px;
+  gap: 0 var(--space-sm);
+  min-height: var(--space-lg);
   font-family: var(--font-mono);
   font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-snug);
 }
 
 .chart-body {
@@ -419,7 +426,8 @@ function tickLabel(sec: number): string {
 
 .chart-body text {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
   fill: var(--color-muted);
 }
 
@@ -454,6 +462,6 @@ function tickLabel(sec: number): string {
 }
 
 .cant-fill-mark {
-  font-size: 9px;
+  font-size: var(--font-xs);
 }
 </style>

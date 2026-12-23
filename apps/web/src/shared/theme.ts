@@ -3,52 +3,89 @@ import {
   MOTION,
   PLAYBACK_LAYOUT,
   SPACING,
-  THEME_COLORS,
-  THEME_TINTS,
-  TYPOGRAPHY,
-  WARNINGS,
-  COMPARE_CHART_SERIES_COLORS,
+  TABLE_CHART,
+  THEME_MUTED_DIM,
+  THEME_PALETTES,
   TIMELINE_LAYOUT,
+  TIMELINE_PHASE_COLORS,
+  TYPOGRAPHY,
   VENUE_LIST,
   WALK_CHART,
-  TABLE_CHART,
+  WARNINGS,
+  themeTints,
+  themeVenueColors,
+  type ThemeMode,
 } from './constants'
 
 /**
  * Map design tokens from shared/constants.ts to global CSS custom properties.
  * Components reference only the variables, so editing a constant restyles the app.
  */
-export function themeCssVars(): Record<string, string> {
-  return {
-    '--color-bg': THEME_COLORS.background,
-    '--color-rail': THEME_COLORS.rail,
-    '--color-panel': THEME_COLORS.panel,
-    '--color-panel-raised': THEME_COLORS.panelRaised,
-    '--color-panel-inset': THEME_COLORS.panelInset,
-    '--color-text': THEME_COLORS.text,
-    '--color-text-strong': THEME_COLORS.textStrong,
-    '--color-muted': THEME_COLORS.muted,
-    '--color-muted-dim': THEME_COLORS.mutedDim,
-    '--color-grid': THEME_COLORS.grid,
-    '--color-border': THEME_COLORS.border,
-    '--color-hairline': THEME_COLORS.hairline,
-    '--color-bid': THEME_COLORS.bid,
-    '--color-ask': THEME_COLORS.ask,
-    '--color-accent': THEME_COLORS.accent,
-    '--color-warning': THEME_COLORS.warning,
-    '--color-chart-ask': COMPARE_CHART_SERIES_COLORS.ask,
-    '--color-chart-mid': COMPARE_CHART_SERIES_COLORS.mid,
-    '--color-chart-bid': COMPARE_CHART_SERIES_COLORS.bid,
-    '--color-series-1': COMPARE_CHART_SERIES_COLORS.s1,
-    '--color-series-2': COMPARE_CHART_SERIES_COLORS.s2,
-    '--color-series-3': COMPARE_CHART_SERIES_COLORS.s3,
-    '--tint-selection': THEME_TINTS.selection,
-    '--tint-active-venue': THEME_TINTS.activeVenue,
-    '--tint-row-hover': THEME_TINTS.rowHover,
-    '--tint-active-row': THEME_TINTS.activeRow,
-    '--tint-warning-row': THEME_TINTS.warningRow,
+export function themeCssVars(mode: ThemeMode): Record<string, string> {
+  const palette = THEME_PALETTES[mode]
+  const tints = themeTints(palette)
+  const venueColors = themeVenueColors(palette)
+  const vars: Record<string, string> = {
+    '--color-bg': palette.bg,
+    '--color-rail': palette.bg,
+    '--color-panel': palette.card,
+    '--color-panel-raised': palette.bg,
+    '--color-panel-inset': palette.bg,
+    '--color-text': palette.fg,
+    '--color-text-strong': palette.fg,
+    '--color-muted': palette.mut,
+    '--color-muted-dim': THEME_MUTED_DIM,
+    '--color-grid': palette.grid,
+    '--color-border': palette.line,
+    '--color-hairline': palette.line,
+    '--color-bid': palette.bid,
+    '--color-ask': palette.ask,
+    '--color-accent': palette.acc,
+    '--color-on-accent': palette.onacc,
+    '--color-warning': palette.s3,
+    '--color-a': palette.a,
+    '--color-b': palette.b,
+    '--color-score-text': palette.scoreText,
+    '--color-chart-ask': palette.ask,
+    '--color-chart-mid': palette.fg,
+    '--color-chart-bid': palette.bid,
+    '--color-series-1': palette.s1,
+    '--color-series-2': palette.s2,
+    '--color-series-3': palette.s3,
+    '--compare-a': palette.a,
+    '--compare-b': palette.b,
+    '--compare-on-accent': palette.onacc,
+    '--compare-score-text': palette.scoreText,
+
+    '--tint-selection': tints.selection,
+    '--tint-active-venue': tints.activeVenue,
+    '--tint-row-hover': tints.rowHover,
+    '--tint-active-row': tints.activeRow,
+    '--tint-warning-row': tints.warningRow,
+    '--tint-chip': tints.chip,
+
+    '--timeline-phase-pre': TIMELINE_PHASE_COLORS.pre,
+    '--timeline-phase-first-half': TIMELINE_PHASE_COLORS.firstHalf,
+    '--timeline-phase-half-time': TIMELINE_PHASE_COLORS.halfTime,
+    '--timeline-phase-second-half': TIMELINE_PHASE_COLORS.secondHalf,
+    '--timeline-phase-post': TIMELINE_PHASE_COLORS.post,
+    '--timeline-score-1': TIMELINE_PHASE_COLORS.scoreStretches[0],
+    '--timeline-score-2': TIMELINE_PHASE_COLORS.scoreStretches[1],
+    '--timeline-score-3': TIMELINE_PHASE_COLORS.scoreStretches[2],
+    '--timeline-score-4': TIMELINE_PHASE_COLORS.scoreStretches[3],
+    '--timeline-track':
+      mode === 'dark'
+        ? TIMELINE_PHASE_COLORS.trackDark
+        : TIMELINE_PHASE_COLORS.trackLight,
+    '--timeline-fill': palette.acc,
+
+    '--marker-goal': palette.fg,
+    '--marker-yellow': TIMELINE_PHASE_COLORS.markerYellow,
+    '--marker-red': palette.ask,
+    '--marker-other': palette.mut,
 
     '--font-family': TYPOGRAPHY.fontFamily,
+    '--font-heading': TYPOGRAPHY.fontFamily,
     '--font-mono': TYPOGRAPHY.fontFamilyMono,
     '--font-root': TYPOGRAPHY.rootFontSize,
     '--font-stretch-condensed': TYPOGRAPHY.stretch.condensed,
@@ -171,10 +208,59 @@ export function themeCssVars(): Record<string, string> {
     '--table-aggregate-bg': TABLE_CHART.aggregateBackground,
     '--table-line-color': TABLE_CHART.lineColor,
   }
+  for (const [slug, color] of Object.entries(venueColors)) {
+    vars[`--venue-${slug}`] = color
+  }
+  return vars
 }
 
-export function applyThemeVars(root: HTMLElement): void {
-  for (const [name, value] of Object.entries(themeCssVars())) {
+export function applyTheme(
+  mode: ThemeMode,
+  root: HTMLElement = document.documentElement,
+): void {
+  for (const [name, value] of Object.entries(themeCssVars(mode))) {
     root.style.setProperty(name, value)
   }
+  root.style.colorScheme = mode
+  root.dataset.theme = mode
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<ThemeMode>('themechange', { detail: mode }))
+  }
+}
+
+export function prefersDarkScheme(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  )
+}
+
+/** Apply theme changes whenever the system light/dark preference changes. */
+export function subscribeSystemTheme(
+  root: HTMLElement = document.documentElement,
+): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {}
+  }
+  const media = window.matchMedia('(prefers-color-scheme: dark)')
+  const onChange = (): void => {
+    applyTheme(media.matches ? 'dark' : 'light', root)
+  }
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+export const SNAPSHOT_THEME_VARS: readonly string[] = Object.keys(
+  themeCssVars('light'),
+)
+
+/** Serialize the active theme variables for foreignObject snapshot overrides. */
+export function snapshotThemeCss(
+  root: HTMLElement = document.documentElement,
+): string {
+  const computed = getComputedStyle(root)
+  return SNAPSHOT_THEME_VARS.map(
+    (name) => `${name}:${computed.getPropertyValue(name).trim()}`,
+  ).join(';')
 }

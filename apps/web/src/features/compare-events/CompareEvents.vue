@@ -17,6 +17,13 @@ function onMinorChange(event: Event): void {
 
 <template>
   <aside class="compare-events" :aria-label="COMPARE_EVENTS_LABELS.sidebarAria">
+    <header class="events-header">
+      <h2 class="events-heading">{{ COMPARE_EVENTS_LABELS.heading }}</h2>
+      <span class="events-count">
+        {{ events.length }} {{ COMPARE_EVENTS_LABELS.countSuffix }}
+      </span>
+    </header>
+
     <label class="minor-toggle">
       <input
         type="checkbox"
@@ -46,7 +53,7 @@ function onMinorChange(event: Event): void {
         </small>
         <span class="event-icon" aria-hidden="true">{{ item.icon }}</span>
         <span class="event-text">
-          <span>{{ item.label }}</span>
+          <span class="event-label">{{ item.label }}</span>
           <small v-if="item.teamAbbr" class="event-team">{{ item.teamAbbr }}</small>
           <span v-if="item.score" class="event-score">{{ item.score }}</span>
         </span>
@@ -57,89 +64,128 @@ function onMinorChange(event: Event): void {
 
 <style scoped>
 .compare-events {
-  position: sticky;
-  top: 64px;
-  flex: 0 0 12rem;
+  width: 100%;
   min-width: 0;
-  align-self: flex-start;
+}
+
+.events-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--timeline-summary-padding);
+}
+
+.events-heading {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-text);
+}
+
+.events-count {
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
 }
 
 .minor-toggle {
   display: flex;
-  gap: 8px;
-  padding: 4px 0;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
   color: var(--color-muted);
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: var(--font-xs);
+  cursor: pointer;
+}
+
+.minor-toggle input {
+  margin: 0;
+  accent-color: var(--color-bid);
   cursor: pointer;
 }
 
 .event-list {
   max-height: 65vh;
   overflow-y: auto;
+  border-top: var(--border-width) solid var(--color-hairline);
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
 
 .event-row {
   display: grid;
-  grid-template-columns: 30px 18px minmax(0, 1fr);
-  gap: 4px;
+  grid-template-columns: var(--timeline-minute-width) var(--space-xl) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--timeline-row-gap);
   width: 100%;
-  padding: 5px 6px;
-  border: 0;
-  border-left: 2px solid var(--color-border);
+  padding: var(--timeline-row-padding);
+  border: none;
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  border-left: var(--accent-bar-width) solid transparent;
   border-radius: 0;
-  background: none;
+  background: transparent;
   color: var(--color-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-family);
   font-size: var(--font-sm);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.event-row:last-child {
+  border-bottom: none;
 }
 
 .event-row:hover {
-  background: var(--color-panel);
+  background: var(--tint-row-hover);
 }
 
 .event-row.selected {
   border-left-color: var(--color-accent);
-  background: var(--color-panel);
-}
-
-.event-row.goal {
-  font-weight: var(--weight-bold);
+  background: var(--tint-active-row);
 }
 
 .event-minute,
-.event-team {
+.event-team,
+.event-score {
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--color-muted);
+}
+
+.event-row.goal .event-label {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
 }
 
 .event-icon {
   text-align: center;
+  font-size: var(--font-xs);
 }
 
 .event-text {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 4px;
+  gap: 0 var(--space-2xs);
   min-width: 0;
 }
 
+.event-label {
+  line-height: var(--leading-snug);
+}
+
 .event-score {
-  margin-left: 4px;
-  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 
 @media (max-width: 767px) {
-  .compare-events {
-    position: static;
-    flex-basis: auto;
-    width: 100%;
-  }
-
   .event-list {
     max-height: 40vh;
   }
