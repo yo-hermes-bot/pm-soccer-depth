@@ -283,7 +283,7 @@ Commit hashes are filled in after the human commits.
   Commit: 2ad9ac6
 - [ ] **T14 – Outcome toggle, warnings, halftime shade, played-event highlight.**
   Human verifier: draw shows the limitless warning and disables it; switching outcome pauses and keeps time; halftime is shaded; played events are highlighted.
-  Commit: TBD
+  Commit: ed23619
 - [ ] **T15 – Depth controls.**
   Log toggle (unstacked + aggregate), domain dropdown with all 6 options.
   Human verifier: each domain option changes the x range; log mode matches the spec; choice survives scrubbing.
