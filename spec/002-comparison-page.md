@@ -158,7 +158,7 @@ integration is its own step. Commit hashes recorded after commits.
   top bar, sticky sidebar on desktop, responsive stacking under 768px, polished existing
   link. Human verifier: comparison page reads as the same design as claude.html in light and
   dark system themes; all colors live in constants; no layout overflow at ~390px and 1280px.
-  Commit: TBD
+  Commit: 7d58d3e
 
 - [ ] **T8 – Export video.**
   Export bar in title row: lengths 15/30/60 s (default 30), Export video button, Save button
