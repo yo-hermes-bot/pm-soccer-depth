@@ -134,8 +134,9 @@ export async function runExportVideo(
   }
 }
 
-export function downloadExportBlob(blob: Blob): void {
-  const filename = `${COMPARE_EXPORT.filenameBase}.mp4`
+export function downloadExportBlob(blob: Blob, filenameBase?: string | null): void {
+  const base = filenameBase?.trim() || COMPARE_EXPORT.filenameBase
+  const filename = `${base}.mp4`
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url

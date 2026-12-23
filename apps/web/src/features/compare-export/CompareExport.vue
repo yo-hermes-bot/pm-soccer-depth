@@ -67,7 +67,7 @@ async function onExportClick(): Promise<void> {
 function onSaveClick(): void {
   if (!readyBlob.value) return
   try {
-    downloadExportBlob(readyBlob.value)
+    downloadExportBlob(readyBlob.value, store.selectedSlug)
     status.value = COMPARE_EXPORT_LABELS.saved
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

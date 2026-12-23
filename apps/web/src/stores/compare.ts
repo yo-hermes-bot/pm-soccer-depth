@@ -7,6 +7,7 @@ import {
   COMPARE_DEFAULT_VENUE_A,
   COMPARE_DEFAULT_VENUE_B,
   COMPARE_DEFAULT_ZOOM,
+  COMPARE_GAME_QUERY_PARAM,
   COMPARE_MIN_WINDOW_SPAN,
   COMPARE_OUTCOMES,
   COMPARE_START_SEC,
@@ -16,13 +17,31 @@ import { clamp, formatClock, getPhaseTimes, matchTitle, outcomeLabel } from '../
 import { loadGameMeta, loadProcessedIndex } from '../data/gameLoader'
 import { outcomeLoader } from '../data/parquetLoader'
 import { getBookIndex } from '../data/bookIndex'
-import type { GameMeta, MatchEvent, Outcome, OutcomeFrame } from '../shared/types'
+import type {
+  GameMeta,
+  GameSummary,
+  MatchEvent,
+  Outcome,
+  OutcomeFrame,
+} from '../shared/types'
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+export function resolveGameSlug(
+  indexGames: GameSummary[],
+  querySlug: string | null | undefined,
+): string | null {
+  if (querySlug && indexGames.some((game) => game.slug === querySlug)) return querySlug
+  if (indexGames.some((game) => game.slug === COMPARE_DEFAULT_GAME)) {
+    return COMPARE_DEFAULT_GAME
+  }
+  return indexGames[0]?.slug ?? null
+}
+
 export const useCompareStore = defineStore('compare', () => {
+  const games = ref<GameSummary[]>([])
   const selectedSlug = ref<string | null>(null)
   const meta = ref<GameMeta | null>(null)
   const outcome = ref<Outcome>('home')
@@ -137,7 +156,21 @@ export const useCompareStore = defineStore('compare', () => {
     }
   }
 
+  function updateGameQuery(slug: string): void {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get(COMPARE_GAME_QUERY_PARAM) === slug) return
+    url.searchParams.set(COMPARE_GAME_QUERY_PARAM, slug)
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`,
+    )
+  }
+
   async function selectGame(slug: string): Promise<void> {
+    if (selectedSlug.value === slug && meta.value?.game === slug) return
+    updateGameQuery(slug)
     const request = ++gameRequest
     selectedSlug.value = slug
     meta.value = null
@@ -148,6 +181,9 @@ export const useCompareStore = defineStore('compare', () => {
     loadingByOutcome.value = { home: false, draw: false, away: false }
     selectedEvent.value = null
     refSec.value = null
+    windowStart.value = 0
+    windowEnd.value = 0
+    currentSec.value = COMPARE_START_SEC
     pause()
     playbackLastMs = null
 
@@ -195,12 +231,15 @@ export const useCompareStore = defineStore('compare', () => {
     if (loadingIndex.value || loadingMeta.value || meta.value != null) return
     loadingIndex.value = true
     error.value = null
-    let slug: string | undefined
+    let slug: string | null = null
     try {
       const index = await loadProcessedIndex()
-      slug = index.games.some((game) => game.slug === COMPARE_DEFAULT_GAME)
-        ? COMPARE_DEFAULT_GAME
-        : index.games[0]?.slug
+      games.value = index.games
+      const querySlug =
+        typeof window === 'undefined'
+          ? null
+          : new URLSearchParams(window.location.search).get(COMPARE_GAME_QUERY_PARAM)
+      slug = resolveGameSlug(index.games, querySlug)
       if (!slug) throw new Error('No processed games found.')
     } catch (err) {
       error.value = errorMessage(err)
@@ -337,6 +376,7 @@ export const useCompareStore = defineStore('compare', () => {
   }
 
   return {
+    games,
     selectedSlug,
     meta,
     outcome,

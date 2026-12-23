@@ -8,6 +8,7 @@ import {
 } from '../shared/constants'
 import { formatMid } from '../shared/compare'
 import { useCompareStore } from '../stores/compare'
+import CompareGameSelect from '../features/compare-game-select/CompareGameSelect.vue'
 import CompareTopbar from '../features/compare-topbar/CompareTopbar.vue'
 import CompareTimeline from '../features/compare-timeline/CompareTimeline.vue'
 import CompareEvents from '../features/compare-events/CompareEvents.vue'
@@ -42,6 +43,10 @@ onBeforeUnmount(() => {
       </header>
 
       <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
+
+      <div class="rail-section">
+        <CompareGameSelect />
+      </div>
 
       <div class="rail-section">
         <h2 class="section-title">Outcome</h2>
@@ -112,8 +117,11 @@ onBeforeUnmount(() => {
     <section class="right-pane">
       <CompareTopbar />
 
-      <section v-if="store.loadingIndex || store.loadingMeta" class="compare-loading">
-        <p>Loading match metadata…</p>
+      <section
+        v-if="store.loadingIndex || store.loadingMeta || store.loadingOutcomes"
+        class="compare-loading"
+      >
+        <p>Loading match data…</p>
       </section>
 
       <template v-else-if="store.meta">
