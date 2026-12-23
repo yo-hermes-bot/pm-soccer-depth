@@ -98,7 +98,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   `/compare` default Liverpool, selector switch to Man City vs Hull, URL
   `?game=man-city-vs-hull`, direct deep link, switch back to Liverpool, outcome switch,
   venue A/B switch, event zoom, heatmap toggle, 10 metric charts + 2 heatmap canvases,
-  no console errors; `docs/er-diagram.md` absent. Commit: pending human commit
+  no console errors; `docs/er-diagram.md` absent. Commit: 0beed32
 
 ## Key constants / config
 
