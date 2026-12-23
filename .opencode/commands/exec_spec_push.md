@@ -27,6 +27,7 @@ Execute the spec file at `$1`.
 - Create a pull request against the repo's `main` branch.
   - Use a clear title derived from the spec.
   - Include a summary of all completed tasks in the PR body.
+  - Mention the Orchestrator and Subagent models used
 - Output the PR URL.
 
 Spec file to execute: `@$1`
