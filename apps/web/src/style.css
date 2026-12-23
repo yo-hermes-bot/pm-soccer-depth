@@ -145,7 +145,7 @@ body {
   flex-direction: column;
   min-width: 0;
   margin: var(--console-inset);
-  overflow: hidden;
+  overflow: clip;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);

@@ -8,6 +8,7 @@ import {
   THEME_PALETTES,
   TIMELINE_LAYOUT,
   TIMELINE_PHASE_COLORS,
+  TIMELINE_SLIDER,
   TYPOGRAPHY,
   VENUE_LIST,
   WALK_CHART,
@@ -172,6 +173,11 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--playback-clock-gap': PLAYBACK_LAYOUT.clockGap,
     '--playback-drill-max-width': PLAYBACK_LAYOUT.drillChipMaxWidth,
     '--playback-speed-padding': PLAYBACK_LAYOUT.speedSelectPadding,
+
+    '--timeline-slider-bubble-lane-height': TIMELINE_SLIDER.bubbleLaneHeight,
+    '--timeline-slider-band-label-lane-height': TIMELINE_SLIDER.bandLabelLaneHeight,
+    '--timeline-slider-score-lane-height': TIMELINE_SLIDER.scoreLaneHeight,
+    '--timeline-slider-sticky-z-index': String(TIMELINE_SLIDER.stickyZIndex),
 
     '--timeline-max-height': TIMELINE_LAYOUT.maxHeight,
     '--timeline-minute-width': TIMELINE_LAYOUT.minuteWidth,
