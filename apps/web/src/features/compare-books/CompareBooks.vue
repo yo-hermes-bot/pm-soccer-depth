@@ -80,6 +80,10 @@ function onRangeChange(event: Event): void {
   store.depthRange = (event.target as HTMLSelectElement).value as CompareDepthRange
 }
 
+function onHeatmapChange(event: Event): void {
+  store.showHeatmap = (event.target as HTMLInputElement).checked
+}
+
 function onHeatmapFullChange(event: Event): void {
   store.heatmapFullRange = (event.target as HTMLInputElement).checked
 }
@@ -115,6 +119,14 @@ function onHeatmapFullChange(event: Event): void {
             {{ COMPARE_DEPTH_RANGE_LABELS[option] }}
           </option>
         </select>
+      </label>
+      <label class="book-control">
+        <input
+          type="checkbox"
+          :checked="store.showHeatmap"
+          @change="onHeatmapChange"
+        />
+        <span>{{ COMPARE_BOOKS_LABELS.heatmapToggle }}</span>
       </label>
       <label class="book-control">
         <input

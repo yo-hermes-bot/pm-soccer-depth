@@ -540,6 +540,7 @@ export const COMPARE_BOOKS_LABELS = {
   ladderToggle: 'Order book ladder',
   depthRange: 'Depth range',
   depthRangeAria: 'Depth chart range',
+  heatmapToggle: 'Heatmap',
   heatmapFull: 'Heatmap 0–100¢',
   depthCaption: 'cumulative shares',
   refCaption: 'dotted: 1 min before event',
@@ -559,4 +560,21 @@ export const COMPARE_BOOKS = {
   ladderRows: 9,
   areaFillOpacity: 0.4,
   refDash: '2 3',
+} as const
+
+// Comparison liquidity heatmap (T5)
+export const COMPARE_HEATMAP = {
+  width: 700,
+  height: 200,
+  binCount: 101,
+  autoPadCents: 8,
+  fallbackMid: 50,
+  alphaScale: 2.2,
+  labelWidth: '40px',
+} as const
+export const COMPARE_HEATMAP_LABELS = {
+  titleSuffix: 'depth heatmap (price ¢)',
+  caption: 'Green bids, red asks. Stronger = more $ (log scale).',
+  empty: 'No order book data',
+  canvasAria: 'order book depth heatmap',
 } as const

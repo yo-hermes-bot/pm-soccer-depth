@@ -5,6 +5,7 @@ import CompareTopbar from '../features/compare-topbar/CompareTopbar.vue'
 import CompareTimeline from '../features/compare-timeline/CompareTimeline.vue'
 import CompareEvents from '../features/compare-events/CompareEvents.vue'
 import CompareBooks from '../features/compare-books/CompareBooks.vue'
+import CompareHeatmap from '../features/compare-heatmap/CompareHeatmap.vue'
 
 const store = useCompareStore()
 
@@ -35,9 +36,10 @@ onBeforeUnmount(() => {
 
         <div class="compare-main">
           <CompareBooks />
+          <CompareHeatmap v-if="store.showHeatmap" />
           <section class="compare-card compare-placeholder">
             <p>
-              Heatmap and metric charts arrive in the next slices.
+              Metric charts arrive in the next slice.
             </p>
           </section>
         </div>

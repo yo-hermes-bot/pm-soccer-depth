@@ -52,6 +52,7 @@ export const useCompareStore = defineStore('compare', () => {
   const minorEvents = ref(false)
   const showLadder = ref(true)
   const depthRange = ref<CompareDepthRange>(COMPARE_DEFAULT_DEPTH_RANGE)
+  const showHeatmap = ref(false)
   const heatmapFullRange = ref(false)
 
   let gameRequest = 0
@@ -370,6 +371,7 @@ export const useCompareStore = defineStore('compare', () => {
     minorEvents,
     showLadder,
     depthRange,
+    showHeatmap,
     heatmapFullRange,
     load,
     selectGame,

@@ -1,0 +1,168 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { COMPARE_HEATMAP, COMPARE_HEATMAP_LABELS, THEME_COLORS } from '../../shared/constants'
+import { clamp } from '../../shared/compare'
+import {
+  compareHeatmapLabels,
+  type CompareHeatmapVenueData,
+} from '../../charts/compareHeatmap'
+import { useCompareStore } from '../../stores/compare'
+
+const props = defineProps<{
+  panel: CompareHeatmapVenueData
+}>()
+
+const store = useCompareStore()
+const canvasRef = ref<HTMLCanvasElement | null>(null)
+
+const lo = computed(() => props.panel.grid.lo)
+const hi = computed(() => props.panel.grid.hi)
+const yLabels = computed(() => compareHeatmapLabels(lo.value, hi.value))
+
+const currentPct = computed(() => {
+  const span = store.windowEnd - store.windowStart
+  if (span <= 0) return 0
+  return clamp(((store.currentSec - store.windowStart) / span) * 100, 0, 100)
+})
+const currentInside = computed(
+  () => store.currentSec >= store.windowStart && store.currentSec <= store.windowEnd,
+)
+
+function cssColor(canvas: HTMLCanvasElement, name: string, fallback: string): string {
+  const value = getComputedStyle(canvas).getPropertyValue(name).trim()
+  return value || fallback
+}
+
+function draw(): void {
+  const canvas = canvasRef.value
+  if (!canvas) return
+  const grid = props.panel.grid
+  const width = grid.width
+  const height = grid.height
+  if (canvas.width !== width) canvas.width = width
+  if (canvas.height !== height) canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+
+  ctx.clearRect(0, 0, width, height)
+  ctx.globalAlpha = 1
+  if (grid.hi < grid.lo) return
+
+  const bidColor = cssColor(canvas, '--color-bid', THEME_COLORS.bid)
+  const askColor = cssColor(canvas, '--color-ask', THEME_COLORS.ask)
+  const fgColor = cssColor(canvas, '--color-text', THEME_COLORS.text)
+  const h = height / (grid.hi - grid.lo + 1)
+
+  for (let px = 0; px < width; px += 1) {
+    const column = grid.columns[px]
+    if (!column) continue
+    const mid = grid.mids[px]
+    const split = Number.isNaN(mid) ? COMPARE_HEATMAP.fallbackMid : mid
+    for (let p = grid.lo; p <= grid.hi; p += 1) {
+      const alpha = column[p] ?? 0
+      if (alpha <= 0) continue
+      ctx.globalAlpha = alpha
+      ctx.fillStyle = p < split ? bidColor : askColor
+      ctx.fillRect(px, (grid.hi - p) * h, 1, Math.ceil(h))
+    }
+    if (!Number.isNaN(mid)) {
+      ctx.globalAlpha = 1
+      ctx.fillStyle = fgColor
+      ctx.fillRect(px, (grid.hi + 0.5 - mid) * h, 1, 1.5)
+    }
+  }
+  ctx.globalAlpha = 1
+}
+
+onMounted(draw)
+watch(() => props.panel.grid, draw, { flush: 'post' })
+</script>
+
+<template>
+  <section class="heatmap-panel">
+    <h2 class="heatmap-title">
+      {{ panel.label }} {{ COMPARE_HEATMAP_LABELS.titleSuffix }}
+    </h2>
+    <div class="heatmap-body">
+      <div class="heatmap-y-labels" aria-hidden="true">
+        <span v-for="(label, index) in yLabels" :key="`${index}-${label}`">{{ label }}¢</span>
+      </div>
+      <div class="heatmap-canvas-wrap">
+        <canvas
+          ref="canvasRef"
+          class="heatmap-canvas"
+          :width="panel.grid.width"
+          :height="panel.grid.height"
+          role="img"
+          :aria-label="`${panel.label} ${COMPARE_HEATMAP_LABELS.canvasAria}`"
+        />
+        <div
+          class="heatmap-current"
+          :style="{ left: `${currentPct}%` }"
+          :hidden="!currentInside"
+        />
+      </div>
+    </div>
+    <div class="heatmap-caption">{{ COMPARE_HEATMAP_LABELS.caption }}</div>
+  </section>
+</template>
+
+<style scoped>
+.heatmap-panel {
+  min-width: 0;
+}
+
+.heatmap-title {
+  margin: 0 0 4px;
+  font-size: var(--font-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-strong);
+}
+
+.heatmap-body {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.heatmap-y-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 0 0 v-bind('COMPARE_HEATMAP.labelWidth');
+  width: v-bind('COMPARE_HEATMAP.labelWidth');
+  height: v-bind('`${COMPARE_HEATMAP.height}px`');
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: right;
+}
+
+.heatmap-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.heatmap-canvas {
+  display: block;
+  width: 100%;
+  height: v-bind('`${COMPARE_HEATMAP.height}px`');
+}
+
+.heatmap-current {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-text);
+  pointer-events: none;
+}
+
+.heatmap-caption {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+}
+</style>
