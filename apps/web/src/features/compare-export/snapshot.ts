@@ -1,4 +1,5 @@
 import { COMPARE_EXPORT_STYLE } from '../../shared/constants'
+import { snapshotThemeCss } from '../../shared/theme'
 
 let cachedCss: string | null = null
 let cssPromise: Promise<string> | null = null
@@ -119,31 +120,7 @@ export function buildSnapshotSvg(
     .querySelectorAll(`script,${COMPARE_EXPORT_STYLE.snapshotRemoveSelector}`)
     .forEach((node) => node.remove())
 
-  const root = getComputedStyle(document.documentElement)
-  const vars = [
-    '--color-bg',
-    '--color-panel',
-    '--color-text',
-    '--color-muted',
-    '--color-border',
-    '--color-grid',
-    '--color-accent',
-    '--compare-on-accent',
-    '--compare-a',
-    '--compare-b',
-    '--color-bid',
-    '--color-ask',
-    '--color-series-1',
-    '--color-series-2',
-    '--color-series-3',
-    '--color-chart-ask',
-    '--color-chart-mid',
-    '--color-chart-bid',
-  ]
-    .map((name) => `${name}:${root.getPropertyValue(name).trim()}`)
-    .join(';')
-
-  const overrides = `:root{${vars}}body{margin:0;width:${width}px;height:${height}px}.compare-controls,.compare-events{position:static!important}.event-list{max-height:none!important}`
+  const overrides = `:root{${snapshotThemeCss()}}body{margin:0;width:${width}px;height:${height}px}.compare-controls,.compare-events{position:static!important}.event-list{max-height:none!important}`
   const serializer = new XMLSerializer()
   const style = document.createElement('style')
   style.textContent = `${css}\n${overrides}`

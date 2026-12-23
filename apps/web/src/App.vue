@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onBeforeUnmount, onMounted } from 'vue'
 import { APP_TAGLINE, APP_TITLE, DEFAULT_OUTCOME, FOOTER_NOTE, LABELS } from './shared/constants'
+import { subscribeSystemTheme } from './shared/theme'
 import { useGameStore } from './stores/game'
 import { useFiltersStore } from './stores/filters'
 import { usePlaybackStore } from './stores/playback'
@@ -19,8 +20,13 @@ const isCompareRoute = window.location.pathname.startsWith('/compare')
 const store = useGameStore()
 const filters = useFiltersStore()
 const playback = usePlaybackStore()
+let unsubscribeTheme: (() => void) | null = null
 onMounted(() => {
+  unsubscribeTheme = subscribeSystemTheme()
   if (!isCompareRoute) void store.loadGames()
+})
+onBeforeUnmount(() => {
+  unsubscribeTheme?.()
 })
 
 function resetAll(): void {

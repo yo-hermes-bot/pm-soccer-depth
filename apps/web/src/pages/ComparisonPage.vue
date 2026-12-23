@@ -7,24 +7,14 @@ import CompareEvents from '../features/compare-events/CompareEvents.vue'
 import CompareBooks from '../features/compare-books/CompareBooks.vue'
 import CompareHeatmap from '../features/compare-heatmap/CompareHeatmap.vue'
 import CompareCharts from '../features/compare-charts/CompareCharts.vue'
-import { applyCompareTheme, prefersDarkScheme } from '../shared/compareTheme'
 
 const store = useCompareStore()
-let colorMedia: MediaQueryList | null = null
-
-function syncTheme(): void {
-  applyCompareTheme(prefersDarkScheme() ? 'dark' : 'light')
-}
 
 onMounted(() => {
-  syncTheme()
-  colorMedia = window.matchMedia('(prefers-color-scheme: dark)')
-  colorMedia.addEventListener('change', syncTheme)
   void store.load()
 })
 
 onBeforeUnmount(() => {
-  colorMedia?.removeEventListener('change', syncTheme)
   store.pause()
 })
 </script>
