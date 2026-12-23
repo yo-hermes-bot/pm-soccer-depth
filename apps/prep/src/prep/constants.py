@@ -38,6 +38,9 @@ BUCKET_MS = 1000
 SLIPPAGE_SIZES_USD: tuple[int, ...] = (10, 100, 1000)
 LIQ_RADIUS_C = 5
 
+# Aggregate pseudo-venue: merged book across all venues with data, written last.
+AGGREGATE_VENUE = "all"
+
 # Pair validation tolerance for asymmetric Yes/No mid sums (0.1 cent).
 PAIR_MID_TOLERANCE_MICROS = 1_000
 

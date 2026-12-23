@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import polars as pl
 
 from .config import GameConfig
+from .constants import AGGREGATE_VENUE
 from .grid import Window
 from .report import _format_table
 
@@ -27,6 +28,50 @@ def _fmt_top(px: list[int] | None, sz: list[int] | None) -> str:
     if not px or not sz:
         return "-"
     return f"{px[0]}x{sz[0]}"
+
+
+def _aggregate_check(sec_rows: list[dict]) -> str:
+    """Verify aggregate sizes sum per price and quotes bracket the venues."""
+
+    agg = next((row for row in sec_rows if row["venue"] == AGGREGATE_VENUE), None)
+    venues = [
+        row
+        for row in sec_rows
+        if row["venue"] != AGGREGATE_VENUE and row["bid_px_micros"] is not None
+    ]
+    if agg is None:
+        return "aggregate check: missing aggregate row"
+    if not venues:
+        if agg["bid_px_micros"] is None:
+            return "aggregate check: no venue data (aggregate null) OK"
+        return "aggregate check: FAIL aggregate has data but no venues do"
+
+    bids: dict[int, int] = {}
+    asks: dict[int, int] = {}
+    for row in venues:
+        for price, size in zip(row["bid_px_micros"], row["bid_sz_micros"]):
+            bids[price] = bids.get(price, 0) + size
+        for price, size in zip(row["ask_px_micros"], row["ask_sz_micros"]):
+            asks[price] = asks.get(price, 0) + size
+
+    agg_bids = dict(zip(agg["bid_px_micros"] or [], agg["bid_sz_micros"] or []))
+    agg_asks = dict(zip(agg["ask_px_micros"] or [], agg["ask_sz_micros"] or []))
+    sizes_ok = bids == agg_bids and asks == agg_asks
+
+    venue_bids = [row["best_bid_c"] for row in venues if row["best_bid_c"] is not None]
+    venue_asks = [row["best_ask_c"] for row in venues if row["best_ask_c"] is not None]
+    bracket_ok = True
+    if agg["best_bid_c"] is not None and venue_bids:
+        bracket_ok = bracket_ok and agg["best_bid_c"] >= max(venue_bids)
+    if agg["best_ask_c"] is not None and venue_asks:
+        bracket_ok = bracket_ok and agg["best_ask_c"] <= min(venue_asks)
+
+    status = "OK" if sizes_ok and bracket_ok else "FAIL"
+    return (
+        f"aggregate check: {status} sizes-sum={sizes_ok} "
+        f"prices={len(agg_bids) + len(agg_asks)} quote-bracket={bracket_ok} "
+        f"(venues with data: {len(venues)})"
+    )
 
 
 def sample_times(window: Window, requested: Sequence[int] | None, count: int) -> list[int]:
@@ -122,4 +167,5 @@ def render_sample(
                 aligns=["left"] + ["right"] * 14,
             )
         )
+        lines.append(_aggregate_check(sec_rows))
     return "\n".join(lines)

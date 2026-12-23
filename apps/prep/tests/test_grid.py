@@ -7,8 +7,14 @@ import pytest
 
 from prep.cli import main
 from prep.config import GameConfig, InstrumentSpec
-from prep.constants import MICROS
-from prep.grid import GRID_SCHEMA, Window, build_outcome_grid, compute_window
+from prep.constants import AGGREGATE_VENUE, MICROS
+from prep.grid import (  # noqa: F401
+    GRID_SCHEMA,
+    Window,
+    build_aggregate_rows,
+    build_outcome_grid,
+    compute_window,
+)
 from prep.metrics import average_fill_price_micros, compute_snapshot_metrics
 from prep.timeline import MatchPhases, parse_iso_ms
 
@@ -138,13 +144,18 @@ def test_build_outcome_grid_buckets_last_row_and_forward_fills() -> None:
     )
 
     grid = build_outcome_grid(canonical, [game], "g", "home", window)
-    assert grid.height == 6
+    # 1 venue + aggregate pseudo-venue, 6 seconds each.
+    assert grid.height == 12
     assert list(grid.columns) == list(GRID_SCHEMA.keys())
-    rows = grid.to_dicts()
+    assert grid["venue"].to_list()[-6:] == [AGGREGATE_VENUE] * 6
+    rows = grid.filter(pl.col("venue") == "pascal").to_dicts()
+    agg_rows = grid.filter(pl.col("venue") == AGGREGATE_VENUE).to_dicts()
 
     # t=0 is before the first snapshot -> null values.
     assert rows[0]["mid_c"] is None
     assert rows[0]["bid_px_micros"] is None
+    assert agg_rows[0]["mid_c"] is None
+    assert agg_rows[0]["bid_px_micros"] is None
     # t=1 uses snapshot B (last row in second 1), forward-filled through t=3.
     assert rows[1]["mid_c"] == pytest.approx(60.5)
     assert rows[1]["bid_px_micros"] == [600_000]
@@ -153,6 +164,81 @@ def test_build_outcome_grid_buckets_last_row_and_forward_fills() -> None:
     # t=4 uses snapshot C via ts_recv_ms fallback, also filled to t=5.
     assert rows[4]["mid_c"] == pytest.approx(70.5)
     assert rows[5]["mid_c"] == pytest.approx(70.5)
+    # Single venue => aggregate equals that venue's book and metrics.
+    assert agg_rows[1]["bid_px_micros"] == [600_000]
+    assert agg_rows[1]["mid_c"] == pytest.approx(60.5)
+    assert agg_rows[4]["bid_px_micros"] == [700_000]
+
+
+def test_aggregate_merges_levels_sums_sizes_and_brackets_quotes() -> None:
+    game = GameConfig(
+        slug="g",
+        match_id="1",
+        home_team="Home",
+        away_team="Away",
+        ingest_config=Path("unused"),
+        timeline=None,
+        mappings=(
+            InstrumentSpec("polymarket", "home", "P", "PN", "token_even"),
+            InstrumentSpec("pascal", "home", "H", "H", "pair_first"),
+        ),
+    )
+    phases = make_phases("2026-12-19T10:00:00.000Z", "2026-12-19T11:00:00.000Z")
+
+    # polymarket: bid 50c, ask 52c. pascal: bid 49c, ask 51c.
+    # Shared bid price 49c appears on both venues; shared ask price 52c too.
+    poly_bids = [level(500_000, 5_000_000), level(490_000, 3_000_000)]
+    poly_asks = [level(520_000, 4_000_000)]
+    pascal_bids = [level(490_000, 7_000_000), level(480_000, 2_000_000)]
+    pascal_asks = [level(510_000, 6_000_000), level(520_000, 1_000_000)]
+
+    canonical = canonical_with_time(
+        [
+            ("g", "home", "polymarket", 1_100, 1_101, poly_bids, poly_asks),
+            ("g", "home", "pascal", 1_200, 1_201, pascal_bids, pascal_asks),
+        ]
+    )
+    window = Window(
+        target_start_ms=0,
+        target_end_ms=10_000,
+        first_book_ms=1_100,
+        last_book_ms=1_200,
+        start_sec=0,
+        end_sec=3,
+        phases=phases,
+    )
+
+    grid = build_outcome_grid(canonical, [game], "g", "home", window)
+    assert grid.height == 12  # 2 venues + aggregate over 4 seconds
+    assert grid["venue"].to_list()[-4:] == [AGGREGATE_VENUE] * 4
+
+    agg = grid.filter(pl.col("venue") == AGGREGATE_VENUE).to_dicts()
+    assert agg[0]["bid_px_micros"] is None  # before any venue has data
+    a = agg[1]
+    assert a["bid_px_micros"] == [500_000, 490_000, 480_000]
+    # 49c size is 3M (polymarket) + 7M (pascal).
+    assert a["bid_sz_micros"] == [5_000_000, 10_000_000, 2_000_000]
+    assert a["ask_px_micros"] == [510_000, 520_000]
+    # 52c ask size is 4M (polymarket) + 1M (pascal).
+    assert a["ask_sz_micros"] == [6_000_000, 5_000_000]
+
+    venues = grid.filter(
+        (pl.col("t") == 1) & (pl.col("venue") != AGGREGATE_VENUE)
+    ).to_dicts()
+    assert a["best_bid_c"] == pytest.approx(50.0)
+    assert a["best_ask_c"] == pytest.approx(51.0)
+    # Aggregate best bid is the max venue bid; best ask is the min venue ask.
+    assert a["best_bid_c"] == max(v["best_bid_c"] for v in venues)
+    assert a["best_ask_c"] == min(v["best_ask_c"] for v in venues)
+    assert a["mid_c"] == pytest.approx(50.5)
+    # Forward-filled through t=3.
+    assert agg[2]["bid_sz_micros"] == a["bid_sz_micros"]
+    assert agg[3]["ask_sz_micros"] == a["ask_sz_micros"]
+
+    # Rebuilding from a grid that already includes aggregate skips agg rows.
+    rebuilt = build_aggregate_rows(grid.filter(pl.col("venue") != AGGREGATE_VENUE))
+    assert rebuilt.height == 4
+    assert rebuilt.row(1, named=True)["bid_sz_micros"] == a["bid_sz_micros"]
 
 
 def test_sample_cli_prints_sampled_seconds(
@@ -247,4 +333,6 @@ timeline = "{timeline}"
     assert "pascal" in out
     assert "50.500" in out
     assert "500000x20000000" in out
+    assert "all" in out
+    assert "aggregate check: OK" in out
     assert not (tmp_path / "processed").exists()

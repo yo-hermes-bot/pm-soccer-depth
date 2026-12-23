@@ -10,7 +10,14 @@ from pathlib import Path
 import polars as pl
 
 from .config import GameConfig
-from .constants import BUCKET_MS, SLIPPAGE_SIZES_USD, VENUES, WINDOW_POST_MIN, WINDOW_PRE_MIN
+from .constants import (
+    AGGREGATE_VENUE,
+    BUCKET_MS,
+    SLIPPAGE_SIZES_USD,
+    VENUES,
+    WINDOW_POST_MIN,
+    WINDOW_PRE_MIN,
+)
 from .metrics import compute_snapshot_metrics, split_levels
 from .timeline import MatchPhases, load_match_phases
 
@@ -169,6 +176,81 @@ def _bucket_snapshots(
     return snapshots
 
 
+def _merge_levels(
+    books: list[tuple[list[int], list[int]]],
+    *,
+    descending: bool,
+) -> tuple[list[int], list[int]]:
+    """Merge same-price levels across venues, summing their sizes."""
+
+    totals: dict[int, int] = {}
+    for prices, sizes in books:
+        for price, size in zip(prices, sizes):
+            totals[price] = totals.get(price, 0) + size
+    prices = sorted(totals, reverse=descending)
+    return prices, [totals[price] for price in prices]
+
+
+def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
+    """Build the aggregate pseudo-venue rows from a forward-filled venue grid.
+
+    Per second, explode every venue with data, group by (side, price_micros),
+    sum sizes, then compute the same snapshot metrics as an individual venue.
+    """
+
+    if venue_grid.height == 0:
+        return pl.DataFrame(schema=GRID_SCHEMA)
+
+    n_seconds = int(venue_grid["t"].max()) + 1
+    by_t: dict[int, list[dict]] = {t: [] for t in range(n_seconds)}
+    for row in venue_grid.iter_rows(named=True):
+        if row["venue"] == AGGREGATE_VENUE:
+            continue
+        by_t[int(row["t"])].append(row)
+
+    columns: dict[str, list] = {name: [] for name in GRID_SCHEMA}
+    for t in range(n_seconds):
+        rows = [
+            row
+            for row in by_t[t]
+            if row["bid_px_micros"] is not None or row["ask_px_micros"] is not None
+        ]
+        columns["t"].append(t)
+        columns["venue"].append(AGGREGATE_VENUE)
+        if not rows:
+            for metric in METRIC_COLUMNS:
+                columns[metric].append(None)
+            for depth_col in DEPTH_COLUMNS:
+                columns[depth_col].append(None)
+            continue
+
+        bid_px, bid_sz = _merge_levels(
+            [
+                (row["bid_px_micros"] or [], row["bid_sz_micros"] or [])
+                for row in rows
+            ],
+            descending=True,
+        )
+        ask_px, ask_sz = _merge_levels(
+            [
+                (row["ask_px_micros"] or [], row["ask_sz_micros"] or [])
+                for row in rows
+            ],
+            descending=False,
+        )
+        metrics = compute_snapshot_metrics(
+            list(zip(bid_px, bid_sz)), list(zip(ask_px, ask_sz))
+        )
+        for metric in METRIC_COLUMNS:
+            columns[metric].append(metrics[metric])
+        columns["bid_px_micros"].append(bid_px)
+        columns["bid_sz_micros"].append(bid_sz)
+        columns["ask_px_micros"].append(ask_px)
+        columns["ask_sz_micros"].append(ask_sz)
+
+    return pl.DataFrame(columns, schema=GRID_SCHEMA)
+
+
 def build_outcome_grid(
     canonical: pl.DataFrame,
     games: list[GameConfig],
@@ -176,7 +258,10 @@ def build_outcome_grid(
     outcome: str,
     window: Window,
 ) -> pl.DataFrame:
-    """Forward-fill every configured venue over the 1 s grid and compute metrics."""
+    """Forward-fill every configured venue over the 1 s grid and compute metrics.
+
+    The aggregate pseudo-venue `all` is appended last.
+    """
 
     game = next((g for g in games if g.slug == game_slug), None)
     if game is None:
@@ -217,7 +302,10 @@ def build_outcome_grid(
                 for depth_col in DEPTH_COLUMNS:
                     columns[depth_col].append(depth[depth_col])
 
-    return pl.DataFrame(columns, schema=GRID_SCHEMA)
+    venue_grid = pl.DataFrame(columns, schema=GRID_SCHEMA)
+    return pl.concat(
+        [venue_grid, build_aggregate_rows(venue_grid)], how="vertical_relaxed"
+    )
 
 
 def load_game_phases(game: GameConfig) -> MatchPhases:
