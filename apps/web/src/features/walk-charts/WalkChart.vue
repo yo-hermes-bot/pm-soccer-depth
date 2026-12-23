@@ -7,7 +7,7 @@ import {
   formatWalkValue,
   type WalkMetricData,
 } from '../../charts/walk'
-import { HALFTIME_SHADE, THEME_COLORS, WALK_CHART } from '../../shared/constants'
+import { HALFTIME_SHADE, LABELS, THEME_COLORS, WALK_CHART } from '../../shared/constants'
 
 const props = defineProps<{
   data: WalkMetricData
@@ -175,7 +175,7 @@ const headText = computed(() => {
 const headTitle = computed(() => {
   if (!props.data.hasData) return 'No data'
   if (headValue.value === null) return 'Not fillable at this second'
-  return `Aggregate ${props.data.metric.title.toLowerCase()}: ${headText.value}`
+  return `${LABELS.depthLegendAggregate} ${props.data.metric.title.toLowerCase()}: ${headText.value}`
 })
 
 function formatTimeLabel(t: number): string {
@@ -327,13 +327,13 @@ function formatTimeLabel(t: number): string {
               :x1="xScale(tick)"
               :x2="xScale(tick)"
               :y1="plotHeight"
-              :y2="plotHeight + 4"
+              :y2="plotHeight + WALK_CHART.tickLength"
               :stroke="THEME_COLORS.muted"
               :stroke-width="WALK_CHART.axisStrokeWidth"
             />
             <text
               :x="xScale(tick)"
-              :y="plotHeight + 15"
+              :y="plotHeight + WALK_CHART.xTickLabelOffset"
               text-anchor="middle"
               :fill="THEME_COLORS.muted"
               :font-size="WALK_CHART.tickFontSize"
@@ -344,7 +344,7 @@ function formatTimeLabel(t: number): string {
 
           <g v-for="tick in yTicks" :key="`ytick-${tick}`">
             <line
-              :x1="-4"
+              :x1="-WALK_CHART.tickLength"
               :x2="0"
               :y1="yScale(tick)"
               :y2="yScale(tick)"
@@ -352,7 +352,7 @@ function formatTimeLabel(t: number): string {
               :stroke-width="WALK_CHART.axisStrokeWidth"
             />
             <text
-              :x="-8"
+              :x="WALK_CHART.yTickLabelOffset"
               :y="yScale(tick)"
               dy="0.32em"
               text-anchor="end"
@@ -373,10 +373,10 @@ function formatTimeLabel(t: number): string {
 .walk-chart {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md) var(--space-lg);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  gap: var(--walk-body-gap);
+  padding: var(--walk-header-padding);
+  border: none;
+  border-radius: 0;
   background: var(--color-panel);
   min-width: 0;
 }
@@ -391,14 +391,16 @@ function formatTimeLabel(t: number): string {
 .walk-title {
   margin: 0;
   font-size: var(--font-md);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   color: var(--color-text);
 }
 
 .walk-readout {
-  font-size: var(--font-sm);
+  font-family: var(--font-mono);
+  font-size: var(--font-readout);
+  font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
-  color: var(--color-muted);
+  color: var(--color-text-strong);
   white-space: nowrap;
 }
 
@@ -414,5 +416,10 @@ function formatTimeLabel(t: number): string {
 .walk-svg {
   display: block;
   max-width: 100%;
+}
+
+.walk-svg text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

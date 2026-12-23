@@ -30,7 +30,14 @@ async function selectOutcome(next: Outcome): Promise<void> {
     class="outcome-toggle"
     role="group"
     aria-label="Outcome"
-    :style="{ '--outcome-active-border': OUTCOME_TOGGLE.activeBorder, '--outcome-active-bg': OUTCOME_TOGGLE.activeBackground }"
+    :style="{
+      '--outcome-active-border': OUTCOME_TOGGLE.activeBorder,
+      '--outcome-active-bg': OUTCOME_TOGGLE.activeBackground,
+      '--outcome-active-text': OUTCOME_TOGGLE.activeTextColor,
+      '--outcome-container-border': OUTCOME_TOGGLE.containerBorder,
+      '--outcome-container-bg': OUTCOME_TOGGLE.containerBackground,
+      '--outcome-divider': OUTCOME_TOGGLE.dividerColor,
+    }"
   >
     <button
       v-for="option in options"
@@ -54,36 +61,55 @@ async function selectOutcome(next: Outcome): Promise<void> {
 <style scoped>
 .outcome-toggle {
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
+  align-items: stretch;
   position: relative;
+  border: var(--border-width) solid var(--outcome-container-border);
+  border-radius: var(--radius-sm);
+  background: var(--outcome-container-bg);
+  overflow: visible;
 }
 
 .outcome-button {
-  max-width: 9rem;
+  max-width: v-bind('OUTCOME_TOGGLE.buttonMaxWidth');
   padding: var(--space-xs) var(--space-sm);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: none;
+  border-left: var(--border-width) solid var(--outcome-divider);
+  border-radius: 0;
   background: transparent;
   color: var(--color-muted);
   font: inherit;
   font-size: var(--font-sm);
+  line-height: var(--leading-tight);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
+  transition:
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease;
+}
+
+.outcome-button:first-child {
+  border-left: none;
+  border-top-left-radius: calc(var(--radius-sm) - var(--border-width));
+  border-bottom-left-radius: calc(var(--radius-sm) - var(--border-width));
+}
+
+.outcome-button:last-of-type {
+  border-top-right-radius: calc(var(--radius-sm) - var(--border-width));
+  border-bottom-right-radius: calc(var(--radius-sm) - var(--border-width));
 }
 
 .outcome-button:hover:not(:disabled) {
-  border-color: var(--color-text);
   color: var(--color-text);
+  background: var(--tint-row-hover);
 }
 
 .outcome-button.active {
-  border-color: var(--outcome-active-border);
   background: var(--outcome-active-bg);
-  color: var(--color-text);
+  color: var(--outcome-active-text);
   font-weight: var(--weight-semibold);
+  box-shadow: inset 0 calc(-1 * var(--border-width) * 2) 0 var(--outcome-active-border);
 }
 
 .outcome-button:disabled {
@@ -97,6 +123,7 @@ async function selectOutcome(next: Outcome): Promise<void> {
   right: 0;
   padding-top: var(--space-3xs);
   color: var(--color-muted);
+  font-family: var(--font-mono);
   font-size: var(--font-xs);
   white-space: nowrap;
 }

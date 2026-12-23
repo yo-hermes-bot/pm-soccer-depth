@@ -9,7 +9,7 @@ import {
   type TableRow,
   type TableVenueInput,
 } from '../../charts/table'
-import { TABLE_CHART, THEME_COLORS, VENUE_COLORS } from '../../shared/constants'
+import { LABELS, TABLE_CHART, THEME_COLORS, VENUE_COLORS } from '../../shared/constants'
 import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
@@ -95,19 +95,19 @@ function ageClass(ageSec: number | null): string {
   <section class="metrics-table" aria-label="Metrics at slider time">
     <header class="table-header">
       <div class="table-title-group">
-        <h2 class="table-title">Metrics at second {{ currentT }}</h2>
-        <span class="table-meta">{{ rows.length }} venues</span>
+        <h2 class="table-title">{{ LABELS.tableTitlePrefix }} {{ currentT }}</h2>
+        <span class="table-meta">{{ rows.length }} {{ LABELS.tableVenuesSuffix }}</span>
       </div>
     </header>
 
     <p v-if="!gameStore.book" class="table-empty">
-      {{ gameStore.loadingBook ? 'Loading order book…' : 'No order book data' }}
+      {{ gameStore.loadingBook ? LABELS.tableEmptyLoading : LABELS.tableEmptyNone }}
     </p>
-    <div v-else class="table-scroll" :style="{ maxHeight: TABLE_CHART.maxHeight }">
+    <div v-else class="table-scroll">
       <table class="table">
         <thead>
           <tr>
-            <th class="col-venue" rowspan="2" scope="col">Venue</th>
+            <th class="col-venue" rowspan="2" scope="col">{{ LABELS.tableVenueColumn }}</th>
             <th
               v-for="column in quoteColumns"
               :key="column.key"
@@ -117,9 +117,13 @@ function ageClass(ageSec: number | null): string {
             >
               {{ column.title }}
             </th>
-            <th :colspan="buyColumns.length" scope="colgroup" class="col-group">Buy</th>
-            <th :colspan="sellColumns.length" scope="colgroup" class="col-group">Sell</th>
-            <th rowspan="2" scope="col" class="col-num">Age</th>
+            <th :colspan="buyColumns.length" scope="colgroup" class="col-group">
+              {{ LABELS.tableBuyGroup }}
+            </th>
+            <th :colspan="sellColumns.length" scope="colgroup" class="col-group">
+              {{ LABELS.tableSellGroup }}
+            </th>
+            <th rowspan="2" scope="col" class="col-num">{{ LABELS.tableAgeColumn }}</th>
           </tr>
           <tr>
             <th
@@ -192,10 +196,6 @@ function ageClass(ageSec: number | null): string {
 .metrics-table {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-lg) var(--space-xl);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
   background: var(--color-panel);
   min-width: 0;
 }
@@ -205,23 +205,28 @@ function ageClass(ageSec: number | null): string {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-xl) var(--space-md);
 }
 
 .table-title-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-md);
 }
 
 .table-title {
   margin: 0;
-  font-size: var(--font-lg);
+  font-size: var(--font-xl);
   font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  color: var(--color-text-strong);
 }
 
 .table-meta {
+  font-family: var(--font-mono);
   color: var(--color-muted);
-  font-size: var(--font-md);
+  font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -229,28 +234,29 @@ function ageClass(ageSec: number | null): string {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 80px;
   margin: 0;
+  padding: var(--space-2xl);
   color: var(--color-muted);
-  font-size: var(--font-base);
+  font-size: var(--font-sm);
 }
 
 .table-scroll {
+  max-height: var(--table-max-height);
   overflow: auto;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: v-bind('TABLE_CHART.fontSize');
+  font-family: var(--font-mono);
+  font-size: var(--table-font-size);
   font-variant-numeric: tabular-nums;
 }
 
 .table th,
 .table td {
-  padding: v-bind('TABLE_CHART.cellPadding');
+  padding: var(--table-cell-padding);
   white-space: nowrap;
   text-align: left;
 }
@@ -259,9 +265,10 @@ function ageClass(ageSec: number | null): string {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--color-bg);
+  background: var(--table-header-bg);
   color: var(--color-muted);
-  font-size: v-bind('TABLE_CHART.headerFontSize');
+  font-family: var(--font-family);
+  font-size: var(--table-header-font-size);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-normal);
   border-bottom: var(--border-width) solid var(--color-border);
@@ -272,12 +279,12 @@ function ageClass(ageSec: number | null): string {
 }
 
 .table thead tr:nth-child(2) th {
-  top: 1.65rem;
+  top: var(--table-sticky-second-row-top);
 }
 
 .table tbody th,
 .table tbody td {
-  border-bottom: var(--border-width) solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--table-line-color);
 }
 
 .table tbody tr:last-child th,
@@ -285,21 +292,36 @@ function ageClass(ageSec: number | null): string {
   border-bottom: none;
 }
 
+.table tbody tr:hover th,
+.table tbody tr:hover td {
+  background: var(--table-row-hover);
+}
+
+.table tbody tr.aggregate th,
+.table tbody tr.aggregate td {
+  background: var(--table-aggregate-bg);
+  border-top: var(--border-width) solid var(--color-border);
+  font-weight: var(--weight-medium);
+}
+
 .col-venue {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: v-bind('TABLE_CHART.stickyFirstColumnWidth');
+  min-width: var(--table-sticky-venue-width);
   background: var(--color-panel);
+  font-family: var(--font-family);
+  font-weight: var(--weight-medium);
+  text-align: left;
 }
 
 .table thead .col-venue {
   z-index: 3;
-  background: var(--color-bg);
+  background: var(--table-header-bg);
 }
 
 .table tbody tr.aggregate .col-venue {
-  background: var(--color-panel);
+  background: var(--table-aggregate-bg);
 }
 
 .col-num {
@@ -313,10 +335,10 @@ function ageClass(ageSec: number | null): string {
 
 .venue-swatch {
   display: inline-block;
-  width: v-bind('TABLE_CHART.swatchSize');
-  height: v-bind('TABLE_CHART.swatchSize');
-  margin-right: var(--space-sm);
-  border: 1.5px solid currentColor;
+  width: v-bind('TABLE_CHART.swatchSize + "px"');
+  height: v-bind('TABLE_CHART.swatchSize + "px"');
+  margin-right: v-bind('TABLE_CHART.swatchMarginRight');
+  border: v-bind('TABLE_CHART.swatchBorderWidth') solid currentColor;
   border-radius: var(--radius-xs);
   background: currentColor;
   vertical-align: middle;
@@ -337,7 +359,8 @@ tbody tr.aggregate .venue-label {
 }
 
 td.not-fillable {
-  color: var(--color-ask);
+  color: v-bind('TABLE_CHART.notFillableColor');
+  font-style: italic;
   font-size: var(--font-xs);
 }
 

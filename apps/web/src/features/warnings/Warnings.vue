@@ -47,6 +47,7 @@ const warnings = computed<string[]>(() => {
       '--warn-border': WARNINGS.borderColor,
       '--warn-bg': WARNINGS.backgroundColor,
       '--warn-text': WARNINGS.textColor,
+      '--warn-item-text': WARNINGS.itemTextColor,
     }"
   >
     <h2 class="warnings-heading">{{ WARNINGS.heading }}</h2>
@@ -58,32 +59,36 @@ const warnings = computed<string[]>(() => {
 
 <style scoped>
 .warnings {
-  padding: var(--space-md) var(--space-lg);
-  border: var(--border-width) solid var(--warn-border);
-  border-radius: var(--radius);
-  background: var(--warn-bg);
-  color: var(--warn-text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--warnings-row-gap) var(--warnings-column-gap);
+  font-size: var(--warnings-font-size);
 }
 
 .warnings-heading {
-  margin: 0 0 var(--space-xs);
-  font-size: var(--font-sm);
+  margin: 0;
+  font-size: var(--warnings-font-size);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  letter-spacing: var(--tracking-normal);
+  color: var(--warn-text);
 }
 
 .warnings-list {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--warnings-row-gap) var(--warnings-column-gap);
   margin: 0;
-  padding-left: var(--space-2xl);
-  font-size: var(--font-sm);
-  line-height: var(--leading-snug);
+  padding: 0;
+  list-style: none;
 }
 
 .warning-item {
+  padding-left: var(--warnings-item-padding-left);
+  border-left: var(--warnings-rule-width) solid var(--warn-border);
+  color: var(--warn-item-text);
+  line-height: var(--leading-snug);
   overflow-wrap: anywhere;
 }
 </style>

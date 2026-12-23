@@ -1,4 +1,5 @@
 import { getBookIndex } from '../data/bookIndex'
+import { TABLE_COLUMN_TITLES } from '../shared/constants'
 import type { BookRow, OutcomeFrame, VenueMeta } from '../shared/types'
 
 export type TableMetricKey =
@@ -20,15 +21,15 @@ export interface TableMetricColumn {
 }
 
 export const TABLE_METRIC_COLUMNS: readonly TableMetricColumn[] = [
-  { key: 'mid_c', title: 'Mid', unit: 'cents', group: 'quote' },
-  { key: 'spread_10_c', title: 'Spread', unit: 'cents', group: 'quote' },
-  { key: 'liq_5c_usd', title: 'Liq ±5¢', unit: 'usd', group: 'quote' },
-  { key: 'buy_slip_10_c', title: '$10', unit: 'cents', group: 'buy' },
-  { key: 'buy_slip_100_c', title: '$100', unit: 'cents', group: 'buy' },
-  { key: 'buy_slip_1000_c', title: '$1,000', unit: 'cents', group: 'buy' },
-  { key: 'sell_slip_10_c', title: '$10', unit: 'cents', group: 'sell' },
-  { key: 'sell_slip_100_c', title: '$100', unit: 'cents', group: 'sell' },
-  { key: 'sell_slip_1000_c', title: '$1,000', unit: 'cents', group: 'sell' },
+  { key: 'mid_c', title: TABLE_COLUMN_TITLES.mid, unit: 'cents', group: 'quote' },
+  { key: 'spread_10_c', title: TABLE_COLUMN_TITLES.spread, unit: 'cents', group: 'quote' },
+  { key: 'liq_5c_usd', title: TABLE_COLUMN_TITLES.liq5c, unit: 'usd', group: 'quote' },
+  { key: 'buy_slip_10_c', title: TABLE_COLUMN_TITLES.usd10, unit: 'cents', group: 'buy' },
+  { key: 'buy_slip_100_c', title: TABLE_COLUMN_TITLES.usd100, unit: 'cents', group: 'buy' },
+  { key: 'buy_slip_1000_c', title: TABLE_COLUMN_TITLES.usd1000, unit: 'cents', group: 'buy' },
+  { key: 'sell_slip_10_c', title: TABLE_COLUMN_TITLES.usd10, unit: 'cents', group: 'sell' },
+  { key: 'sell_slip_100_c', title: TABLE_COLUMN_TITLES.usd100, unit: 'cents', group: 'sell' },
+  { key: 'sell_slip_1000_c', title: TABLE_COLUMN_TITLES.usd1000, unit: 'cents', group: 'sell' },
 ]
 
 export interface TableCell {

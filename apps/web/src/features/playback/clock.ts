@@ -1,3 +1,4 @@
+import { LABELS } from '../../shared/constants'
 import type { GameMeta } from '../../shared/types'
 
 export interface PhaseTimes {
@@ -33,22 +34,22 @@ export function matchClockAt(tSec: number, phases: PhaseTimes): MatchClock {
   }
 
   if (tSec < firstHalfStart) {
-    return { primary: 'Pre-match', period: 'Pre' }
+    return { primary: LABELS.clockPreMatch, period: LABELS.clockPre }
   }
 
   if (firstHalfEnd === null || tSec < firstHalfEnd) {
     const minute = Math.max(0, Math.floor((tSec - firstHalfStart) / 60))
-    return { primary: `${minute}'`, period: '1H' }
+    return { primary: `${minute}'`, period: LABELS.clockFirstHalf }
   }
 
   if (secondHalfStart === null || tSec < secondHalfStart) {
-    return { primary: 'Half-time', period: 'HT' }
+    return { primary: LABELS.clockHalfTime, period: LABELS.clockHalfTimeShort }
   }
 
   if (secondHalfEnd === null || tSec < secondHalfEnd) {
     const minute = 45 + Math.max(0, Math.floor((tSec - secondHalfStart) / 60))
-    return { primary: `${minute}'`, period: '2H' }
+    return { primary: `${minute}'`, period: LABELS.clockSecondHalf }
   }
 
-  return { primary: 'Full time', period: 'FT' }
+  return { primary: LABELS.clockFullTime, period: LABELS.clockFullTimeShort }
 }

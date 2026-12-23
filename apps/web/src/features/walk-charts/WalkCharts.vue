@@ -6,7 +6,7 @@ import {
   type WalkVenueRef,
 } from '../../charts/walk'
 import { getBookIndex } from '../../data/bookIndex'
-import { THEME_COLORS, VENUE_COLORS } from '../../shared/constants'
+import { LABELS, THEME_COLORS, VENUE_COLORS, WALK_CHART } from '../../shared/constants'
 import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
@@ -94,40 +94,40 @@ const leftColumn = computed(() =>
 const rightColumn = computed(() =>
   datasets.value.filter((dataset) => dataset.metric.column === 'right'),
 )
+
+// Row-major order keeps buy/sell cells paired across the two-column grid.
+const gridDatasets = computed<WalkMetricData[]>(() => {
+  const left = leftColumn.value
+  const right = rightColumn.value
+  const ordered: WalkMetricData[] = []
+  const count = Math.max(left.length, right.length)
+  for (let i = 0; i < count; i += 1) {
+    if (left[i]) ordered.push(left[i])
+    if (right[i]) ordered.push(right[i])
+  }
+  return ordered
+})
 </script>
 
 <template>
   <section class="walk-charts" aria-label="Walk metric charts">
     <p v-if="!gameStore.book" class="chart-empty">
-      {{ gameStore.loadingBook ? 'Loading order book…' : 'No order book data' }}
+      {{ gameStore.loadingBook ? LABELS.walkEmptyLoading : LABELS.walkEmptyNone }}
     </p>
-    <div v-else class="walk-columns">
-      <div class="walk-column">
-        <WalkChart
-          v-for="dataset in leftColumn"
-          :key="dataset.metric.key"
-          :data="dataset"
-          :current-t="currentT"
-          :n-seconds="nSeconds"
-          :range-start="playback.rangeStart"
-          :range-end="playback.rangeEnd"
-          :window-start-ms="windowStartMs"
-          :half-time="halfTime"
-        />
-      </div>
-      <div class="walk-column">
-        <WalkChart
-          v-for="dataset in rightColumn"
-          :key="dataset.metric.key"
-          :data="dataset"
-          :current-t="currentT"
-          :n-seconds="nSeconds"
-          :range-start="playback.rangeStart"
-          :range-end="playback.rangeEnd"
-          :window-start-ms="windowStartMs"
-          :half-time="halfTime"
-        />
-      </div>
+    <div v-else class="walk-grid">
+      <WalkChart
+        v-for="dataset in gridDatasets"
+        :key="dataset.metric.key"
+        class="walk-cell"
+        :class="{ 'walk-cell-wide': dataset.metric.key === 'mid_c' }"
+        :data="dataset"
+        :current-t="currentT"
+        :n-seconds="nSeconds"
+        :range-start="playback.rangeStart"
+        :range-end="playback.rangeEnd"
+        :window-start-ms="windowStartMs"
+        :half-time="halfTime"
+      />
     </div>
   </section>
 </template>
@@ -135,32 +135,32 @@ const rightColumn = computed(() =>
 <style scoped>
 .walk-charts {
   min-width: 0;
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  background: var(--color-panel);
 }
 
-.walk-columns {
+.walk-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
-  align-items: start;
+  gap: var(--hairline-width);
+  background: var(--color-hairline);
 }
 
-.walk-column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
+.walk-cell {
   min-width: 0;
+}
+
+.walk-cell-wide {
+  grid-column: 1 / -1;
 }
 
 .chart-empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 120px;
+  min-height: v-bind('WALK_CHART.emptyMinHeight');
   margin: 0;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-panel);
   color: var(--color-muted);
-  font-size: var(--font-base);
+  font-size: var(--font-sm);
 }
 </style>

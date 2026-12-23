@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import {
   DRILL_COLORS,
   HALFTIME_SHADE,
+  LABELS,
   PLAYBACK_COLORS,
   SLIDER_STEP,
   SPEEDS,
@@ -235,8 +236,8 @@ onBeforeUnmount(() => {
     <button
       type="button"
       class="play-button"
-      :aria-label="playback.playing ? 'Pause' : 'Play'"
-      :title="playback.playing ? 'Pause (Space)' : 'Play (Space)'"
+      :aria-label="playback.playing ? LABELS.playbackPauseAria : LABELS.playbackPlayAria"
+      :title="playback.playing ? LABELS.playbackPauseTitle : LABELS.playbackPlayTitle"
       :disabled="playback.duration <= 0"
       @click="playback.toggle()"
     >
@@ -244,8 +245,8 @@ onBeforeUnmount(() => {
     </button>
 
     <label class="speed-control">
-      <span class="sr-only">Playback speed</span>
-      <select v-model.number="playback.speed" class="speed-select" :title="'Match seconds per real second'">
+      <span class="sr-only">{{ LABELS.speedAria }}</span>
+      <select v-model.number="playback.speed" class="speed-select" :title="LABELS.speedTitle">
         <option v-for="value in SPEEDS" :key="value" :value="value">{{ value }}×</option>
       </select>
     </label>
@@ -293,7 +294,7 @@ onBeforeUnmount(() => {
           :step="SLIDER_STEP"
           :value="playback.sliderValue"
           :disabled="playback.duration <= 0"
-          aria-label="Match timeline"
+          :aria-label="LABELS.sliderAria"
           :aria-valuetext="clock.primary"
           @pointerdown="playback.pause()"
           @input="onSliderInput"
@@ -325,10 +326,10 @@ onBeforeUnmount(() => {
           borderColor: DRILL_COLORS.chipBorder,
           backgroundColor: DRILL_COLORS.chipBackground,
         }"
-        title="Exit drill-down"
+        :title="LABELS.drillExitTitle"
         @click="filters.exitDrill()"
       >
-        × drilled: {{ drillLabel }}
+        {{ LABELS.drilledPrefix }} {{ drillLabel }}
       </button>
       <span class="clock-primary">{{ clock.primary }}</span>
       <span v-if="clock.period" class="clock-period">{{ clock.period }}</span>
@@ -343,42 +344,53 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: var(--space-lg);
-  padding: var(--space-md) var(--space-lg);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  gap: var(--playback-gap);
+  padding: var(--playback-padding);
+  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 
 .play-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: var(--play-button-size);
   height: var(--play-button-size);
   border: var(--border-width) solid var(--color-border);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel-raised);
+  color: var(--color-text-strong);
   font-size: var(--font-base);
-  line-height: 1;
+  line-height: var(--leading-tight);
   cursor: pointer;
+  transition:
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
 }
 
 .play-button:hover:not(:disabled) {
-  border-color: var(--color-text);
+  border-color: var(--color-accent);
+  background: var(--tint-active-row);
 }
 
 .play-button:disabled {
-  opacity: 0.45;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
+}
+
+.speed-control {
+  display: inline-flex;
 }
 
 .speed-select {
   height: var(--control-height);
-  padding: 0 var(--space-sm);
+  padding: var(--playback-speed-padding);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  background: var(--color-panel-inset);
   color: var(--color-text);
-  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -389,7 +401,7 @@ onBeforeUnmount(() => {
 
 .marker-lane {
   position: relative;
-  height: 16px;
+  height: var(--playback-marker-lane-height);
 }
 
 .event-marker {
@@ -402,22 +414,22 @@ onBeforeUnmount(() => {
 }
 
 .event-marker.marker-goal {
-  top: 3px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  top: var(--playback-goal-top);
+  width: var(--playback-goal-size);
+  height: var(--playback-goal-size);
+  border-radius: var(--radius-pill);
 }
 
 .event-marker.marker-card {
-  width: 7px;
-  height: 12px;
-  border-radius: 2px;
+  width: var(--playback-card-width);
+  height: var(--playback-card-height);
+  border-radius: var(--playback-marker-radius);
 }
 
 .event-marker:hover,
 .event-marker:focus-visible {
   outline: var(--focus-outline-width) solid var(--color-text);
-  outline-offset: 1px;
+  outline-offset: var(--space-3xs);
 }
 
 .event-marker.active {
@@ -427,7 +439,7 @@ onBeforeUnmount(() => {
 
 .track-lane {
   position: relative;
-  height: 20px;
+  height: var(--playback-track-lane-height);
 }
 
 .phase-bands {
@@ -439,19 +451,19 @@ onBeforeUnmount(() => {
 
 .phase-band {
   position: absolute;
-  top: 5px;
-  height: 10px;
+  top: var(--playback-band-top);
+  height: var(--playback-band-height);
 }
 
 .phase-band-half_time {
   background-image: repeating-linear-gradient(
     -45deg,
     v-bind('HALFTIME_SHADE.stripeColor') 0,
-    v-bind('HALFTIME_SHADE.stripeColor') 3px,
-    transparent 3px,
-    transparent 6px
+    v-bind('HALFTIME_SHADE.stripeColor') v-bind('HALFTIME_SHADE.stripeWidth'),
+    transparent v-bind('HALFTIME_SHADE.stripeWidth'),
+    transparent calc(v-bind('HALFTIME_SHADE.stripeWidth') + v-bind('HALFTIME_SHADE.stripeGap'))
   );
-  box-shadow: inset 0 0 0 1px var(--color-muted);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-muted);
 }
 
 .slider-input {
@@ -459,7 +471,7 @@ onBeforeUnmount(() => {
   z-index: 2;
   display: block;
   width: 100%;
-  height: 20px;
+  height: var(--playback-track-lane-height);
   margin: 0;
   padding: 0;
   background: transparent;
@@ -470,25 +482,27 @@ onBeforeUnmount(() => {
 
 .slider-input:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
 }
 
 .slider-input::-webkit-slider-runnable-track {
-  height: 10px;
+  height: var(--playback-band-height);
   background: transparent;
 }
 
 .slider-input::-moz-range-track {
-  height: 10px;
+  height: var(--playback-band-height);
   background: transparent;
 }
 
 .slider-input::-webkit-slider-thumb {
-  width: 14px;
-  height: 14px;
-  margin-top: -2px;
-  border: 2px solid var(--color-bg);
-  border-radius: 50%;
+  width: var(--playback-thumb-size);
+  height: var(--playback-thumb-size);
+  margin-top: calc(
+    (var(--playback-band-height) - var(--playback-thumb-size)) / 2
+  );
+  border: var(--playback-thumb-border-width) solid var(--color-bg);
+  border-radius: var(--radius-pill);
   background: var(--color-text);
   -webkit-appearance: none;
   appearance: none;
@@ -496,34 +510,34 @@ onBeforeUnmount(() => {
 }
 
 .slider-input::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--color-bg);
-  border-radius: 50%;
+  width: var(--playback-thumb-size);
+  height: var(--playback-thumb-size);
+  border: var(--playback-thumb-border-width) solid var(--color-bg);
+  border-radius: var(--radius-pill);
   background: var(--color-text);
   cursor: grab;
 }
 
 .slider-input:focus-visible {
-  outline: var(--focus-outline-width) solid var(--color-text);
+  outline: var(--focus-outline-width) solid var(--color-accent);
   outline-offset: var(--focus-outline-offset);
   border-radius: var(--radius-sm);
 }
 
 .phase-label-lane {
   position: relative;
-  height: 13px;
+  height: var(--playback-phase-label-lane-height);
 }
 
 .phase-marker {
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  padding: 0 2px;
+  padding: var(--playback-phase-padding);
   border: none;
   background: transparent;
   color: var(--color-muted);
-  font: inherit;
+  font-family: var(--font-mono);
   font-size: var(--font-xs);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-normal);
@@ -538,13 +552,13 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--space-2xs);
-  min-width: 4.5rem;
+  gap: var(--playback-clock-gap);
+  min-width: var(--playback-clock-min-width);
   font-variant-numeric: tabular-nums;
 }
 
 .drill-chip {
-  max-width: 15rem;
+  max-width: var(--playback-drill-max-width);
   padding: var(--space-3xs) var(--space-sm);
   border: var(--border-width) solid;
   border-radius: var(--radius-pill);
@@ -556,31 +570,36 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
+  transition: border-color var(--motion-fast) ease;
 }
 
 .drill-chip:hover {
-  filter: brightness(1.2);
+  border-color: var(--color-text);
 }
 
 .clock-primary {
-  font-size: var(--font-xl);
+  font-family: var(--font-mono);
+  font-size: var(--font-clock);
   font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-strong);
   white-space: nowrap;
 }
 
 .clock-period {
+  font-family: var(--font-mono);
   font-size: var(--font-xs);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
   color: var(--color-muted);
 }
 
 .sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--sr-only-size);
+  height: var(--sr-only-size);
   padding: 0;
-  margin: -1px;
+  margin: calc(-1 * var(--sr-only-size));
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;

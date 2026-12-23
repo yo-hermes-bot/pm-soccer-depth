@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LABELS } from '../../shared/constants'
 import { useGameStore } from '../../stores/game'
 
 const store = useGameStore()
@@ -6,9 +7,9 @@ const store = useGameStore()
 
 <template>
   <section class="game-select">
-    <h2 class="section-title">Games</h2>
-    <p v-if="store.loadingIndex" class="muted">Loading games…</p>
-    <p v-else-if="store.games.length === 0" class="muted">No processed games found.</p>
+    <h2 class="section-title">{{ LABELS.gamesHeading }}</h2>
+    <p v-if="store.loadingIndex" class="muted">{{ LABELS.gamesLoading }}</p>
+    <p v-else-if="store.games.length === 0" class="muted">{{ LABELS.gamesEmpty }}</p>
     <div v-else class="game-list">
       <button
         v-for="game in store.games"
@@ -16,10 +17,11 @@ const store = useGameStore()
         type="button"
         class="game-button"
         :class="{ active: game.slug === store.selectedSlug }"
+        :title="game.slug"
         @click="store.selectGame(game.slug)"
       >
         <span class="game-teams">{{ game.home_team }} vs {{ game.away_team }}</span>
-        <span class="game-slug">{{ game.slug }}</span>
+        <span class="game-slug">{{ game.match_id }}</span>
       </button>
     </div>
   </section>
@@ -30,15 +32,14 @@ const store = useGameStore()
   margin: 0 0 var(--space-sm);
   font-size: var(--font-md);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-muted);
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-text);
 }
 
 .game-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .game-button {
@@ -47,37 +48,50 @@ const store = useGameStore()
   align-items: flex-start;
   gap: var(--space-3xs);
   width: 100%;
-  padding: var(--space-md) var(--space-lg);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  padding: var(--space-sm) var(--space-sm);
+  border: none;
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  border-left: var(--accent-bar-width) solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--color-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease;
+}
+
+.game-button:last-child {
+  border-bottom: none;
 }
 
 .game-button:hover {
-  border-color: var(--color-text);
+  background: var(--tint-row-hover);
 }
 
 .game-button.active {
-  border-color: var(--color-bid);
-  background: var(--tint-active-venue);
+  border-left-color: var(--color-accent);
+  background: var(--tint-active-row);
 }
 
 .game-teams {
-  font-weight: var(--weight-semibold);
+  font-size: var(--font-base);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
 }
 
 .game-slug {
-  font-size: var(--font-sm);
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .muted {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--font-base);
+  font-size: var(--font-sm);
 }
 </style>

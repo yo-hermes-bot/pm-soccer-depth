@@ -18,6 +18,7 @@ import {
   DEPTH_DOMAIN_LABELS,
   DEPTH_DOMAINS,
   DEPTH_LOG_MIN_USD,
+  LABELS,
   THEME_COLORS,
   VENUE_COLORS,
 } from '../../shared/constants'
@@ -179,6 +180,21 @@ const yScale = computed<ScaleLinear<number, number> | ScaleLogarithmic<number, n
 const xTicks = computed(() => xScale.value.ticks(DEPTH_CHART.xTicks))
 const yTicks = computed(() => yScale.value.ticks(DEPTH_CHART.yTicks))
 
+const midGuide = computed(() => {
+  const mid = chartRows.value.aggregateRow?.mid_c
+  if (mid == null || !Number.isFinite(mid)) return null
+  const [xMin, xMax] = xRange.value
+  if (mid < xMin || mid > xMax) return null
+  const x = xScale.value(mid)
+  const clamp = DEPTH_CHART.midGuide.labelClamp
+  const labelX = Math.min(Math.max(x, clamp), Math.max(clamp, plotWidth.value - clamp))
+  return {
+    x,
+    labelX,
+    label: `${DEPTH_CHART.midGuide.labelPrefix} ${mid.toFixed(1)}¢`,
+  }
+})
+
 function formatPriceTick(value: number, ticks: number[]): string {
   const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1
   return `${value.toFixed(step < 1 ? 1 : 0)}¢`
@@ -302,7 +318,7 @@ const legendItems = computed(() => {
     })),
     {
       key: 'all',
-      label: 'Aggregate',
+      label: LABELS.depthLegendAggregate,
       color: VENUE_COLORS.all ?? THEME_COLORS.text,
       dashed: true,
     },
@@ -310,7 +326,7 @@ const legendItems = computed(() => {
   if (filters.drilledEvent) {
     items.push({
       key: 'median-baseline',
-      label: 'Pre-event median',
+      label: LABELS.depthLegendMedian,
       color: THEME_COLORS.muted,
       dashed: true,
     })
@@ -337,44 +353,50 @@ const midLabel = computed(() => {
 <template>
   <section class="depth-chart" aria-label="Order book depth chart">
     <header class="chart-header">
-      <div class="chart-title-group">
-        <h2 class="chart-title">Market depth — {{ outcomeTitle }}</h2>
-        <span class="chart-meta">Mid {{ midLabel }} · second {{ currentT }}</span>
-        <span v-if="filters.drilledEvent" class="chart-meta">dotted = pre-event median</span>
+      <div class="chart-heading">
+        <h2 class="chart-title">{{ LABELS.depthTitlePrefix }} — {{ outcomeTitle }}</h2>
+        <div class="chart-mid">
+          <span class="chart-mid-label">{{ LABELS.depthMidLabel }}</span>
+          <span class="chart-mid-value">{{ midLabel }}</span>
+          <span class="chart-meta">{{ LABELS.depthSecondPrefix }} {{ currentT }}</span>
+        </div>
+        <span v-if="filters.drilledEvent" class="chart-meta">{{ LABELS.depthMedianHint }}</span>
       </div>
-      <div class="depth-controls">
-        <label class="control">
-          <input
-            v-model="filters.depthLog"
-            type="checkbox"
-            :aria-label="DEPTH_CONTROLS.logAria"
-          />
-          <span>{{ DEPTH_CONTROLS.logLabel }}</span>
-        </label>
-        <label class="control">
-          <span>{{ DEPTH_CONTROLS.domainLabel }}</span>
-          <select v-model="filters.depthDomain" :aria-label="DEPTH_CONTROLS.domainAria">
-            <option v-for="option in DEPTH_DOMAINS" :key="option" :value="option">
-              {{ DEPTH_DOMAIN_LABELS[option] }}
-            </option>
-          </select>
-        </label>
+      <div class="chart-toolbar">
+        <div class="depth-controls">
+          <label class="control">
+            <input
+              v-model="filters.depthLog"
+              type="checkbox"
+              :aria-label="DEPTH_CONTROLS.logAria"
+            />
+            <span>{{ DEPTH_CONTROLS.logLabel }}</span>
+          </label>
+          <label class="control">
+            <span>{{ DEPTH_CONTROLS.domainLabel }}</span>
+            <select v-model="filters.depthDomain" :aria-label="DEPTH_CONTROLS.domainAria">
+              <option v-for="option in DEPTH_DOMAINS" :key="option" :value="option">
+                {{ DEPTH_DOMAIN_LABELS[option] }}
+              </option>
+            </select>
+          </label>
+        </div>
+        <ul class="legend" aria-label="Venue legend">
+          <li v-for="item in legendItems" :key="item.key" class="legend-item">
+            <span
+              class="legend-swatch"
+              :class="{ dashed: item.dashed }"
+              :style="{ color: item.color }"
+            />
+            <span>{{ item.label }}</span>
+          </li>
+        </ul>
       </div>
-      <ul class="legend" aria-label="Venue legend">
-        <li v-for="item in legendItems" :key="item.key" class="legend-item">
-          <span
-            class="legend-swatch"
-            :class="{ dashed: item.dashed }"
-            :style="{ color: item.color }"
-          />
-          <span>{{ item.label }}</span>
-        </li>
-      </ul>
     </header>
 
     <div ref="containerRef" class="chart-body">
       <p v-if="!gameStore.book" class="chart-empty">
-        {{ gameStore.loadingBook ? 'Loading order book…' : 'No order book data' }}
+        {{ gameStore.loadingBook ? LABELS.depthEmptyLoading : LABELS.depthEmptyNone }}
       </p>
       <svg
         v-else
@@ -470,6 +492,28 @@ const midLabel = computed(() => {
             />
           </g>
 
+          <g v-if="midGuide" class="mid-guide" aria-hidden="true">
+            <line
+              :x1="midGuide.x"
+              :x2="midGuide.x"
+              :y1="0"
+              :y2="plotHeight"
+              :stroke="DEPTH_CHART.midGuide.color"
+              :stroke-opacity="DEPTH_CHART.midGuide.opacity"
+              :stroke-width="DEPTH_CHART.midGuide.strokeWidth"
+              :stroke-dasharray="DEPTH_CHART.midGuide.dash"
+            />
+            <text
+              :x="midGuide.labelX"
+              :y="DEPTH_CHART.midGuide.labelOffsetY"
+              text-anchor="middle"
+              :fill="DEPTH_CHART.midGuide.color"
+              :font-size="DEPTH_CHART.midGuide.labelFontSize"
+            >
+              {{ midGuide.label }}
+            </text>
+          </g>
+
           <g class="axes">
             <line
               :x1="0"
@@ -493,13 +537,13 @@ const midLabel = computed(() => {
                 :x1="xScale(tick)"
                 :x2="xScale(tick)"
                 :y1="plotHeight"
-                :y2="plotHeight + 5"
+                :y2="plotHeight + DEPTH_CHART.tickLength"
                 :stroke="THEME_COLORS.muted"
                 :stroke-width="DEPTH_CHART.axisStrokeWidth"
               />
               <text
                 :x="xScale(tick)"
-                :y="plotHeight + 18"
+                :y="plotHeight + DEPTH_CHART.xTickLabelOffset"
                 text-anchor="middle"
                 :fill="THEME_COLORS.muted"
                 :font-size="DEPTH_CHART.tickFontSize"
@@ -509,17 +553,17 @@ const midLabel = computed(() => {
             </g>
             <text
               :x="plotWidth / 2"
-              :y="plotHeight + 34"
+              :y="plotHeight + DEPTH_CHART.xAxisLabelOffset"
               text-anchor="middle"
               :fill="THEME_COLORS.muted"
               :font-size="DEPTH_CHART.axisLabelFontSize"
             >
-              Price (cents)
+              {{ LABELS.depthXAxis }}
             </text>
 
             <g v-for="tick in yTicks" :key="`ytick-${tick}`">
               <line
-                :x1="-5"
+                :x1="-DEPTH_CHART.tickLength"
                 :x2="0"
                 :y1="yScale(tick)"
                 :y2="yScale(tick)"
@@ -527,7 +571,7 @@ const midLabel = computed(() => {
                 :stroke-width="DEPTH_CHART.axisStrokeWidth"
               />
               <text
-                :x="-10"
+                :x="DEPTH_CHART.yTickLabelOffset"
                 :y="yScale(tick)"
                 dy="0.32em"
                 text-anchor="end"
@@ -538,12 +582,12 @@ const midLabel = computed(() => {
               </text>
             </g>
             <text
-              :transform="`translate(${-margin.left + 16},${plotHeight / 2}) rotate(-90)`"
+              :transform="`translate(${-margin.left + DEPTH_CHART.yAxisLabelOffset},${plotHeight / 2}) rotate(-90)`"
               text-anchor="middle"
               :fill="THEME_COLORS.muted"
               :font-size="DEPTH_CHART.axisLabelFontSize"
             >
-              Cumulative notional (USD)
+              {{ LABELS.depthYAxis }}
             </text>
           </g>
         </g>
@@ -556,10 +600,9 @@ const midLabel = computed(() => {
 .depth-chart {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   padding: var(--space-lg) var(--space-xl);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
   min-width: 0;
 }
@@ -567,35 +610,70 @@ const midLabel = computed(() => {
 .chart-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-sm) var(--space-2xl);
+  gap: var(--space-md) var(--space-2xl);
 }
 
-.chart-title-group {
+.chart-heading {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-md);
+  flex-direction: column;
+  gap: var(--space-2xs);
   min-width: 0;
 }
 
 .chart-title {
   margin: 0;
-  font-size: var(--font-lg);
+  font-size: var(--font-title);
   font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-strong);
+}
+
+.chart-mid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.chart-mid-label {
+  font-size: var(--font-xs);
+  color: var(--color-muted);
+}
+
+.chart-mid-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-mid);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-strong);
 }
 
 .chart-meta {
+  font-family: var(--font-mono);
   color: var(--color-muted);
-  font-size: var(--font-md);
+  font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+.chart-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
 .depth-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm) var(--space-md);
   color: var(--color-muted);
   font-size: var(--font-sm);
 }
@@ -607,24 +685,33 @@ const midLabel = computed(() => {
   white-space: nowrap;
 }
 
+.control input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--color-bid);
+  cursor: pointer;
+}
+
 .control select {
   padding: var(--space-3xs) var(--space-xs);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-panel);
+  background: var(--color-panel-inset);
   color: var(--color-text);
-  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  cursor: pointer;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-lg);
+  justify-content: flex-end;
+  gap: var(--space-2xs) var(--space-lg);
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--color-muted);
-  font-size: var(--font-sm);
+  font-size: v-bind('DEPTH_CHART.legendFontSize + "px"');
 }
 
 .legend-item {
@@ -637,7 +724,7 @@ const midLabel = computed(() => {
   display: inline-block;
   width: v-bind('DEPTH_CHART.legendSwatchSize + "px"');
   height: v-bind('DEPTH_CHART.legendSwatchSize + "px"');
-  border: 1.5px solid currentColor;
+  border: v-bind('DEPTH_CHART.legendSwatchBorderWidth') solid currentColor;
   border-radius: var(--radius-xs);
   background: currentColor;
 }
@@ -658,13 +745,18 @@ const midLabel = computed(() => {
   max-width: 100%;
 }
 
+.depth-svg text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
 .chart-empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 320px;
+  min-height: v-bind('DEPTH_CHART.emptyMinHeight');
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--font-base);
+  font-size: var(--font-sm);
 }
 </style>

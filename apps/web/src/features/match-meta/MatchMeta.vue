@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { LABELS } from '../../shared/constants'
 import { useGameStore } from '../../stores/game'
 
 const store = useGameStore()
@@ -17,8 +18,8 @@ function formatNumber(value: number): string {
 
 <template>
   <section class="match-meta">
-    <p v-if="store.loadingMeta" class="muted">Loading match metadata…</p>
-    <p v-else-if="!meta" class="muted">Select a game to view match details.</p>
+    <p v-if="store.loadingMeta" class="muted">{{ LABELS.matchMetaLoading }}</p>
+    <p v-else-if="!meta" class="muted">{{ LABELS.matchMetaEmpty }}</p>
     <template v-else>
       <div class="teams">
         <span class="team">{{ meta.home_team }}</span>
@@ -27,42 +28,38 @@ function formatNumber(value: number): string {
       </div>
       <dl class="details">
         <div>
-          <dt>Date</dt>
+          <dt>{{ LABELS.matchDate }}</dt>
           <dd>{{ meta.date }}</dd>
         </div>
         <div>
-          <dt>Kickoff</dt>
+          <dt>{{ LABELS.matchKickoff }}</dt>
           <dd>{{ formatUtcTime(meta.kickoff) }}</dd>
         </div>
         <div>
-          <dt>Full time</dt>
+          <dt>{{ LABELS.matchFullTime }}</dt>
           <dd>{{ formatUtcTime(meta.fulltime) }}</dd>
         </div>
         <div>
-          <dt>Match ID</dt>
+          <dt>{{ LABELS.matchId }}</dt>
           <dd>{{ meta.match_id }}</dd>
         </div>
       </dl>
-      <p v-if="store.loadingBook" class="book-status">Loading {{ store.outcome }} book…</p>
+      <p v-if="store.loadingBook" class="book-status">
+        {{ LABELS.bookLoadingPrefix }} {{ store.outcome }} {{ LABELS.bookLoadingSuffix }}
+      </p>
       <p v-else-if="store.book" class="book-status">
-        {{ store.outcome }} book loaded · {{ formatNumber(store.book.rowCount) }} rows
+        {{ store.outcome }} {{ LABELS.bookLoadedSuffix }} · {{ formatNumber(store.book.rowCount) }}
+        {{ LABELS.rowsSuffix }}
       </p>
     </template>
   </section>
 </template>
 
 <style scoped>
-.match-meta {
-  padding: var(--space-xl);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-panel);
-}
-
 .muted {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--font-base);
+  font-size: var(--font-sm);
 }
 
 .teams {
@@ -70,7 +67,14 @@ function formatNumber(value: number): string {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--space-sm);
+}
+
+.team {
+  font-size: var(--font-md);
   font-weight: var(--weight-semibold);
+  font-stretch: var(--font-stretch-condensed);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
 }
 
 .teams .team:last-child {
@@ -78,37 +82,45 @@ function formatNumber(value: number): string {
 }
 
 .score {
-  padding: var(--space-3xs) var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: var(--color-grid);
+  font-family: var(--font-mono);
+  font-size: var(--font-score);
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-strong);
+  white-space: nowrap;
 }
 
 .details {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-sm) var(--space-lg);
-  margin: var(--space-xl) 0 0;
+  gap: var(--space-xs) var(--space-lg);
+  margin: var(--space-md) 0 0;
+  padding-top: var(--space-sm);
+  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .details dt {
-  font-size: var(--font-sm);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: var(--font-xs);
+  letter-spacing: var(--tracking-normal);
   color: var(--color-muted);
 }
 
 .details dd {
   margin: var(--space-3xs) 0 0;
-  font-size: var(--font-lg);
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 
 .book-status {
-  margin: var(--space-lg) 0 0;
-  padding-top: var(--space-md);
-  border-top: var(--border-width) solid var(--color-border);
-  font-size: var(--font-md);
+  margin: var(--space-sm) 0 0;
+  padding-top: var(--space-sm);
+  border-top: var(--border-width) solid var(--color-hairline);
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
   color: var(--color-muted);
 }
 </style>

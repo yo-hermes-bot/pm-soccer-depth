@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { TIMELINE_COLORS } from '../../shared/constants'
+import { LABELS, TIMELINE_COLORS } from '../../shared/constants'
 import type { MatchEvent } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { matchEventKey, useFiltersStore } from '../../stores/filters'
@@ -56,10 +56,10 @@ const items = computed<TimelineItem[]>(() => {
   <section class="timeline" aria-label="Match event timeline">
     <details open class="timeline-details">
       <summary class="timeline-summary">
-        <span class="timeline-heading">Timeline</span>
-        <span class="timeline-count">{{ items.length }} events</span>
+        <span class="timeline-heading">{{ LABELS.timelineHeading }}</span>
+        <span class="timeline-count">{{ items.length }} {{ LABELS.timelineCountSuffix }}</span>
       </summary>
-      <p v-if="items.length === 0" class="timeline-empty">No timeline events in window.</p>
+      <p v-if="items.length === 0" class="timeline-empty">{{ LABELS.timelineEmpty }}</p>
       <div v-else class="event-list">
         <button
           v-for="item in items"
@@ -83,6 +83,7 @@ const items = computed<TimelineItem[]>(() => {
           @click="filters.toggleDrill(item.event)"
         >
           <span class="event-minute">{{ item.minuteLabel }}</span>
+          <span class="event-tick" aria-hidden="true" />
           <span class="event-label">{{ item.event.label }}</span>
           <span v-if="item.event.team_name" class="event-team">{{ item.event.team_name }}</span>
         </button>
@@ -92,17 +93,15 @@ const items = computed<TimelineItem[]>(() => {
 </template>
 
 <style scoped>
-.timeline {
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-panel);
+.timeline-details {
+  min-width: 0;
 }
 
 .timeline-summary {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--timeline-summary-padding);
   cursor: pointer;
   user-select: none;
 }
@@ -110,61 +109,72 @@ const items = computed<TimelineItem[]>(() => {
 .timeline-heading {
   font-size: var(--font-md);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-text);
 }
 
 .timeline-count {
+  font-family: var(--font-mono);
   color: var(--color-muted);
-  font-size: var(--font-sm);
+  font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .timeline-empty {
   margin: 0;
-  padding: 0 var(--space-lg) var(--space-lg);
+  padding-top: var(--space-xs);
   color: var(--color-muted);
-  font-size: var(--font-md);
+  font-size: var(--font-sm);
 }
 
 .event-list {
   display: flex;
   flex-direction: column;
-  max-height: 300px;
+  max-height: var(--timeline-max-height);
   overflow-y: auto;
-  padding: 0 var(--space-sm) var(--space-md);
 }
 
 .event-row {
   display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--space-sm);
+  grid-template-columns: var(--timeline-minute-width) var(--timeline-tick-size) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--timeline-row-gap);
   width: 100%;
-  padding: var(--space-xs) var(--space-sm);
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-sm);
+  padding: var(--timeline-row-padding);
+  border: none;
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  border-left: var(--timeline-active-bar-width) solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-sm);
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.event-row:last-child {
+  border-bottom: none;
 }
 
 .event-row:hover {
-  border-color: var(--color-border);
   background: v-bind('TIMELINE_COLORS.hoverBackground');
 }
 
 .event-row.active {
-  border-color: v-bind('TIMELINE_COLORS.activeBorder');
+  border-left-color: v-bind('TIMELINE_COLORS.activeBorder');
   background: v-bind('TIMELINE_COLORS.activeBackground');
 }
 
 .event-row.played {
-  box-shadow: inset 2px 0 0 v-bind('TIMELINE_COLORS.playedBorder');
+  border-left-color: v-bind('TIMELINE_COLORS.playedBorder');
   background: v-bind('TIMELINE_COLORS.playedBackground');
+}
+
+.event-row.active.played {
+  border-left-color: v-bind('TIMELINE_COLORS.activeBorder');
+  background: v-bind('TIMELINE_COLORS.activeBackground');
 }
 
 .event-row.future {
@@ -176,9 +186,34 @@ const items = computed<TimelineItem[]>(() => {
 }
 
 .event-minute {
+  font-family: var(--font-mono);
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
   font-size: var(--font-xs);
+}
+
+.event-tick {
+  display: inline-block;
+  width: var(--timeline-tick-size);
+  height: var(--timeline-tick-size);
+  border-radius: var(--timeline-tick-radius);
+  background: v-bind('TIMELINE_COLORS.other');
+}
+
+.tone-goal .event-tick {
+  background: v-bind('TIMELINE_COLORS.goal');
+}
+
+.tone-card .event-tick {
+  background: v-bind('TIMELINE_COLORS.card');
+}
+
+.tone-phase .event-tick {
+  background: var(--color-muted-dim);
+}
+
+.tone-var .event-tick {
+  background: v-bind('TIMELINE_COLORS.var');
 }
 
 .event-label {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { THEME_COLORS, VENUE_COLORS, VENUE_LIST } from '../../shared/constants'
+import { LABELS, THEME_COLORS, VENUE_COLORS, VENUE_LIST } from '../../shared/constants'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
 
@@ -68,10 +68,12 @@ function onDragEnd(): void {
 <template>
   <section class="venue-list" aria-label="Venues">
     <header class="venue-header">
-      <h2 class="venue-heading">Venues</h2>
-      <span class="venue-count">{{ filters.visibleVenues.length }}/{{ venues.length }} shown</span>
+      <h2 class="venue-heading">{{ LABELS.venuesHeading }}</h2>
+      <span class="venue-count">
+        {{ filters.visibleVenues.length }}/{{ venues.length }} {{ LABELS.venuesShownSuffix }}
+      </span>
     </header>
-    <p v-if="!gameStore.meta" class="venue-empty">No venues loaded.</p>
+    <p v-if="!gameStore.meta" class="venue-empty">{{ LABELS.venuesEmpty }}</p>
     <ul v-else class="venue-rows">
       <li
         v-for="venue in venues"
@@ -113,77 +115,76 @@ function onDragEnd(): void {
 </template>
 
 <style scoped>
-.venue-list {
-  padding: var(--space-md) var(--space-lg);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-panel);
-}
-
 .venue-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-xs);
 }
 
 .venue-heading {
   margin: 0;
   font-size: var(--font-md);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-text);
 }
 
 .venue-count {
+  font-family: var(--font-mono);
   color: var(--color-muted);
-  font-size: var(--font-sm);
+  font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .venue-empty {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--font-md);
+  font-size: var(--font-sm);
 }
 
 .venue-rows {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3xs);
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .venue-row {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-sm);
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-sm);
+  gap: var(--venue-row-gap);
+  padding: var(--venue-row-padding);
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  border-radius: 0;
   font-size: var(--font-md);
   cursor: grab;
   user-select: none;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.venue-row:last-child {
+  border-bottom: none;
 }
 
 .venue-row:hover {
-  border-color: var(--color-border);
+  background: var(--tint-row-hover);
 }
 
 .venue-row.dragging {
-  opacity: 0.45;
+  opacity: v-bind('VENUE_LIST.draggingOpacity');
 }
 
 .venue-row.drag-over {
-  border-color: v-bind('VENUE_LIST.dragOverBorder');
   background: v-bind('VENUE_LIST.dragOverBackground');
+  box-shadow: inset var(--timeline-active-bar-width) 0 0 v-bind('VENUE_LIST.dragOverBorder');
 }
 
 .venue-row.hidden .venue-label,
 .venue-row.hidden .venue-swatch {
-  opacity: 0.4;
+  opacity: v-bind('VENUE_LIST.hiddenOpacity');
 }
 
 .venue-row.unavailable {
@@ -193,7 +194,7 @@ function onDragEnd(): void {
 .venue-row.unavailable .drag-handle,
 .venue-row.unavailable .venue-label,
 .venue-row.unavailable .venue-swatch {
-  opacity: 0.45;
+  opacity: v-bind('VENUE_LIST.unavailableOpacity');
 }
 
 .venue-row.unavailable .venue-swatch {
@@ -201,22 +202,21 @@ function onDragEnd(): void {
 }
 
 .drag-handle {
-  color: var(--color-muted);
+  color: var(--color-muted-dim);
   font-size: var(--font-sm);
-  letter-spacing: -0.1em;
+  letter-spacing: var(--venue-handle-tracking);
 }
 
 .venue-toggle {
   margin: 0;
-  accent-color: v-bind('VENUE_COLORS.polymarket');
+  accent-color: var(--color-bid);
   cursor: pointer;
 }
 
 .venue-swatch {
   display: inline-block;
-  width: v-bind('VENUE_LIST.swatchSize');
-  height: v-bind('VENUE_LIST.swatchSize');
-  border: 1.5px solid currentColor;
+  width: var(--venue-swatch-width);
+  height: var(--venue-swatch-height);
   border-radius: var(--radius-xs);
   background: currentColor;
   flex: none;
@@ -231,10 +231,11 @@ function onDragEnd(): void {
 
 .low-data-badge,
 .unavailable-badge {
-  padding: var(--space-3xs) var(--space-xs);
+  padding: var(--venue-badge-padding);
   border: var(--border-width) solid v-bind('VENUE_LIST.lowDataBadgeColor');
   border-radius: var(--radius-xs);
   color: v-bind('VENUE_LIST.lowDataBadgeColor');
+  font-family: var(--font-mono);
   font-size: var(--font-xs);
   white-space: nowrap;
 }
