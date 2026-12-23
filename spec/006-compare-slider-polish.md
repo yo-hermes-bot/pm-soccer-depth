@@ -1,6 +1,6 @@
 # 006 – Compare timeline slider polish
 
-- Status: in progress – 2026-12-23 (branch `spec/006-compare-slider-polish`, stacked on `spec/005-unified-timeline-slider`)
+- Status: complete – 2026-12-23 (branch `spec/006-compare-slider-polish`, stacked on `spec/005-unified-timeline-slider`)
 - Owner: human
 - Executor: orchestrator with per-task subagents (`deepseek/deepseek-v4.1-flash-1214`)
 - Zero code in this spec – pseudo code only.
@@ -123,7 +123,7 @@ task without human permission unless executing the active spec directive.
   `2–1` same teal, away-leading scores distinct violet; labels/boundaries unchanged;
   `bun run typecheck` passes.
   Commit: ede09a8
-- [ ] **T4 – Verification, docs and browser smoke.** (#54)
+- [x] **T4 – Verification, docs and browser smoke.** (#54)
   Run typecheck and production build; `agent-browser` smoke on `/compare` for both
   games, light/dark, desktop/narrow confirming the four polish changes and no
   console errors or overflow; update README/spec/ADR status and verification notes;
@@ -131,6 +131,21 @@ task without human permission unless executing the active spec directive.
   Human verifier: `cd apps/web && bun run typecheck && bun run build` pass; browser
   evidence shows no descriptive labels under compare scrubber, neutral window
   slider, state-colored score stretches; docs updated.
+  Verification notes (2026-12-23): `cd apps/web && bun run typecheck && bun run build`
+  pass (Vite 8.4.5, 178 modules transformed). `agent-browser` smoke on
+  `http://localhost:4321/compare` (Liverpool vs Tottenham) and
+  `/compare?game=man-city-vs-hull` across light/dark and 1440×900 / 390×844:
+  `.band-label-lane` and `.band-label` count 0, `.scrubber` text contains no
+  descriptive phase labels and KO/HT/2H/FT are visible; `.range-selection` uses
+  neutral `--color-text` color-mix fill/inset border and handle `:focus-visible`
+  outline is `--color-text` (`rgb(24, 24, 27)` light / `rgb(228, 228, 231)` dark);
+  score stretches computed `rgb(100, 116, 139)` for `0–0`/`1–1` and
+  `rgb(13, 148, 136)` for `1–0`/`2–1` (Liverpool) and `1–0`/`2–0`/`2–1`
+  (Man City); window keyboard ±60 s and pointer drag verified; zero page errors,
+  no console errors beyond Vite debug lines, and no horizontal overflow
+  (`scrollWidth === innerWidth`). Screenshots saved at
+  `/tmp/opencode/t4-{liverpool,man-city}-{light,dark}-{desktop,narrow}.png`.
+  `docs/er-diagram.md` absent and unchanged.
   Commit: TBD
 
 ## Key constants / config

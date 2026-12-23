@@ -75,12 +75,24 @@ WindowSlider.vue
 
 ## Verification
 
-- [ ] `cd apps/web && bun run typecheck && bun run build` pass.
-- [ ] `agent-browser` smoke on `/compare` (Liverpool vs Tottenham and Man City vs
+- [x] `cd apps/web && bun run typecheck && bun run build` pass.
+  Verified 2026-12-23: `vue-tsc --noEmit` clean; Vite production build succeeded
+  (178 modules transformed).
+- [x] `agent-browser` smoke on `/compare` (Liverpool vs Tottenham and Man City vs
   Hull deep link), light/dark, desktop 1440×900 and narrow 390×844: no descriptive
   phase labels under scrubber, neutral window slider (no teal), score stretches
   state-colored, no console errors, no horizontal overflow.
-- [ ] Confirm `docs/er-diagram.md` absent/unchanged.
+  Verified 2026-12-23: all 8 game/theme/viewport combinations show zero
+  `.band-label-lane`/`.band-label` nodes and only KO/HT/2H/FT phase markers;
+  `.range-selection` computed fill is `color-mix(--color-text 10%)` with 45%
+  inset border and focus-visible outline is `--color-text` (no teal); score
+  stretches render `rgb(100, 116, 139)` for draws (`0–0`, `1–1`) and
+  `rgb(13, 148, 136)` for home leads (`1–0`, `2–1`, `2–0`); keyboard ±60 s and
+  pointer drag work; zero page errors and no horizontal overflow
+  (`scrollWidth === innerWidth` at 1440 and 390). Screenshots:
+  `/tmp/opencode/t4-{liverpool,man-city}-{light,dark}-{desktop,narrow}.png`.
+- [x] Confirm `docs/er-diagram.md` absent/unchanged.
+  Verified 2026-12-23: file absent and no changes to any ER diagram doc.
 
 ## Consequences / open risks
 
