@@ -129,7 +129,6 @@ function onPhaseSeek(sec: number): void {
       :markers="markers"
       :phase-markers="phaseMarkers"
       :score-stretches="scoreStretches"
-      band-labels
       @input="onSliderInput"
       @phase-seek="onPhaseSeek"
     />
