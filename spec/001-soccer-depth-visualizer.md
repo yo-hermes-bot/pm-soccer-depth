@@ -261,7 +261,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T8 – Playback engine.**
   Slider, play/pause, speed, match minute, event markers, Space bar.
   Human verifier: play advances the slider; speed dropdown changes the rate; markers seek.
-  Commit: TBD
+  Commit: fb4c411
 - [ ] **T9 – Depth chart.**
   Linear stacked areas + aggregate outline, bound to the slider.
   Human verifier: scrubbing redraws depth; values match the parquet for a sampled second.
