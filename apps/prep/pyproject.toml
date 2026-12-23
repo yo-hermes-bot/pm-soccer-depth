@@ -1,0 +1,23 @@
+[project]
+name = "prep"
+version = "0.1.0"
+description = "Data prep for the soccer prediction-market depth visualizer"
+requires-python = ">=3.11"
+dependencies = [
+    "polars>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+prep = "prep.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
