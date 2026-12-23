@@ -295,7 +295,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T17 – Tests, README, static build.**
   pytest golden fixture for metric formulas; README with commands.
   Human verifier: pytest green; `bun run build` emits `dist/`; README commands work from a clean checkout.
-  Commit: TBD
+  Commit: c51b3d3
 
 ## Key constants / config
 
