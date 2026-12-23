@@ -199,10 +199,10 @@ function onKeydown(event: KeyboardEvent): void {
   top: 0;
   transform: translateX(-50%);
   padding: 0 8px;
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-panel-raised);
-  color: var(--color-text-strong);
+  background: var(--color-accent);
+  color: var(--compare-on-accent);
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.5;
@@ -264,7 +264,7 @@ function onKeydown(event: KeyboardEvent): void {
   overflow: hidden;
   border-right: 1px solid var(--color-panel);
   border-radius: 4px;
-  color: #fff;
+  color: var(--compare-score-text);
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 15px;

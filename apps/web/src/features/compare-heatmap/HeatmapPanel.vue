@@ -110,12 +110,17 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
 <style scoped>
 .heatmap-panel {
   min-width: 0;
+  padding: 8px 10px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-panel);
 }
 
 .heatmap-title {
   margin: 0 0 4px;
-  font-size: var(--font-base);
-  font-weight: var(--weight-semibold);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--color-text-strong);
 }
 

@@ -153,11 +153,11 @@ function onHeatmapFullChange(event: Event): void {
 
 <style scoped>
 .compare-books {
-  margin-bottom: 12px;
-  padding: 10px 16px 14px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-panel);
+  margin-bottom: 0;
+}
+
+.compare-books > .book-controls {
+  padding: 2px 2px 10px;
 }
 
 .book-controls {

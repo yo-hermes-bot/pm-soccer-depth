@@ -631,3 +631,61 @@ export const COMPARE_CHART_LABELS = {
   referencePrefix: '1 min before: ',
   sectionAria: 'Metric charts',
 } as const
+
+// Comparison visual system (T7) – claude.html light/dark palettes
+export const COMPARE_FONTS = {
+  body: "'Merriweather', Georgia, serif",
+  heading: "'Bricolage Grotesque', 'Trebuchet MS', sans-serif",
+  mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+} as const
+export const COMPARE_THEMES = {
+  light: {
+    bg: '#fafafa',
+    card: '#ffffff',
+    fg: '#18181b',
+    mut: '#52525b',
+    line: '#e4e4e7',
+    grid: '#e5e7eb',
+    acc: '#0f766e',
+    onacc: '#ffffff',
+    a: '#0284c7',
+    b: '#d97706',
+    bid: '#0d9488',
+    ask: '#e11d48',
+    s1: '#7c3aed',
+    s2: '#65a30d',
+    s3: '#ea580c',
+    scoreText: '#ffffff',
+  },
+  dark: {
+    bg: '#18181b',
+    card: '#27272a',
+    fg: '#e4e4e7',
+    mut: '#a1a1aa',
+    line: '#3f3f46',
+    grid: '#3f3f46',
+    acc: '#2dd4bf',
+    onacc: '#0f172a',
+    a: '#7dd3fc',
+    b: '#fbbf24',
+    bid: '#2dd4bf',
+    ask: '#fb7185',
+    s1: '#c4b5fd',
+    s2: '#a3e635',
+    s3: '#fdba74',
+    scoreText: '#ffffff',
+  },
+} as const
+export type CompareThemeMode = keyof typeof COMPARE_THEMES
+export const COMPARE_LAYOUT = {
+  shellPadding: '12px',
+  bodyGap: '16px',
+  sidebarWidth: '12rem',
+  stickyTop: '132px',
+  mobileBreakpoint: 767,
+  cardRadius: '0.75rem',
+  controlRadius: '0.5rem',
+  bodyFontSize: '13px',
+  headingSize: '14px',
+  titleSize: '18px',
+} as const

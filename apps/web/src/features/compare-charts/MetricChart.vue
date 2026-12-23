@@ -386,15 +386,15 @@ function tickLabel(sec: number): string {
   min-width: 0;
   padding: 8px 10px;
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: var(--color-panel);
 }
 
 .chart-title {
   margin: 0 0 2px;
-  font-family: var(--font-mono);
-  font-size: var(--font-sm);
-  font-weight: var(--weight-medium);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--color-text-strong);
 }
 

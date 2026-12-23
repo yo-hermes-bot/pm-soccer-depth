@@ -12,8 +12,8 @@ import ScrubberTimeline from './ScrubberTimeline.vue'
 
 <style scoped>
 .compare-timeline {
-  margin-bottom: 12px;
-  padding: 10px 16px 12px;
+  margin-bottom: 10px;
+  padding: 8px 10px 10px;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);

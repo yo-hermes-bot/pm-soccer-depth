@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import {
   COMPARE_SPEEDS,
   COMPARE_TIMELINE_LABELS,
-  COMPARE_VENUE_COLORS,
   COMPARE_ZOOM_OPTIONS,
 } from '../../shared/constants'
 import { formatMid } from '../../shared/compare'
@@ -44,7 +43,7 @@ function onZoomChange(event: Event): void {
     <div class="compare-controls" role="group" aria-label="Comparison controls">
       <div class="venue-controls">
         <label class="venue-select">
-          <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.a }">A</span>
+          <span class="venue-tag" :style="{ color: 'var(--compare-a)' }">A</span>
           <select
             :value="store.venueA"
             :aria-label="COMPARE_TIMELINE_LABELS.venueA"
@@ -60,7 +59,7 @@ function onZoomChange(event: Event): void {
           </select>
         </label>
         <label class="venue-select">
-          <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.b }">B</span>
+          <span class="venue-tag" :style="{ color: 'var(--compare-b)' }">B</span>
           <select
             :value="store.venueB"
             :aria-label="COMPARE_TIMELINE_LABELS.venueB"
@@ -143,42 +142,48 @@ function onZoomChange(event: Event): void {
 
 <style scoped>
 .compare-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  margin-bottom: 12px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-panel);
+  margin-bottom: 10px;
 }
 
 .compare-title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: var(--border-width) solid var(--color-hairline);
+  gap: 10px;
+  padding: 2px 2px 8px;
 }
 
 .back-link {
   color: var(--color-accent);
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
 }
 
 .compare-title {
   margin: 0;
-  font-size: var(--font-title);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
   color: var(--color-text-strong);
 }
 
 .compare-controls {
+  position: sticky;
+  top: env(safe-area-inset-top, 0);
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  padding: 10px 16px;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-panel);
 }
 
 .venue-controls,
@@ -187,7 +192,7 @@ function onZoomChange(event: Event): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .outcome-controls {
@@ -202,39 +207,40 @@ function onZoomChange(event: Event): void {
 
 .venue-tag {
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: 12px;
   font-weight: var(--weight-bold);
 }
 
 select {
-  height: var(--control-height);
-  padding: 0 var(--space-xs);
+  height: 30px;
+  padding: 0 8px;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-panel-inset);
+  background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: 11px;
   cursor: pointer;
 }
 
 .outcome-button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 8px;
-  border: var(--border-width) solid var(--color-border);
+  gap: 6px;
+  padding: 4px 9px;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
   color: var(--color-text);
-  font-size: var(--font-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
   cursor: pointer;
 }
 
 .outcome-button.active {
-  border-color: var(--color-accent);
-  background: var(--tint-active-row);
-  color: var(--color-text-strong);
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--compare-on-accent);
 }
 
 .outcome-mid {
@@ -243,16 +249,22 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+.outcome-button.active .outcome-mid {
+  color: inherit;
+}
+
 .play-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 34px;
-  height: var(--control-height);
-  border: var(--border-width) solid var(--color-border);
+  height: 30px;
+  padding: 0;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-panel-raised);
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
   color: var(--color-text-strong);
+  font-family: var(--font-mono);
   cursor: pointer;
 }
 
@@ -262,23 +274,33 @@ select {
 }
 
 .full-button {
-  height: var(--control-height);
-  padding: 0 10px;
-  border: var(--border-width) solid var(--color-border);
+  height: 30px;
+  padding: 0 9px;
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-panel-raised);
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: 11px;
   cursor: pointer;
 }
 
 .compare-clock {
-  min-width: 84px;
+  min-width: 82px;
   text-align: right;
   font-family: var(--font-mono);
-  font-size: var(--font-lg);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-strong);
+}
+
+@media (max-width: 767px) {
+  .outcome-controls {
+    margin-left: 0;
+  }
+
+  .compare-controls {
+    gap: 6px 8px;
+  }
 }
 </style>

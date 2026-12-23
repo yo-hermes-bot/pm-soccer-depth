@@ -302,12 +302,17 @@ const caption = computed(() => {
 <style scoped>
 .book-panel {
   min-width: 0;
+  padding: 8px 10px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-panel);
 }
 
 .book-title {
   margin: 0 0 4px;
-  font-size: var(--font-base);
-  font-weight: var(--weight-semibold);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--color-text-strong);
 }
 
@@ -437,8 +442,9 @@ const caption = computed(() => {
   justify-content: space-between;
   margin-top: 4px;
   padding: 2px 4px;
+  border-radius: var(--radius-sm);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: var(--font-xs);
+  font-size: 11px;
 }
 </style>
