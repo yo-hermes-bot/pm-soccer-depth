@@ -146,7 +146,10 @@ const caption = computed(() => {
 
 <template>
   <section class="book-panel">
-    <h2 class="book-title">{{ panel.label }} order book</h2>
+    <div class="book-head">
+      <h2 class="book-title">{{ panel.label }} order book</h2>
+      <span class="book-caption">{{ caption }}</span>
+    </div>
 
     <div ref="containerRef" class="depth-body">
       <svg
@@ -242,8 +245,6 @@ const caption = computed(() => {
             </text>
           </g>
         </g>
-
-        <text :x="margin.left + 4" y="10" class="caption">{{ caption }}</text>
       </svg>
     </div>
 
@@ -308,13 +309,29 @@ const caption = computed(() => {
   background: var(--color-panel);
 }
 
-.book-title {
+.book-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2xs);
   margin: 0 0 var(--space-2xs);
+}
+
+.book-title {
+  margin: 0;
   font-family: var(--font-family);
   font-size: var(--font-md);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-snug);
   color: var(--color-text-strong);
+}
+
+.book-caption {
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  text-align: right;
 }
 
 .depth-body {
@@ -360,10 +377,6 @@ const caption = computed(() => {
   fill: none;
   stroke: var(--color-text);
   stroke-width: 1;
-}
-
-.caption {
-  fill: var(--color-muted);
 }
 
 .ladder {

@@ -93,7 +93,7 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
 <template>
   <section class="heatmap-panel">
     <h2 class="heatmap-title">
-      {{ panel.label }} {{ COMPARE_HEATMAP_LABELS.titleSuffix }}
+      {{ panel.label }} {{ COMPARE_HEATMAP_LABELS.titleSuffix }} · {{ lo }}¢ – {{ hi }}¢
     </h2>
     <div class="heatmap-body">
       <div class="heatmap-y-labels" aria-hidden="true">
