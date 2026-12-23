@@ -158,6 +158,7 @@ export interface ComparePhaseBand {
   from: number
   to: number
   color: string
+  striped?: boolean
 }
 
 /** Match phase segments across the full match window (0..n-1). */
@@ -186,6 +187,7 @@ export function getPhaseBands(meta: GameMeta): ComparePhaseBand[] {
       from: phases.halfTime,
       to: phases.secondHalf,
       color: COMPARE_TIMELINE_COLORS.halfTime,
+      striped: true,
     },
     {
       key: 'second_half',

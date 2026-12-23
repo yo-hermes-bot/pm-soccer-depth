@@ -12,6 +12,9 @@ import ScrubberTimeline from './ScrubberTimeline.vue'
 
 <style scoped>
 .compare-timeline {
+  position: sticky;
+  top: 0;
+  z-index: var(--timeline-slider-sticky-z-index);
   min-width: 0;
   padding: var(--space-md) var(--space-lg);
   border-bottom: var(--border-width) solid var(--color-hairline);
