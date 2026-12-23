@@ -1,0 +1,226 @@
+"""1-second grid, bucket/forward-fill and per-venue metric frame."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+import polars as pl
+
+from .config import GameConfig
+from .constants import BUCKET_MS, SLIPPAGE_SIZES_USD, VENUES, WINDOW_POST_MIN, WINDOW_PRE_MIN
+from .metrics import compute_snapshot_metrics, split_levels
+from .timeline import MatchPhases, load_match_phases
+
+METRIC_COLUMNS: tuple[str, ...] = (
+    "mid_c",
+    "best_bid_c",
+    "best_ask_c",
+    "spread_10_c",
+    *(f"buy_slip_{size}_c" for size in SLIPPAGE_SIZES_USD),
+    *(f"sell_slip_{size}_c" for size in SLIPPAGE_SIZES_USD),
+    "liq_5c_usd",
+)
+
+GRID_SCHEMA: dict[str, pl.DataType] = {
+    "t": pl.Int32,
+    "venue": pl.String,
+    **{column: pl.Float32 for column in METRIC_COLUMNS},
+    "bid_px_micros": pl.List(pl.Int64),
+    "bid_sz_micros": pl.List(pl.Int64),
+    "ask_px_micros": pl.List(pl.Int64),
+    "ask_sz_micros": pl.List(pl.Int64),
+}
+
+DEPTH_COLUMNS: tuple[str, ...] = (
+    "bid_px_micros",
+    "bid_sz_micros",
+    "ask_px_micros",
+    "ask_sz_micros",
+)
+
+
+@dataclass(frozen=True)
+class Window:
+    target_start_ms: int
+    target_end_ms: int
+    first_book_ms: int
+    last_book_ms: int
+    start_sec: int
+    end_sec: int
+    phases: MatchPhases
+
+    @property
+    def n_seconds(self) -> int:
+        return self.end_sec - self.start_sec + 1
+
+    @property
+    def start_ms(self) -> int:
+        return self.start_sec * 1000
+
+    @property
+    def end_ms(self) -> int:
+        return (self.end_sec + 1) * 1000 - 1
+
+    def sec_to_iso(self, t: int) -> str:
+        epoch = self.start_sec + t
+        dt = datetime.fromtimestamp(epoch, tz=timezone.utc)
+        return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def timestamp_ms_column() -> pl.Expr:
+    """t = ts_exchange_ms if > 0 else ts_recv_ms."""
+
+    return (
+        pl.when(pl.col("ts_exchange_ms") > 0)
+        .then(pl.col("ts_exchange_ms"))
+        .otherwise(pl.col("ts_recv_ms"))
+        .alias("_t_ms")
+    )
+
+
+def compute_window(
+    canonical_game: pl.DataFrame,
+    phases: MatchPhases,
+    *,
+    pre_min: int = WINDOW_PRE_MIN,
+    post_min: int = WINDOW_POST_MIN,
+) -> Window:
+    """Window = [kickoff - pre, fulltime + post] intersected with book coverage.
+
+    Whole seconds, inclusive of both end buckets; grid t = 0 .. n_seconds-1.
+    """
+
+    if canonical_game.height == 0:
+        raise ValueError("cannot compute window: no canonical rows")
+
+    times = canonical_game.select(timestamp_ms_column())["_t_ms"]
+    first_book_ms = int(times.min())
+    last_book_ms = int(times.max())
+    target_start_ms = phases.kickoff_ms - pre_min * 60_000
+    target_end_ms = phases.fulltime_ms + post_min * 60_000
+
+    start_ms = max(target_start_ms, first_book_ms)
+    end_ms = min(target_end_ms, last_book_ms)
+    if end_ms < start_ms:
+        raise ValueError("empty window: target window does not overlap book coverage")
+
+    start_sec = math.floor(start_ms / BUCKET_MS)
+    end_sec = math.floor(end_ms / BUCKET_MS)
+    return Window(
+        target_start_ms=target_start_ms,
+        target_end_ms=target_end_ms,
+        first_book_ms=first_book_ms,
+        last_book_ms=last_book_ms,
+        start_sec=start_sec,
+        end_sec=end_sec,
+        phases=phases,
+    )
+
+
+def configured_venues(game: GameConfig, outcome: str) -> list[str]:
+    present = {mapping.venue for mapping in game.mappings if mapping.outcome == outcome}
+    return [venue for venue in VENUES if venue in present]
+
+
+def _bucket_snapshots(
+    canonical: pl.DataFrame,
+    *,
+    game_slug: str,
+    outcome: str,
+    venue: str,
+    window: Window,
+) -> dict[int, tuple[dict[str, float | None], dict[str, list[int] | None]]]:
+    """Keep the last row per (venue, sec) in-window, already forward-fill ready."""
+
+    subset = canonical.filter(
+        (pl.col("game") == game_slug)
+        & (pl.col("outcome") == outcome)
+        & (pl.col("venue") == venue)
+    )
+    if subset.height == 0:
+        return {}
+
+    work = (
+        subset.with_row_index("_arrival")
+        .with_columns(timestamp_ms_column())
+        .with_columns((pl.col("_t_ms") // BUCKET_MS).alias("_sec"))
+        .filter(pl.col("_sec").is_between(window.start_sec, window.end_sec))
+        .sort(["_sec", "_t_ms", "ts_recv_ms", "_arrival"])
+        .unique(subset=["_sec"], keep="last")
+    )
+
+    snapshots: dict[int, tuple[dict[str, float | None], dict[str, list[int] | None]]] = {}
+    for row in work.iter_rows(named=True):
+        bid_px, bid_sz = split_levels(row["bids"])
+        ask_px, ask_sz = split_levels(row["asks"])
+        bid_levels = list(zip(bid_px, bid_sz))
+        ask_levels = list(zip(ask_px, ask_sz))
+        metrics = compute_snapshot_metrics(bid_levels, ask_levels)
+        depth: dict[str, list[int] | None] = {
+            "bid_px_micros": bid_px,
+            "bid_sz_micros": bid_sz,
+            "ask_px_micros": ask_px,
+            "ask_sz_micros": ask_sz,
+        }
+        snapshots[int(row["_sec"])] = (metrics, depth)
+    return snapshots
+
+
+def build_outcome_grid(
+    canonical: pl.DataFrame,
+    games: list[GameConfig],
+    game_slug: str,
+    outcome: str,
+    window: Window,
+) -> pl.DataFrame:
+    """Forward-fill every configured venue over the 1 s grid and compute metrics."""
+
+    game = next((g for g in games if g.slug == game_slug), None)
+    if game is None:
+        raise ValueError(f"unknown game slug: {game_slug}")
+
+    venues = configured_venues(game, outcome)
+    if not venues:
+        raise ValueError(f"{game_slug}/{outcome}: no configured venues")
+
+    columns: dict[str, list] = {name: [] for name in GRID_SCHEMA}
+
+    for venue in venues:
+        snapshots = _bucket_snapshots(
+            canonical,
+            game_slug=game_slug,
+            outcome=outcome,
+            venue=venue,
+            window=window,
+        )
+        current: tuple[dict[str, float | None], dict[str, list[int] | None]] | None = None
+        for t in range(window.n_seconds):
+            sec = window.start_sec + t
+            snapshot = snapshots.get(sec)
+            if snapshot is not None:
+                current = snapshot
+
+            columns["t"].append(t)
+            columns["venue"].append(venue)
+            if current is None:
+                for metric in METRIC_COLUMNS:
+                    columns[metric].append(None)
+                for depth_col in DEPTH_COLUMNS:
+                    columns[depth_col].append(None)
+            else:
+                metrics, depth = current
+                for metric in METRIC_COLUMNS:
+                    columns[metric].append(metrics[metric])
+                for depth_col in DEPTH_COLUMNS:
+                    columns[depth_col].append(depth[depth_col])
+
+    return pl.DataFrame(columns, schema=GRID_SCHEMA)
+
+
+def load_game_phases(game: GameConfig) -> MatchPhases:
+    if game.timeline is None:
+        raise ValueError(f"{game.slug}: timeline path is not configured")
+    return load_match_phases(Path(game.timeline))

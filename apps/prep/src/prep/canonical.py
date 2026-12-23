@@ -21,6 +21,8 @@ INSPECT_COLUMNS: tuple[str, ...] = (
     "best_ask_micros",
 )
 
+FULL_BOOK_COLUMNS: tuple[str, ...] = (*INSPECT_COLUMNS, "bids", "asks")
+
 
 @dataclass
 class PairValidation:

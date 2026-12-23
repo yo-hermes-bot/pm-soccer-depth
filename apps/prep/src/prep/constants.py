@@ -28,7 +28,15 @@ VIRTUAL_PAIR_VENUES: frozenset[str] = frozenset(
 )
 
 MICROS = 1_000_000
+CENTS_MICROS = MICROS // 100
 LOW_DATA_MIN_ACTIVE_SECONDS = 300
+
+# 1-second grid / metric constants (spec 001).
+WINDOW_PRE_MIN = 30
+WINDOW_POST_MIN = 30
+BUCKET_MS = 1000
+SLIPPAGE_SIZES_USD: tuple[int, ...] = (10, 100, 1000)
+LIQ_RADIUS_C = 5
 
 # Pair validation tolerance for asymmetric Yes/No mid sums (0.1 cent).
 PAIR_MID_TOLERANCE_MICROS = 1_000
