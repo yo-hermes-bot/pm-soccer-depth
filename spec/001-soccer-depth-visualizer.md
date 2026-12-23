@@ -241,7 +241,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T3 – 1 s grid + per-venue metrics (one game/outcome).**
   Window, bucketing, forward fill, mid/spread/liquidity/slippage.
   Human verifier: CLI prints ~10 sampled seconds; one second spot-checked by hand against raw parquet levels.
-  Commit: TBD
+  Commit: bd8a8bd
 - [ ] **T4 – Aggregate pseudo-venue.**
   Merged book per second + same metrics.
   Human verifier: for a sampled second, aggregate level sizes equal the sum of venue sizes at the same price; aggregate best bid/ask bracketed by venue quotes.
