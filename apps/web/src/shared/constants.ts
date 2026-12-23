@@ -484,3 +484,35 @@ export const COMPARE_DEFAULT_SPEED = 60
 export const COMPARE_ZOOM_OPTIONS = [600, 120, 30] as const
 export const COMPARE_DEFAULT_ZOOM = 600
 export const COMPARE_MIN_WINDOW_SPAN = 30
+
+export const COMPARE_VENUE_COLORS = {
+  a: '#0284c7',
+  b: '#d97706',
+} as const
+
+export const COMPARE_TIMELINE_COLORS = {
+  pre: '#71717a',
+  firstHalf: '#22c55e',
+  halfTime: '#eab308',
+  secondHalf: '#ef4444',
+  post: '#71717a',
+  scoreStretches: ['#64748b', '#0d9488', '#7c3aed', '#b45309'],
+  track: '#3f3f46',
+  fill: '#2dd4bf',
+} as const
+
+export const COMPARE_TIMELINE_LABELS = {
+  window: 'Window',
+  playAria: 'Play',
+  pauseAria: 'Pause',
+  speedAria: 'Speed',
+  venueA: 'Venue A',
+  venueB: 'Venue B',
+  zoomAria: 'Event zoom',
+  fullMatch: 'Full match',
+  rangeStart: 'Range start',
+  rangeEnd: 'Range end',
+  scrubberAria: 'Time',
+  scrubberAriaValue: 'Match time',
+  windowLabel: 'Match window',
+} as const

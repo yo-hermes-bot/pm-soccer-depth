@@ -6,6 +6,7 @@ import {
   COMPARE_DEFAULT_VENUE_A,
   COMPARE_DEFAULT_VENUE_B,
   COMPARE_DEFAULT_ZOOM,
+  COMPARE_MIN_WINDOW_SPAN,
   COMPARE_OUTCOMES,
   COMPARE_START_SEC,
 } from '../shared/constants'
@@ -49,6 +50,8 @@ export const useCompareStore = defineStore('compare', () => {
   const minorEvents = ref(false)
 
   let gameRequest = 0
+  let playbackRaf: number | null = null
+  let playbackLastMs: number | null = null
 
   const venues = computed(() =>
     (meta.value?.venues ?? [])
@@ -59,7 +62,15 @@ export const useCompareStore = defineStore('compare', () => {
 
   const phases = computed(() => (meta.value ? getPhaseTimes(meta.value) : null))
   const title = computed(() => (meta.value ? matchTitle(meta.value) : ''))
-  const clockText = computed(() => formatClock(currentSec.value, phases.value))
+  const maxSec = computed(() => Math.max(0, (meta.value?.n_seconds ?? 1) - 1))
+  const clockText = computed(() => formatClock(Math.round(currentSec.value), phases.value))
+  const windowLabel = computed(
+    () =>
+      `${formatClock(Math.round(windowStart.value), phases.value)} → ${formatClock(
+        Math.round(windowEnd.value),
+        phases.value,
+      )}`,
+  )
 
   const venueAIndex = computed(
     () => venues.value.find((venue) => venue.slug === venueA.value)?.index ?? null,
@@ -131,7 +142,8 @@ export const useCompareStore = defineStore('compare', () => {
     loadingByOutcome.value = { home: false, draw: false, away: false }
     selectedEvent.value = null
     refSec.value = null
-    playing.value = false
+    pause()
+    playbackLastMs = null
 
     loadingMeta.value = true
     try {
@@ -221,6 +233,91 @@ export const useCompareStore = defineStore('compare', () => {
     else venueB.value = slug
   }
 
+  function setSpeed(value: number): void {
+    if (Number.isFinite(value) && value > 0) speed.value = value
+  }
+
+  function pause(): void {
+    playing.value = false
+    if (playbackRaf !== null) {
+      cancelAnimationFrame(playbackRaf)
+      playbackRaf = null
+    }
+  }
+
+  function tick(frameMs: number): void {
+    playbackRaf = null
+    if (!playing.value) {
+      playbackLastMs = null
+      return
+    }
+    if (playbackLastMs !== null) {
+      const dt = (frameMs - playbackLastMs) / 1000
+      const next = currentSec.value + dt * speed.value
+      if (next >= windowEnd.value) {
+        currentSec.value = windowEnd.value
+        pause()
+        playbackLastMs = null
+        return
+      }
+      currentSec.value = next
+    }
+    playbackLastMs = frameMs
+    playbackRaf = requestAnimationFrame(tick)
+  }
+
+  function play(): void {
+    if (!meta.value || windowEnd.value <= windowStart.value) return
+    if (playing.value) return
+    if (currentSec.value >= windowEnd.value) currentSec.value = windowStart.value
+    playing.value = true
+    playbackLastMs = null
+    if (playbackRaf !== null) cancelAnimationFrame(playbackRaf)
+    playbackRaf = requestAnimationFrame(tick)
+  }
+
+  function togglePlay(): void {
+    if (playing.value) pause()
+    else play()
+  }
+
+  function seek(sec: number): void {
+    if (!Number.isFinite(sec)) return
+    currentSec.value = clamp(sec, windowStart.value, windowEnd.value)
+  }
+
+  /** Apply a new visible window, enforcing the minimum span and pausing playback. */
+  function setWindow(start: number, end: number): void {
+    const max = maxSec.value
+    let nextStart = clamp(Math.round(start), 0, max)
+    let nextEnd = clamp(Math.round(end), 0, max)
+    if (nextEnd < nextStart) [nextStart, nextEnd] = [nextEnd, nextStart]
+    const minSpan = Math.min(COMPARE_MIN_WINDOW_SPAN, max)
+    if (nextEnd - nextStart < minSpan) {
+      if (nextStart + minSpan <= max) {
+        nextEnd = nextStart + minSpan
+      } else {
+        nextEnd = max
+        nextStart = Math.max(0, nextEnd - minSpan)
+      }
+    }
+    pause()
+    windowStart.value = nextStart
+    windowEnd.value = nextEnd
+    refSec.value = null
+    selectedEvent.value = null
+    currentSec.value = clamp(currentSec.value, nextStart, nextEnd)
+  }
+
+  function fullMatch(): void {
+    const max = maxSec.value
+    windowStart.value = 0
+    windowEnd.value = max
+    refSec.value = null
+    selectedEvent.value = null
+    currentSec.value = clamp(currentSec.value, 0, max)
+  }
+
   return {
     selectedSlug,
     meta,
@@ -239,7 +336,9 @@ export const useCompareStore = defineStore('compare', () => {
     venueBIndex,
     currentFrame,
     currentSec,
+    maxSec,
     clockText,
+    windowLabel,
     title,
     phases,
     venueMids,
@@ -256,6 +355,13 @@ export const useCompareStore = defineStore('compare', () => {
     selectGame,
     setOutcome,
     setVenue,
+    setSpeed,
     lookupMid,
+    play,
+    pause,
+    togglePlay,
+    seek,
+    setWindow,
+    fullMatch,
   }
 })
