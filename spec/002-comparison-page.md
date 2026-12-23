@@ -114,7 +114,7 @@ integration is its own step. Commit hashes recorded after commits.
   reference/selection; zoom select updates. Human verifier: list shows phases and goals by
   default; toggle reveals yellows/subs (no `_OFF` rows); clicking Goal at 70' zooms timeline
   to ±10 min, seeks, and marks liquidity reference; Full match restores all.
-  Commit: TBD
+  Commit: ade3bb9
 
 - [ ] **T4 – Order books: controls, depth curves, ladder and bid/ask bar.**
   Controls: Order book ladder checkbox (checked), Depth range select (`Mid ±5¢`, `Mid ±10¢`
