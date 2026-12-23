@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { COMPARE_HEATMAP, COMPARE_HEATMAP_LABELS, THEME_COLORS } from '../../shared/constants'
+import { COMPARE_HEATMAP, COMPARE_HEATMAP_LABELS, THEME_PALETTES } from '../../shared/constants'
 import { clamp } from '../../shared/compare'
 import {
   compareHeatmapLabels,
@@ -48,9 +48,9 @@ function draw(): void {
   ctx.globalAlpha = 1
   if (grid.hi < grid.lo) return
 
-  const bidColor = cssColor(canvas, '--color-bid', THEME_COLORS.bid)
-  const askColor = cssColor(canvas, '--color-ask', THEME_COLORS.ask)
-  const fgColor = cssColor(canvas, '--color-text', THEME_COLORS.text)
+  const bidColor = cssColor(canvas, '--color-bid', THEME_PALETTES.dark.bid)
+  const askColor = cssColor(canvas, '--color-ask', THEME_PALETTES.dark.ask)
+  const fgColor = cssColor(canvas, '--color-text', THEME_PALETTES.dark.fg)
   const h = height / (grid.hi - grid.lo + 1)
 
   for (let px = 0; px < width; px += 1) {

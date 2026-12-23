@@ -103,27 +103,34 @@ export const TIMELINE_PHASE_COLORS = {
   markerYellow: '#eab308',
 } as const
 
-// Legacy aliases derived from the dark palette; CSS variables are canonical.
+// Legacy aliases resolve through the active theme CSS variables.
 export const THEME_COLORS = {
-  background: THEME_PALETTES.dark.bg,
-  rail: THEME_PALETTES.dark.bg,
-  panel: THEME_PALETTES.dark.card,
-  panelRaised: THEME_PALETTES.dark.bg,
-  panelInset: THEME_PALETTES.dark.bg,
-  text: THEME_PALETTES.dark.fg,
-  textStrong: THEME_PALETTES.dark.fg,
-  muted: THEME_PALETTES.dark.mut,
-  mutedDim: THEME_MUTED_DIM,
-  grid: THEME_PALETTES.dark.grid,
-  border: THEME_PALETTES.dark.line,
-  hairline: THEME_PALETTES.dark.line,
-  bid: THEME_PALETTES.dark.bid,
-  ask: THEME_PALETTES.dark.ask,
-  accent: THEME_PALETTES.dark.acc,
-  warning: THEME_PALETTES.dark.s3,
+  background: 'var(--color-bg)',
+  rail: 'var(--color-rail)',
+  panel: 'var(--color-panel)',
+  panelRaised: 'var(--color-panel-raised)',
+  panelInset: 'var(--color-panel-inset)',
+  text: 'var(--color-text)',
+  textStrong: 'var(--color-text-strong)',
+  muted: 'var(--color-muted)',
+  mutedDim: 'var(--color-muted-dim)',
+  grid: 'var(--color-grid)',
+  border: 'var(--color-border)',
+  hairline: 'var(--color-hairline)',
+  bid: 'var(--color-bid)',
+  ask: 'var(--color-ask)',
+  accent: 'var(--color-accent)',
+  warning: 'var(--color-warning)',
 } as const
 
-export const THEME_TINTS = themeTints(THEME_PALETTES.dark)
+export const THEME_TINTS = {
+  selection: 'var(--tint-selection)',
+  activeVenue: 'var(--tint-active-venue)',
+  rowHover: 'var(--tint-row-hover)',
+  activeRow: 'var(--tint-active-row)',
+  warningRow: 'var(--tint-warning-row)',
+  chip: 'var(--tint-chip)',
+} as const
 
 // Typography tokens
 export const TYPOGRAPHY = {
@@ -192,21 +199,21 @@ export const SPEEDS = [10, 50, 100, 300, 1000]
 export const DEFAULT_SPEED = 100
 export const SLIDER_STEP = 1
 export const PLAYBACK_COLORS = {
-  goalMarker: '#FFFFFF',
-  yellowCardMarker: '#F0E442',
-  redCardMarker: THEME_COLORS.ask,
-  phaseMarker: THEME_COLORS.muted,
-  bandPre: THEME_COLORS.panelRaised,
-  bandFirstHalf: '#1D2433',
-  bandHalfTime: THEME_COLORS.grid,
-  bandSecondHalf: '#1D2433',
-  bandPost: THEME_COLORS.panelRaised,
+  goalMarker: 'var(--marker-goal)',
+  yellowCardMarker: 'var(--marker-yellow)',
+  redCardMarker: 'var(--marker-red)',
+  phaseMarker: 'var(--color-muted)',
+  bandPre: 'var(--timeline-phase-pre)',
+  bandFirstHalf: 'var(--timeline-phase-first-half)',
+  bandHalfTime: 'var(--timeline-phase-half-time)',
+  bandSecondHalf: 'var(--timeline-phase-second-half)',
+  bandPost: 'var(--timeline-phase-post)',
 } as const
 
 export const HALFTIME_SHADE = {
-  color: PLAYBACK_COLORS.bandHalfTime,
-  opacity: 0.75,
-  stripeColor: 'rgba(230, 230, 230, 0.08)',
+  color: 'var(--color-grid)',
+  opacity: 0.55,
+  stripeColor: 'color-mix(in srgb, var(--color-text) 8%, transparent)',
   stripeWidth: '3px',
   stripeGap: '3px',
 } as const
@@ -361,8 +368,8 @@ export const DEFAULT_OUTCOME: Outcome = 'home'
 export const DRILL_HALF_WINDOW_MIN = 10
 export const DRILL_MEDIAN_BIN_CENTS = 1
 export const DRILL_COLORS = {
-  chipBorder: THEME_COLORS.accent,
-  chipBackground: '#152433',
+  chipBorder: 'var(--color-accent)',
+  chipBackground: 'var(--tint-chip)',
 } as const
 
 // Outcome toggle
@@ -400,7 +407,7 @@ export const TIMELINE_COLORS = {
   goal: PLAYBACK_COLORS.goalMarker,
   card: PLAYBACK_COLORS.yellowCardMarker,
   var: PLAYBACK_COLORS.redCardMarker,
-  other: THEME_COLORS.muted,
+  other: 'var(--marker-other)',
   hoverBackground: THEME_TINTS.rowHover,
 } as const
 // Layout
