@@ -28,8 +28,9 @@ We will ingest data from:
 - `data/processed/` – committed, generated replay data (parquet + `meta.json` + `index.json`).
 - `data/` – raw inputs (ingest configs, timelines, raw parquet); git-ignored, not needed for the web app.
 - `spec/` – specs; current ones are `spec/001-soccer-depth-visualizer.md`,
-  `spec/002-comparison-page.md` (comparison replay page) and
-  `spec/003-uniform-theme.md` (shared theme across both routes).
+  `spec/002-comparison-page.md` (comparison replay page),
+  `spec/003-uniform-theme.md` (shared theme across both routes) and
+  `spec/004-comparison-game-selector.md` (rail game selector and deep links).
 - `docs/` – schema references (`docs/parquet.md`) and ADRs.
 
 ## Commands
@@ -48,10 +49,14 @@ bun run typecheck
 
 Routes: `/` is the match depth visualizer and `/compare` is the venue comparison replay
 page (ladders, depth curves, liquidity heatmap, metric charts, event zoom and MP4 export,
-porting `claude.html` onto the processed parquet data). Both routes share one uniform
-theme: the comparison light/dark palette (following `prefers-color-scheme`), match-depth
-typography (Archivo Variable + JetBrains Mono Variable) and the match-depth rail + console
-+ notes shell (see `spec/003-uniform-theme.md` and `docs/adr/0003-uniform-theme.md`).
+porting `claude.html` onto the processed parquet data). `/compare` defaults to Liverpool
+vs Tottenham and its rail Game selector can switch to Manchester City vs Hull City; deep
+links are supported via `?game=<slug>` (for example
+`/compare?game=man-city-vs-hull`, see `spec/004-comparison-game-selector.md` and
+`docs/adr/0004-comparison-game-selector.md`). Both routes share one uniform theme: the
+comparison light/dark palette (following `prefers-color-scheme`), match-depth typography
+(Archivo Variable + JetBrains Mono Variable) and the match-depth rail + console + notes
+shell (see `spec/003-uniform-theme.md` and `docs/adr/0003-uniform-theme.md`).
 
 The web app reads `data/processed/` through a Vite plugin: served at `/data/` in dev
 and copied into `dist/data/` on build, so the committed processed data is all that

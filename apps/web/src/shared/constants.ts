@@ -560,6 +560,13 @@ export const TABLE_COLUMN_TITLES = {
 
 // Comparison page defaults (spec 002)
 export const COMPARE_DEFAULT_GAME = 'liverpool-vs-tottenham'
+export const COMPARE_GAME_QUERY_PARAM = 'game'
+export const COMPARE_GAME_SELECT_LABELS = {
+  heading: 'Game',
+  listAria: 'Comparison games',
+  loading: 'Loading games…',
+  empty: 'No processed games found.',
+} as const
 export const COMPARE_DEFAULT_VENUE_A = 'polymarket'
 export const COMPARE_DEFAULT_VENUE_B = 'hyperliquid'
 export const COMPARE_OUTCOMES = ['home', 'draw', 'away'] as const
