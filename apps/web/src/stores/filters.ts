@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { DRILL_HALF_WINDOW_MIN } from '../shared/constants'
-import type { MatchEvent, VenueMeta } from '../shared/types'
+import type { MatchEvent, Outcome, VenueMeta } from '../shared/types'
 import { useGameStore } from './game'
 import { usePlaybackStore } from './playback'
 
@@ -116,17 +116,37 @@ export const useFiltersStore = defineStore('filters', () => {
     return [...ordered, ...remaining]
   })
 
+  function venueHasOutcomeData(venue: VenueMeta, outcome: Outcome): boolean {
+    if (venue.slug === 'all') return true
+    const instrument = venue.instruments[outcome]
+    return typeof instrument === 'string' && instrument.length > 0
+  }
+
+  const unavailableSlugs = computed<string[]>(() => {
+    const outcome = gameStore.outcome
+    return (gameStore.meta?.venues ?? [])
+      .filter((venue) => venue.slug !== 'all' && !venueHasOutcomeData(venue, outcome))
+      .map((venue) => venue.slug)
+  })
+
+  function isVenueAvailable(slug: string): boolean {
+    if (slug === 'all') return true
+    return !unavailableSlugs.value.includes(slug)
+  }
+
   const visibleVenues = computed<VenueMeta[]>(() =>
-    orderedVenues.value.filter((venue) => !hiddenVenues.value.includes(venue.slug)),
+    orderedVenues.value.filter(
+      (venue) => isVenueAvailable(venue.slug) && !hiddenVenues.value.includes(venue.slug),
+    ),
   )
 
   function isVenueVisible(slug: string): boolean {
     if (slug === 'all') return true
-    return !hiddenVenues.value.includes(slug)
+    return isVenueAvailable(slug) && !hiddenVenues.value.includes(slug)
   }
 
   function toggleVenue(slug: string): void {
-    if (slug === 'all') return
+    if (slug === 'all' || !isVenueAvailable(slug)) return
     if (hiddenVenues.value.includes(slug)) {
       hiddenVenues.value = hiddenVenues.value.filter((item) => item !== slug)
       return
@@ -165,7 +185,9 @@ export const useFiltersStore = defineStore('filters', () => {
     venueOrder,
     hiddenVenues,
     orderedVenues,
+    unavailableSlugs,
     visibleVenues,
+    isVenueAvailable,
     isVenueVisible,
     toggleVenue,
     moveVenue,

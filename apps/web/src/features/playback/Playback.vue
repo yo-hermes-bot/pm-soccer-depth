@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import {
   DRILL_COLORS,
+  HALFTIME_SHADE,
   PLAYBACK_COLORS,
   SLIDER_STEP,
   SPEEDS,
@@ -11,6 +12,7 @@ import { useGameStore } from '../../stores/game'
 import { matchEventKey, useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
 import { getPhaseTimes, matchClockAt } from './clock'
+import OutcomeToggle from '../outcome-toggle/OutcomeToggle.vue'
 
 const gameStore = useGameStore()
 const playback = usePlaybackStore()
@@ -274,6 +276,7 @@ onBeforeUnmount(() => {
             v-for="band in bands"
             :key="band.key"
             class="phase-band"
+            :class="`phase-band-${band.key}`"
             :style="{
               left: `${band.leftPct}%`,
               width: `${band.widthPct}%`,
@@ -330,13 +333,15 @@ onBeforeUnmount(() => {
       <span class="clock-primary">{{ clock.primary }}</span>
       <span v-if="clock.period" class="clock-period">{{ clock.period }}</span>
     </div>
+
+    <OutcomeToggle />
   </section>
 </template>
 
 <style scoped>
 .playback {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 0.85rem;
@@ -436,6 +441,17 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 5px;
   height: 10px;
+}
+
+.phase-band-half_time {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    v-bind('HALFTIME_SHADE.stripeColor') 0,
+    v-bind('HALFTIME_SHADE.stripeColor') 3px,
+    transparent 3px,
+    transparent 6px
+  );
+  box-shadow: inset 0 0 0 1px var(--color-muted);
 }
 
 .slider-input {

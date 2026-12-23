@@ -11,6 +11,7 @@ import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
+import { getPhaseTimes } from '../playback/clock'
 import WalkChart from './WalkChart.vue'
 
 const gameStore = useGameStore()
@@ -75,6 +76,18 @@ const datasets = computed<WalkMetricData[]>(() => {
   return buildWalkDatasets(total, venueRefs.value, (venueIndex, t) => index.rowAt(venueIndex, t))
 })
 
+const halfTime = computed<{ start: number; end: number } | null>(() => {
+  const phases = getPhaseTimes(meta.value)
+  if (
+    phases.firstHalfEnd === null ||
+    phases.secondHalfStart === null ||
+    phases.secondHalfStart <= phases.firstHalfEnd
+  ) {
+    return null
+  }
+  return { start: phases.firstHalfEnd, end: phases.secondHalfStart }
+})
+
 const leftColumn = computed(() =>
   datasets.value.filter((dataset) => dataset.metric.column === 'left'),
 )
@@ -99,6 +112,7 @@ const rightColumn = computed(() =>
           :range-start="playback.rangeStart"
           :range-end="playback.rangeEnd"
           :window-start-ms="windowStartMs"
+          :half-time="halfTime"
         />
       </div>
       <div class="walk-column">
@@ -111,6 +125,7 @@ const rightColumn = computed(() =>
           :range-start="playback.rangeStart"
           :range-end="playback.rangeEnd"
           :window-start-ms="windowStartMs"
+          :half-time="halfTime"
         />
       </div>
     </div>

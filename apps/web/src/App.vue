@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, computed } from 'vue'
-import { APP_TITLE, LAYOUT, THEME_COLORS } from './shared/constants'
+import { APP_TITLE, DEFAULT_OUTCOME, LAYOUT, THEME_COLORS } from './shared/constants'
 import { useGameStore } from './stores/game'
 import { useFiltersStore } from './stores/filters'
 import { usePlaybackStore } from './stores/playback'
@@ -12,6 +12,7 @@ import Playback from './features/playback/Playback.vue'
 import DepthChart from './features/depth-chart/DepthChart.vue'
 import WalkCharts from './features/walk-charts/WalkCharts.vue'
 import MetricsTable from './features/metrics-table/MetricsTable.vue'
+import Warnings from './features/warnings/Warnings.vue'
 
 const store = useGameStore()
 const filters = useFiltersStore()
@@ -24,6 +25,9 @@ function resetAll(): void {
   filters.exitDrill()
   filters.resetVenues()
   playback.reset(store.meta?.n_seconds ?? 0)
+  if (store.meta && store.outcome !== DEFAULT_OUTCOME) {
+    void store.loadOutcome(DEFAULT_OUTCOME)
+  }
 }
 
 const themeStyle = computed(() => ({
@@ -48,6 +52,7 @@ const themeStyle = computed(() => ({
       <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
       <GameSelect />
       <MatchMeta />
+      <Warnings />
       <Timeline />
       <VenueList />
       <button type="button" class="reset-button" :disabled="!store.meta" @click="resetAll">

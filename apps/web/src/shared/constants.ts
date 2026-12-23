@@ -25,6 +25,12 @@ export const PLAYBACK_COLORS = {
   bandPost: '#1A1F2B',
 } as const
 
+export const HALFTIME_SHADE = {
+  color: PLAYBACK_COLORS.bandHalfTime,
+  opacity: 0.75,
+  stripeColor: 'rgba(230, 230, 230, 0.08)',
+} as const
+
 // Depth controls
 export const DEPTH_DOMAINS = ['5c', '10c', '15c', '20c', 'full', 'bounded'] as const
 export type DepthDomain = (typeof DEPTH_DOMAINS)[number]
@@ -106,9 +112,28 @@ export const DRILL_COLORS = {
   chipBorder: '#56B4E9',
   chipBackground: '#152433',
 } as const
+
+// Outcome toggle
+export const OUTCOME_TOGGLE = {
+  activeBorder: DRILL_COLORS.chipBorder,
+  activeBackground: DRILL_COLORS.chipBackground,
+  disabledOpacity: 0.4,
+  loadingLabel: 'Loading…',
+} as const
+
+// Warnings
+export const WARNINGS = {
+  heading: 'Warnings',
+  borderColor: '#E6A23C',
+  backgroundColor: 'rgba(230, 162, 60, 0.1)',
+  textColor: '#E6A23C',
+} as const
 export const TIMELINE_COLORS = {
   activeBorder: DRILL_COLORS.chipBorder,
   activeBackground: DRILL_COLORS.chipBackground,
+  playedBorder: DRILL_COLORS.chipBorder,
+  playedBackground: 'rgba(86, 180, 233, 0.08)',
+  futureOpacity: 0.6,
   goal: PLAYBACK_COLORS.goalMarker,
   card: PLAYBACK_COLORS.yellowCardMarker,
   var: PLAYBACK_COLORS.redCardMarker,
@@ -145,6 +170,8 @@ export const VENUE_LIST = {
   dragOverBackground: DRILL_COLORS.chipBackground,
   lowDataBadgeColor: '#E6A23C',
   lowDataLabel: 'low data',
+  unavailableColor: '#E6A23C',
+  unavailableLabelSuffix: ' not ingested',
   handle: '⋮⋮',
 } as const
 

@@ -4,9 +4,13 @@ import { TIMELINE_COLORS } from '../../shared/constants'
 import type { MatchEvent } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { matchEventKey, useFiltersStore } from '../../stores/filters'
+import { usePlaybackStore } from '../../stores/playback'
 
 const gameStore = useGameStore()
 const filters = useFiltersStore()
+const playback = usePlaybackStore()
+
+const currentSecond = computed(() => playback.sliderValue)
 
 interface TimelineItem {
   event: MatchEvent
@@ -62,7 +66,14 @@ const items = computed<TimelineItem[]>(() => {
           :key="item.key"
           type="button"
           class="event-row"
-          :class="[`tone-${item.tone}`, { active: filters.drilledKey === item.key }]"
+          :class="[
+            `tone-${item.tone}`,
+            {
+              active: filters.drilledKey === item.key,
+              played: item.event.t_sec <= currentSecond,
+              future: item.event.t_sec > currentSecond,
+            },
+          ]"
           :aria-pressed="filters.drilledKey === item.key"
           :title="
             filters.drilledKey === item.key
@@ -149,6 +160,19 @@ const items = computed<TimelineItem[]>(() => {
 .event-row.active {
   border-color: v-bind('TIMELINE_COLORS.activeBorder');
   background: v-bind('TIMELINE_COLORS.activeBackground');
+}
+
+.event-row.played {
+  box-shadow: inset 2px 0 0 v-bind('TIMELINE_COLORS.playedBorder');
+  background: v-bind('TIMELINE_COLORS.playedBackground');
+}
+
+.event-row.future {
+  opacity: v-bind('TIMELINE_COLORS.futureOpacity');
+}
+
+.event-row.played .event-minute {
+  color: v-bind('TIMELINE_COLORS.playedBorder');
 }
 
 .event-minute {

@@ -16,8 +16,20 @@ function venueColor(slug: string): string {
   return VENUE_COLORS[slug] ?? THEME_COLORS.muted
 }
 
-function venueTitle(notes: string[]): string {
-  return notes.length > 0 ? notes.join(' · ') : 'Drag to reorder'
+function isUnavailable(slug: string): boolean {
+  return !filters.isVenueAvailable(slug)
+}
+
+function unavailableLabel(): string {
+  return `${gameStore.outcome}${VENUE_LIST.unavailableLabelSuffix}`
+}
+
+function venueTitle(venue: { slug: string; notes: string[] }): string {
+  if (isUnavailable(venue.slug)) {
+    const base = venue.notes.length > 0 ? ` · ${venue.notes.join(' · ')}` : ''
+    return `${venue.slug}: ${gameStore.outcome} market unavailable${base}`
+  }
+  return venue.notes.length > 0 ? venue.notes.join(' · ') : 'Drag to reorder'
 }
 
 function onDragStart(event: DragEvent, slug: string): void {
@@ -67,11 +79,12 @@ function onDragEnd(): void {
         class="venue-row"
         :class="{
           hidden: !filters.isVenueVisible(venue.slug),
+          unavailable: isUnavailable(venue.slug),
           dragging: draggingSlug === venue.slug,
           'drag-over': overSlug === venue.slug && draggingSlug !== venue.slug,
         }"
-        draggable="true"
-        :title="venueTitle(venue.notes)"
+        :draggable="!isUnavailable(venue.slug)"
+        :title="venueTitle(venue)"
         @dragstart="onDragStart($event, venue.slug)"
         @dragover="onDragOver($event, venue.slug)"
         @dragleave="onDragLeave(venue.slug)"
@@ -83,13 +96,17 @@ function onDragEnd(): void {
           class="venue-toggle"
           type="checkbox"
           :checked="filters.isVenueVisible(venue.slug)"
+          :disabled="isUnavailable(venue.slug)"
           :aria-label="`Show ${venue.label}`"
           @change="filters.toggleVenue(venue.slug)"
           @dragstart.stop.prevent
         />
         <span class="venue-swatch" :style="{ color: venueColor(venue.slug) }" />
         <span class="venue-label">{{ venue.label }}</span>
-        <span v-if="venue.low_data" class="low-data-badge">{{ VENUE_LIST.lowDataLabel }}</span>
+        <span v-if="isUnavailable(venue.slug)" class="unavailable-badge">
+          {{ unavailableLabel() }}
+        </span>
+        <span v-else-if="venue.low_data" class="low-data-badge">{{ VENUE_LIST.lowDataLabel }}</span>
       </li>
     </ul>
   </section>
@@ -169,6 +186,20 @@ function onDragEnd(): void {
   opacity: 0.4;
 }
 
+.venue-row.unavailable {
+  cursor: not-allowed;
+}
+
+.venue-row.unavailable .drag-handle,
+.venue-row.unavailable .venue-label,
+.venue-row.unavailable .venue-swatch {
+  opacity: 0.45;
+}
+
+.venue-row.unavailable .venue-swatch {
+  filter: grayscale(1);
+}
+
 .drag-handle {
   color: var(--color-muted);
   font-size: 0.72rem;
@@ -198,12 +229,19 @@ function onDragEnd(): void {
   white-space: nowrap;
 }
 
-.low-data-badge {
+.low-data-badge,
+.unavailable-badge {
   padding: 0.05rem 0.3rem;
   border: 1px solid v-bind('VENUE_LIST.lowDataBadgeColor');
   border-radius: 3px;
   color: v-bind('VENUE_LIST.lowDataBadgeColor');
   font-size: 0.62rem;
   white-space: nowrap;
+}
+
+.unavailable-badge {
+  border-color: v-bind('VENUE_LIST.unavailableColor');
+  color: v-bind('VENUE_LIST.unavailableColor');
+  font-style: italic;
 }
 </style>

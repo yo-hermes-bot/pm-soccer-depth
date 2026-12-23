@@ -7,7 +7,7 @@ import {
   formatWalkValue,
   type WalkMetricData,
 } from '../../charts/walk'
-import { THEME_COLORS, WALK_CHART } from '../../shared/constants'
+import { HALFTIME_SHADE, THEME_COLORS, WALK_CHART } from '../../shared/constants'
 
 const props = defineProps<{
   data: WalkMetricData
@@ -16,6 +16,7 @@ const props = defineProps<{
   rangeStart: number
   rangeEnd: number
   windowStartMs: number | null
+  halfTime: { start: number; end: number } | null
 }>()
 
 const bodyRef = ref<HTMLElement | null>(null)
@@ -99,6 +100,18 @@ const xTicks = computed(() => xScale.value.ticks(WALK_CHART.xTicks))
 const yTicks = computed(() => yScale.value.ticks(WALK_CHART.yTicks))
 
 const headX = computed(() => xScale.value(props.currentT))
+
+const halfTimeRect = computed(() => {
+  const half = props.halfTime
+  if (!half) return null
+  const [from, to] = xDomain.value
+  const start = Math.max(from, half.start)
+  const end = Math.min(to, half.end)
+  if (end <= start) return null
+  const xs = xScale.value
+  const x = xs(start)
+  return { x, width: Math.max(0, xs(end) - x) }
+})
 
 const paths = computed(() => {
   const xs = xScale.value
@@ -195,6 +208,19 @@ function formatTimeLabel(t: number): string {
       </defs>
 
       <g :transform="`translate(${margin.left},${margin.top})`">
+        <rect
+          v-if="halfTimeRect"
+          class="halftime-shade"
+          :x="halfTimeRect.x"
+          y="0"
+          :width="halfTimeRect.width"
+          :height="plotHeight"
+          :fill="HALFTIME_SHADE.color"
+          :fill-opacity="HALFTIME_SHADE.opacity"
+          pointer-events="none"
+        >
+          <title>Half-time</title>
+        </rect>
         <g class="grid">
           <line
             v-for="tick in yTicks"
