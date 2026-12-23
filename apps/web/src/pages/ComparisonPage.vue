@@ -141,6 +141,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .compare-shell {
   font-variant-numeric: tabular-nums;
+  --timeline-phase-first-half: #14b8a6;
+  --timeline-phase-half-time: var(--color-chart-mid);
+  --timeline-phase-second-half: var(--color-ask);
 }
 
 .brand-kicker {

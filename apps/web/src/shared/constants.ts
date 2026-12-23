@@ -686,6 +686,7 @@ export const COMPARE_HEATMAP = {
 } as const
 export const COMPARE_HEATMAP_LABELS = {
   titleSuffix: 'depth heatmap (price ¢)',
+  titleRange: 'range',
   caption: 'Green bids, red asks. Stronger = more $ (log scale).',
   empty: 'No order book data',
   canvasAria: 'order book depth heatmap',

@@ -93,7 +93,10 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
 <template>
   <section class="heatmap-panel">
     <h2 class="heatmap-title">
-      {{ panel.label }} {{ COMPARE_HEATMAP_LABELS.titleSuffix }} · {{ lo }}¢ – {{ hi }}¢
+      <span>{{ panel.label }} {{ COMPARE_HEATMAP_LABELS.titleSuffix }}</span>
+      <span class="heatmap-title-range">
+        {{ COMPARE_HEATMAP_LABELS.titleRange }} {{ lo }}¢ – {{ hi }}¢
+      </span>
     </h2>
     <div class="heatmap-body">
       <div class="heatmap-y-labels" aria-hidden="true">
@@ -129,12 +132,21 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
 }
 
 .heatmap-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
   margin: 0 0 var(--space-2xs);
   font-family: var(--font-family);
   font-size: var(--font-md);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-snug);
   color: var(--color-text-strong);
+}
+
+.heatmap-title-range {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .heatmap-body {
