@@ -1,6 +1,6 @@
 # 004 – Comparison game selector (Man City vs Hull)
 
-- Status: in progress – 2026-12-23 (branch `spec/004-comparison-game-selector`, stacked on `spec/003-uniform-theme`)
+- Status: complete – 2026-12-23 (branch `spec/004-comparison-game-selector`, stacked on `spec/003-uniform-theme`)
 - Owner: human
 - Executor: orchestrator with per-task subagents (`deepseek/deepseek-v4.1-flash-1214`)
 - Zero code in this spec – pseudo code only.
@@ -87,13 +87,18 @@ committed separately and its hash recorded. Subagents get fresh context per task
   `/compare?game=man-city-vs-hull` directly loads Man City; switching back to Liverpool
   restores Liverpool; outcomes/venues still work.
   Commit: a7773fb
-- [ ] **T2 – Verification, docs and browser smoke for both games.**
+- [x] **T2 – Verification, docs and browser smoke for both games.**
   Run typecheck and production build; `agent-browser` smoke on `/compare` default,
   Man City selector switch, direct `?game=man-city-vs-hull` deep link, outcome switch,
   venue A/B switch, event click zoom, heatmap toggle, charts render, no console errors;
   update README and spec/ADR status; verify ER diagram absent/unchanged; fix defects.
   Human verifier: typecheck/build pass; browser checks show both games render complete
   comparison replay with no console errors; docs mention Man City vs Hull on `/compare`.
+  Verified 2026-12-23: `bun run typecheck` + `bun run build` pass; agent-browser smoke on
+  `/compare` default Liverpool, selector switch to Man City vs Hull, URL
+  `?game=man-city-vs-hull`, direct deep link, switch back to Liverpool, outcome switch,
+  venue A/B switch, event zoom, heatmap toggle, 10 metric charts + 2 heatmap canvases,
+  no console errors; `docs/er-diagram.md` absent. Commit: pending human commit
 
 ## Key constants / config
 
