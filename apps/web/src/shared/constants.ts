@@ -78,6 +78,22 @@ export const WALK_CHART = {
   legendSwatchSize: 9,
 } as const
 
+export const TABLE_CHART = {
+  maxHeight: '360px',
+  cellPadding: '0.35rem 0.55rem',
+  fontSize: '0.75rem',
+  headerFontSize: '0.7rem',
+  stickyFirstColumnWidth: '150px',
+  rowHoverOpacity: 0.35,
+  swatchSize: 8,
+  missingValue: '—',
+  notFillable: 'not fillable',
+  ageSuffix: 's',
+  ageFreshThresholdSec: 5,
+  ageStaleThresholdSec: 60,
+  ageStaleColor: '#E6A23C',
+} as const
+
 // Filters / defaults
 export const LOW_DATA_MIN_ACTIVE_SECONDS = 300
 export const DEFAULT_OUTCOME: Outcome = 'home'
