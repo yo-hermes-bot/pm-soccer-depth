@@ -1,6 +1,6 @@
 # 003 – Uniform theme for comparison page and match depth
 
-- Status: in progress – 2026-12-23 (branch `spec/003-uniform-theme`, stacked on `spec/002-comparison-page`)
+- Status: complete – 2026-12-23 (branch `spec/003-uniform-theme`, stacked on `spec/002-comparison-page`)
 - Owner: human
 - Executor: orchestrator with per-task subagents (`deepseek/deepseek-v4.1-flash-1214`)
 - Zero code in this spec – pseudo code only.
@@ -148,7 +148,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   legible; heatmap/chart colors match tokens; export controls remain usable.
   Commit: 9cb2102
 
-- [ ] **T5 – Verification pass, docs and final fixes.**
+- [x] **T5 – Verification pass, docs and final fixes.**
   Run typecheck and production build; browser verification with `agent-browser` on `/`
   and `/compare` in light and dark at desktop and ~800px/390px widths; check navigation
   links, no console errors, key interactions on both routes; update README and ADR/spec
@@ -156,7 +156,13 @@ committed separately and its hash recorded. Subagents get fresh context per task
   Human verifier: `cd apps/web && bun run typecheck && bun run build` pass; README mentions
   the unified theme; browser smoke and screenshots show consistent palette, typography and
   structure across both routes with no console errors or overflow.
-  Commit: TBD
+  Commit: b54492e
+  Verification evidence: typecheck and production build pass (only Archivo/JetBrains Mono
+  font assets emitted); agent-browser checks on `/` and `/compare` in light/dark at
+  1280×1000, 800×900 and 390×844 with zero horizontal overflow and no console errors;
+  game/outcome/playback/drill-down/venue toggle and comparison playback/outcome/venue/
+  event zoom/full match/ladder/depth range/heatmap/export controls verified; route links
+  verified both directions; unused Bricolage/Merriweather font packages removed.
 
 ## Key constants / config
 
