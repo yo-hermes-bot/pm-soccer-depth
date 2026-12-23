@@ -472,3 +472,15 @@ export const TABLE_COLUMN_TITLES = {
   usd100: '$100',
   usd1000: '$1,000',
 } as const
+
+// Comparison page defaults (spec 002)
+export const COMPARE_DEFAULT_GAME = 'liverpool-vs-tottenham'
+export const COMPARE_DEFAULT_VENUE_A = 'polymarket'
+export const COMPARE_DEFAULT_VENUE_B = 'hyperliquid'
+export const COMPARE_OUTCOMES = ['home', 'draw', 'away'] as const
+export const COMPARE_START_SEC = 1800
+export const COMPARE_SPEEDS = [1, 10, 60, 100, 300] as const
+export const COMPARE_DEFAULT_SPEED = 60
+export const COMPARE_ZOOM_OPTIONS = [600, 120, 30] as const
+export const COMPARE_DEFAULT_ZOOM = 600
+export const COMPARE_MIN_WINDOW_SPAN = 30

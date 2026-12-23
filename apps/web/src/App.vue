@@ -13,12 +13,14 @@ import DepthChart from './features/depth-chart/DepthChart.vue'
 import WalkCharts from './features/walk-charts/WalkCharts.vue'
 import MetricsTable from './features/metrics-table/MetricsTable.vue'
 import Warnings from './features/warnings/Warnings.vue'
+import ComparisonPage from './pages/ComparisonPage.vue'
 
+const isCompareRoute = window.location.pathname.startsWith('/compare')
 const store = useGameStore()
 const filters = useFiltersStore()
 const playback = usePlaybackStore()
 onMounted(() => {
-  void store.loadGames()
+  if (!isCompareRoute) void store.loadGames()
 })
 
 function resetAll(): void {
@@ -33,11 +35,13 @@ function resetAll(): void {
 </script>
 
 <template>
-  <main class="app-shell">
+  <ComparisonPage v-if="isCompareRoute" />
+  <main v-else class="app-shell">
     <aside class="left-pane">
       <header class="brand">
         <h1 class="app-title">{{ APP_TITLE }}</h1>
         <p class="tagline">{{ APP_TAGLINE }}</p>
+        <a href="/compare" class="compare-link">Compare venues →</a>
       </header>
       <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
       <div class="rail-section">
@@ -121,6 +125,18 @@ function resetAll(): void {
   font-size: var(--font-sm);
   line-height: var(--leading-snug);
   color: var(--color-muted);
+}
+
+.compare-link {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.compare-link:hover {
+  text-decoration: underline;
 }
 
 .rail-section {
