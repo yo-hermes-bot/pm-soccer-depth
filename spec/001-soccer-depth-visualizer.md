@@ -277,7 +277,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T12 – Drill-down + median baselines.**
   Event click → ±10 min, dotted median curves per venue and aggregate on depth.
   Human verifier: clicking a goal narrows all charts; dotted curves appear; all exit paths work.
-  Commit: TBD
+  Commit: 1058149
 - [ ] **T13 – Venue list: toggle, drag reorder, reset.**
   Human verifier: hiding a venue removes it from depth and line charts; reordering changes the stack; reset restores defaults.
   Commit: TBD
