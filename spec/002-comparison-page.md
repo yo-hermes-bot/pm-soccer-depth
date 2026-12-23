@@ -176,7 +176,7 @@ integration is its own step. Commit hashes recorded after commits.
   heatmap, charts, theme, export), typecheck/build, README comparison route mention, verify
   ER diagram unchanged/absent; fix any defects found. Human verifier: `bun run typecheck`,
   `bun run build` pass; README documents `/compare`; browser smoke shows no console errors.
-  Commit: TBD
+  Commit: a5c70af
 
 ## Key constants / config
 
