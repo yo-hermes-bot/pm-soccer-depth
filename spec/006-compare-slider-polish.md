@@ -146,7 +146,7 @@ task without human permission unless executing the active spec directive.
   (`scrollWidth === innerWidth`). Screenshots saved at
   `/tmp/opencode/t4-{liverpool,man-city}-{light,dark}-{desktop,narrow}.png`.
   `docs/er-diagram.md` absent and unchanged.
-  Commit: TBD
+  Commit: 1b9e346
 
 ## Key constants / config
 
