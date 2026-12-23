@@ -93,7 +93,7 @@ integration is its own step. Commit hashes recorded after commits.
   mids, clock, loading/error. Human verifier: `cd apps/web && bun run typecheck` and `/`
   link opens `/compare`; page shows `Liverpool 2–1 Tottenham Hotspur`, venue/outcome lists
   with mid values, and `/` still works.
-  Commit: TBD
+  Commit: 2a98578
 - [ ] **T2 – Top bar controls, playback and timeline.**
   Venue A/B selects, outcome buttons with live mid at current t, play/pause, speed
   `[1,10,60,100,300]` default 60, clock formatting (`KO−mm:ss`, `mm:ss`, `45+mm:ss`, `HT mm:ss`,
@@ -104,7 +104,7 @@ integration is its own step. Commit hashes recorded after commits.
   Human verifier: play advances t at chosen speed and stops at window end; dragging range
   narrows charts/clock and pauses; scrubber click/keys seek; phase colors/labels and score
   stretches match match phases.
-  Commit: TBD
+  Commit: 45188bb
 
 - [ ] **T3 – Events sidebar and event zoom.**
   Sidebar event list with "Yellows & subs" toggle (default off), minutes, icons, team
