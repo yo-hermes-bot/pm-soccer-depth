@@ -265,7 +265,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T9 – Depth chart.**
   Linear stacked areas + aggregate outline, bound to the slider.
   Human verifier: scrubbing redraws depth; values match the parquet for a sampled second.
-  Commit: TBD
+  Commit: fe6318b
 - [ ] **T10 – Walk charts.**
   9 charts (buy 3, sell 3, spread, liquidity, price), venue lines + aggregate, progress dot.
   Human verifier: all 9 render and track the slider.
