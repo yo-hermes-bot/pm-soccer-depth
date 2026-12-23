@@ -1,6 +1,6 @@
 # ADR 0005 – Unified persistent timeline slider
 
-- Status: accepted
+- Status: accepted – implemented and verified 2026-12-23 (T1–T3; T3 pending commit)
 - Date: 2026-12-23
 - Branch: `spec/005-unified-timeline-slider` (stacked on `spec/004-comparison-game-selector`)
 - Related spec: `spec/005-unified-timeline-slider.md`
@@ -114,13 +114,16 @@ WindowSlider:
 
 ## Verification
 
-- `cd apps/web && bun run typecheck && bun run build`.
-- `agent-browser` smoke on `/` and `/compare` in light/dark, desktop + narrow:
-  shared bar/seconds visuals, sticky top on scroll, match-depth playback/speed/
-  Space/drill markers/phase seek/outcome toggle, comparison window range/scrubber
-  keyboard/play/zoom/full/score stretches/event zoom/both games, no console errors
-  or overflow.
-- Confirm `docs/er-diagram.md` absent/unchanged.
+- [x] `cd apps/web && bun run typecheck && bun run build` pass.
+- [x] `agent-browser` smoke on `/` and `/compare` in light/dark, desktop (1440×900)
+  and narrow (390×844): shared bar/seconds visuals, sticky top on scroll,
+  match-depth playback/speed/Space/drill markers/phase seek/outcome toggle,
+  comparison window range/scrubber keyboard/play/zoom/full/score stretches/event
+  zoom/both games (default Liverpool vs Tottenham and Man City vs Hull deep
+  link), no console errors and no horizontal overflow.
+- [x] Confirm `docs/er-diagram.md` absent/unchanged.
+- T3 defect fixed: playback controls now switch to a three-row grid at
+  `max-width: 767px` so the shared slider keeps full width on narrow screens.
 
 ## Consequences / open risks
 

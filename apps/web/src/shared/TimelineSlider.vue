@@ -50,6 +50,11 @@ const emit = defineEmits<{
 }>()
 
 const playheadPct = computed(() => timelinePct(props.value, props.min, props.max))
+const bubbleStyle = computed(() => {
+  const pct = playheadPct.value
+  const transform = pct < 8 ? 'translateX(0)' : pct > 92 ? 'translateX(-100%)' : 'translateX(-50%)'
+  return { left: `${pct}%`, transform }
+})
 const clippedBands = computed(() => clipTimelineSegments(props.phaseBands, props.min, props.max))
 const clippedStretches = computed(() =>
   clipTimelineSegments(props.scoreStretches, props.min, props.max),
@@ -117,7 +122,7 @@ function onPhaseMarkerClick(marker: TimelinePhaseMarker, event: MouseEvent): voi
 <template>
   <div class="timeline-slider">
     <div class="bubble-lane" aria-hidden="true">
-      <span class="clock-bubble" :style="{ left: `${playheadPct}%` }">{{ clockText }}</span>
+      <span class="clock-bubble" :style="bubbleStyle">{{ clockText }}</span>
     </div>
 
     <div class="marker-lane">
@@ -241,7 +246,6 @@ function onPhaseMarkerClick(marker: TimelinePhaseMarker, event: MouseEvent): voi
 .clock-bubble {
   position: absolute;
   top: 0;
-  transform: translateX(-50%);
   padding: 0 var(--space-xs);
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-sm);

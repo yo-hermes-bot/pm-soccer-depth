@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
       <span v-if="clock.period" class="clock-period">{{ clock.period }}</span>
     </div>
 
-    <OutcomeToggle />
+    <OutcomeToggle class="playback-outcome" />
   </section>
 </template>
 
@@ -330,6 +330,38 @@ onBeforeUnmount(() => {
 
 .playback-slider {
   min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .playback {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'play speed clock'
+      'slider slider slider'
+      'outcome outcome outcome';
+    gap: var(--space-sm);
+  }
+
+  .play-button {
+    grid-area: play;
+  }
+
+  .speed-control {
+    grid-area: speed;
+  }
+
+  .playback-slider {
+    grid-area: slider;
+  }
+
+  .match-clock {
+    grid-area: clock;
+  }
+
+  .playback-outcome {
+    grid-area: outcome;
+    justify-self: start;
+  }
 }
 
 .match-clock {

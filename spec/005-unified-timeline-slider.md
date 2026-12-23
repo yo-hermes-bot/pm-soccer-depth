@@ -1,6 +1,6 @@
 # 005 – Unified persistent timeline slider
 
-- Status: in progress – 2026-12-23 (branch `spec/005-unified-timeline-slider`, stacked on `spec/004-comparison-game-selector`)
+- Status: implemented and verified – 2026-12-23 (branch `spec/005-unified-timeline-slider`, stacked on `spec/004-comparison-game-selector`; T3 pending commit)
 - Owner: human
 - Executor: orchestrator with per-task subagents (`deepseek/deepseek-v4.1-flash-1214`)
 - Zero code in this spec – pseudo code only.
@@ -205,7 +205,7 @@ task without human permission unless executing the active spec directive.
   component, play/speed/zoom/full/event-zoom work; timeline stays pinned at top
   while scrolling; no console errors; light/dark legible.
   Commit: 2ba6343
-- [ ] **T3 – Verification, docs and browser smoke.** (#48)
+- [x] **T3 – Verification, docs and browser smoke.** (#48)
   Run typecheck and production build; `agent-browser` smoke on `/` and `/compare`
   (both games, light and dark, desktop and narrow widths) checking shared slider
   visuals, sticky top behavior, all interactions, console errors and overflow;
@@ -214,6 +214,20 @@ task without human permission unless executing the active spec directive.
   Human verifier: `cd apps/web && bun run typecheck && bun run build` pass; browser
   evidence shows both routes share the same styled persistent slider at the top
   with working interactions and no console errors; README/spec/ADR updated.
+  Verification notes: `bun run typecheck` and `bun run build` pass after the T3
+  responsive fix. `agent-browser` smoke at 1440×900 and 390×844, light and dark:
+  `/` shared bar/markers/phase labels/seconds bubble, play/pause, speed, scrub,
+  Space (including range input focus), arrows ±1 / Shift±60 / Home, marker
+  drill-down toggle, phase seek, outcome toggle; `/compare` on Liverpool vs
+  Tottenham and Man City vs Hull deep link, shared bar/markers/score stretches/
+  band labels, window keyboard ±60 and pointer drag with min-span, scrubber
+  keyboard/seek, play/speed/event zoom/Full match, books/heatmap/charts/export
+  render; both routes sticky at `top: 0` while scrolling, zero horizontal
+  overflow, no console/page errors. Defects fixed: match-depth playback grid
+  collapsed the slider to 0 px at narrow widths; added a `max-width: 767px`
+  three-row grid (controls, full-width slider, outcome toggle); clock bubble now
+  edge-clamps inside the track instead of clipping at 0%/100%. `docs/er-diagram.md`
+  remains absent/unchanged. Screenshots captured in `/tmp/opencode/t3-*.png`.
   Commit: TBD
 
 ## Key constants / config
