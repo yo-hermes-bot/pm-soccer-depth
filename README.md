@@ -1,14 +1,17 @@
+# pm-soccer-depth
+
 Visualizing the Orderbook Depth of different Prediction Markets during Soccer Games
 
-We will visualize how prediction markets orderbook liquidity changes as the game stats and different game state changes occur. 
+We will visualize how prediction markets orderbook liquidity changes as the game stats and different game state changes occur.
 
-We will analyze the following games: 
+We will analyze the following games:
 
-1. Brentford vs Newcastle - [PL](https://www.premierleague.com/en/match/2645347/brentford-vs-newcastle-united)
+1. Brentford vs Newcastle - [PL](https://www.premierleague.com/en/match/2645347/brentford-vs-newcastle-united) (excluded from the visualizer: no order-book data ingested)
 2. Manchester City vs Hull City - [PL](https://www.premierleague.com/en/match/2645352/manchester-city-vs-hull-city)
-3. Liverpool vs Totenham - [PL](https://www.premierleague.com/en/match/2645351/liverpool-vs-tottenham-hotspur)
+3. Liverpool vs Tottenham - [PL](https://www.premierleague.com/en/match/2645351/liverpool-vs-tottenham-hotspur)
 
 We will ingest data from:
+
 1. Polymarket
 2. Outcomes
 3. MagicMarkets
@@ -17,3 +20,39 @@ We will ingest data from:
 6. Limitless
 7. Pascal
 8. Predict Fun
+
+## Layout
+
+- `apps/prep` – Python prep pipeline (uv, polars): raw ingest parquet → `data/processed/`.
+- `apps/web` – Vue 3 + TypeScript frontend (Bun, Vite, Pinia, d3, hyparquet).
+- `data/processed/` – committed, generated replay data (parquet + `meta.json` + `index.json`).
+- `data/` – raw inputs (ingest configs, timelines, raw parquet); git-ignored, not needed for the web app.
+- `spec/` – specs; the current one is `spec/001-soccer-depth-visualizer.md`.
+- `docs/` – schema references (`docs/parquet.md`) and ADRs.
+
+## Commands
+
+From the repository root:
+
+```sh
+uv run --project apps/prep pytest        # prep test suite (golden metric fixture)
+cd apps/web
+bun install
+bun run dev                              # http://localhost:5173
+bun run build                            # type-check + static build into dist/
+bun run preview                          # serve dist/ locally (needs bun run build first)
+bun run typecheck
+```
+
+The web app reads `data/processed/` through a Vite plugin: served at `/data/` in dev
+and copied into `dist/data/` on build, so the committed processed data is all that
+is needed for a clean checkout.
+
+Prep rebuild commands require the raw inputs (`data/ingested_data/parquet`,
+`data/ingest_config/`, `data/timeline/`), which are not committed:
+
+```sh
+uv run --project apps/prep prep inspect                                          # dry-run canonical book report
+uv run --project apps/prep prep sample --game man-city-vs-hull --outcome home    # dry-run sampled seconds
+uv run --project apps/prep prep build                                            # regenerate data/processed/
+```

@@ -1,0 +1,474 @@
+import type { Outcome } from './types'
+
+export const APP_TITLE = 'Match Depth'
+export const APP_TAGLINE = 'Prediction-market order books, replayed against the match clock.'
+export const FOOTER_NOTE = '1 s grid · forward-filled books · static replay'
+
+// Data endpoints (Vite serves data/processed under /data)
+export const DATA_BASE_PATH = '/data'
+export const PROCESSED_INDEX_URL = `${DATA_BASE_PATH}/index.json`
+export const processedMetaUrl = (slug: string) => `${DATA_BASE_PATH}/${slug}/meta.json`
+export const processedOutcomeUrl = (slug: string, outcome: Outcome) =>
+  `${DATA_BASE_PATH}/${slug}/${outcome}.parquet`
+
+// Theme — dark, low-glare palette (all colors live here)
+export const THEME_COLORS = {
+  background: '#0B0E14',
+  rail: '#0D1119',
+  panel: '#131722',
+  panelRaised: '#1A1F2B',
+  panelInset: '#0F131C',
+  text: '#E6E6E6',
+  textStrong: '#F3F5F8',
+  muted: '#9AA4B2',
+  mutedDim: '#6E7989',
+  grid: '#2A2F3A',
+  border: '#2A2F3A',
+  hairline: '#202632',
+  bid: '#26A69A',
+  ask: '#EF5350',
+  accent: '#56B4E9',
+  warning: '#E6A23C',
+} as const
+
+export const THEME_TINTS = {
+  selection: `color-mix(in srgb, ${THEME_COLORS.accent} 35%, transparent)`,
+  activeVenue: `color-mix(in srgb, ${THEME_COLORS.bid} 14%, transparent)`,
+  rowHover: `color-mix(in srgb, ${THEME_COLORS.text} 4%, transparent)`,
+  activeRow: `color-mix(in srgb, ${THEME_COLORS.accent} 11%, transparent)`,
+  warningRow: `color-mix(in srgb, ${THEME_COLORS.warning} 9%, transparent)`,
+} as const
+
+// Typography tokens
+export const TYPOGRAPHY = {
+  fontFamily:
+    "'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  fontFamilyMono:
+    "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  rootFontSize: '16px',
+  stretch: {
+    condensed: '88%',
+    normal: '100%',
+  },
+  sizes: {
+    xs: '0.6875rem',
+    sm: '0.75rem',
+    md: '0.8125rem',
+    base: '0.875rem',
+    lg: '0.9375rem',
+    xl: '1.0625rem',
+    title: '1.25rem',
+    brand: '1.5rem',
+    score: '2rem',
+    clock: '1.625rem',
+    mid: '2.25rem',
+    readout: '1.125rem',
+  },
+  weights: {
+    normal: 400,
+    medium: 500,
+    semibold: 600,
+    bold: 700,
+  },
+  lineHeights: {
+    tight: 1.15,
+    snug: 1.35,
+    normal: 1.5,
+  },
+  letterSpacing: {
+    tight: '-0.015em',
+    normal: '0',
+    wide: '0.02em',
+    wider: '0.04em',
+  },
+} as const
+
+// Spacing scale (padding, gaps, margins)
+export const SPACING = {
+  '3xs': '0.125rem',
+  '2xs': '0.25rem',
+  xs: '0.375rem',
+  sm: '0.5rem',
+  md: '0.75rem',
+  lg: '1rem',
+  xl: '1.25rem',
+  '2xl': '1.5rem',
+  '3xl': '2rem',
+} as const
+
+export const MOTION = {
+  fast: '120ms',
+  reduced: '0.01ms',
+} as const
+
+// Playback
+export const SPEEDS = [10, 50, 100, 300, 1000]
+export const DEFAULT_SPEED = 100
+export const SLIDER_STEP = 1
+export const PLAYBACK_COLORS = {
+  goalMarker: '#FFFFFF',
+  yellowCardMarker: '#F0E442',
+  redCardMarker: THEME_COLORS.ask,
+  phaseMarker: THEME_COLORS.muted,
+  bandPre: THEME_COLORS.panelRaised,
+  bandFirstHalf: '#1D2433',
+  bandHalfTime: THEME_COLORS.grid,
+  bandSecondHalf: '#1D2433',
+  bandPost: THEME_COLORS.panelRaised,
+} as const
+
+export const HALFTIME_SHADE = {
+  color: PLAYBACK_COLORS.bandHalfTime,
+  opacity: 0.75,
+  stripeColor: 'rgba(230, 230, 230, 0.08)',
+  stripeWidth: '3px',
+  stripeGap: '3px',
+} as const
+
+export const PLAYBACK_LAYOUT = {
+  padding: `${SPACING.md} ${SPACING.lg}`,
+  gap: SPACING.md,
+  markerLaneHeight: '16px',
+  trackLaneHeight: '20px',
+  phaseBandTop: '5px',
+  phaseBandHeight: '10px',
+  phaseLabelLaneHeight: '14px',
+  goalMarkerSize: '10px',
+  goalMarkerTop: '3px',
+  cardMarkerWidth: '7px',
+  cardMarkerHeight: '12px',
+  markerRadius: '2px',
+  thumbSize: '14px',
+  thumbBorderWidth: '2px',
+  phaseMarkerPadding: '0 2px',
+  clockMinWidth: '5.25rem',
+  clockGap: SPACING['2xs'],
+  drillChipMaxWidth: '15rem',
+  speedSelectPadding: `0 ${SPACING.xs}`,
+} as const
+
+// Depth controls
+export const DEPTH_DOMAINS = ['5c', '10c', '15c', '20c', 'full', 'bounded'] as const
+export type DepthDomain = (typeof DEPTH_DOMAINS)[number]
+export const DEFAULT_DOMAIN: DepthDomain = '15c'
+export const DEPTH_DOMAIN_LABELS: Record<DepthDomain, string> = {
+  '5c': '±5c',
+  '10c': '±10c',
+  '15c': '±15c',
+  '20c': '±20c',
+  full: 'full [0:100]',
+  bounded: 'bounded [5:95]',
+}
+export const DEPTH_DOMAIN_HALF_WIDTHS: Partial<Record<DepthDomain, number>> = {
+  '5c': 5,
+  '10c': 10,
+  '15c': 15,
+  '20c': 20,
+}
+export const DEPTH_FULL_RANGE: [number, number] = [0, 100]
+export const DEPTH_BOUNDED_RANGE: [number, number] = [5, 95]
+export const DEFAULT_DEPTH_LOG = false
+export const DEPTH_LOG_MIN_USD = 0.01
+export const DEPTH_CONTROLS = {
+  domainLabel: 'X range',
+  logLabel: 'Log',
+  logAria: 'Log scale depth (unstacked venue lines)',
+  domainAria: 'Depth chart x-axis range',
+  linearAria: 'Linear stacked depth',
+} as const
+
+export const DEPTH_CHART = {
+  height: 400,
+  margin: { top: 30, right: 20, bottom: 44, left: 78 },
+  xTicks: 6,
+  yTicks: 5,
+  bandOpacity: 0.55,
+  bandStrokeOpacity: 0.9,
+  bandStrokeWidth: 0.75,
+  aggregateStrokeWidth: 1.6,
+  aggregateDash: '5 4',
+  venueLineWidth: 1.3,
+  medianStrokeWidth: 1.3,
+  medianDash: '1.5 4',
+  medianOpacity: 0.85,
+  gridStrokeWidth: 1,
+  axisStrokeWidth: 1,
+  tickFontSize: 11,
+  axisLabelFontSize: 11,
+  titleFontSize: 20,
+  legendFontSize: 11,
+  legendSwatchSize: 9,
+  legendSwatchBorderWidth: '1.5px',
+  tickLength: 5,
+  xTickLabelOffset: 18,
+  xAxisLabelOffset: 35,
+  yTickLabelOffset: -10,
+  yAxisLabelOffset: 12,
+  midGuide: {
+    color: THEME_COLORS.accent,
+    opacity: 0.45,
+    dash: '3 4',
+    strokeWidth: 1,
+    labelFontSize: 11,
+    labelOffsetY: -10,
+    labelClamp: 34,
+    labelPrefix: 'Mid',
+  },
+  emptyMinHeight: '360px',
+} as const
+
+export const WALK_CHART = {
+  height: 158,
+  margin: { top: 10, right: 14, bottom: 26, left: 56 },
+  xTicks: 5,
+  yTicks: 3,
+  contextStrokeWidth: 1.1,
+  brightStrokeWidth: 1.6,
+  aggregateStrokeWidth: 1.7,
+  contextOpacity: 0.28,
+  brightOpacity: 0.95,
+  aggregateDash: '5 4',
+  dotRadius: 3,
+  dotStrokeWidth: 1.25,
+  headGuideOpacity: 0.4,
+  gridStrokeWidth: 1,
+  axisStrokeWidth: 1,
+  tickLength: 4,
+  xTickLabelOffset: 15,
+  yTickLabelOffset: -8,
+  tickFontSize: 11,
+  axisLabelFontSize: 11,
+  legendFontSize: 11,
+  legendSwatchSize: 9,
+  emptyMinHeight: '120px',
+  headerPadding: `${SPACING.md} ${SPACING.lg}`,
+  bodyGap: SPACING.xs,
+} as const
+
+export const TABLE_CHART = {
+  maxHeight: '360px',
+  cellPadding: '0.35rem 0.55rem',
+  fontSize: TYPOGRAPHY.sizes.md,
+  headerFontSize: TYPOGRAPHY.sizes.xs,
+  stickyFirstColumnWidth: '152px',
+  stickyHeaderSecondRowTop: '1.77rem',
+  rowHoverBackground: THEME_TINTS.rowHover,
+  swatchSize: 8,
+  swatchBorderWidth: '1.5px',
+  swatchMarginRight: SPACING.sm,
+  missingValue: '—',
+  notFillable: 'not fillable',
+  notFillableColor: THEME_COLORS.warning,
+  ageSuffix: 's',
+  ageFreshThresholdSec: 5,
+  ageStaleThresholdSec: 60,
+  ageStaleColor: THEME_COLORS.warning,
+  headerBackground: THEME_COLORS.panelRaised,
+  aggregateBackground: THEME_COLORS.panelRaised,
+  aggregateDividerColor: THEME_COLORS.border,
+  lineColor: THEME_COLORS.hairline,
+} as const
+
+// Filters / defaults
+export const LOW_DATA_MIN_ACTIVE_SECONDS = 300
+export const DEFAULT_OUTCOME: Outcome = 'home'
+export const DRILL_HALF_WINDOW_MIN = 10
+export const DRILL_MEDIAN_BIN_CENTS = 1
+export const DRILL_COLORS = {
+  chipBorder: THEME_COLORS.accent,
+  chipBackground: '#152433',
+} as const
+
+// Outcome toggle
+export const OUTCOME_TOGGLE = {
+  activeBorder: DRILL_COLORS.chipBorder,
+  activeBackground: DRILL_COLORS.chipBackground,
+  activeTextColor: THEME_COLORS.textStrong,
+  containerBorder: THEME_COLORS.border,
+  containerBackground: THEME_COLORS.background,
+  dividerColor: THEME_COLORS.border,
+  buttonMaxWidth: '9rem',
+  disabledOpacity: 0.4,
+  loadingLabel: 'Loading…',
+} as const
+
+// Warnings
+export const WARNINGS = {
+  heading: 'Warnings',
+  borderColor: THEME_COLORS.warning,
+  backgroundColor: THEME_TINTS.warningRow,
+  textColor: THEME_COLORS.warning,
+  itemTextColor: THEME_COLORS.text,
+  itemRuleWidth: '2px',
+  itemPaddingLeft: SPACING.sm,
+  fontSize: TYPOGRAPHY.sizes.xs,
+  rowGap: SPACING.xs,
+  columnGap: SPACING.sm,
+} as const
+export const TIMELINE_COLORS = {
+  activeBorder: DRILL_COLORS.chipBorder,
+  activeBackground: DRILL_COLORS.chipBackground,
+  playedBorder: DRILL_COLORS.chipBorder,
+  playedBackground: `color-mix(in srgb, ${THEME_COLORS.accent} 8%, transparent)`,
+  futureOpacity: 0.55,
+  goal: PLAYBACK_COLORS.goalMarker,
+  card: PLAYBACK_COLORS.yellowCardMarker,
+  var: PLAYBACK_COLORS.redCardMarker,
+  other: THEME_COLORS.muted,
+  hoverBackground: THEME_TINTS.rowHover,
+} as const
+// Layout
+export const LAYOUT = {
+  leftPaneWidth: '330px',
+  consoleInset: '12px',
+  railPaddingX: '18px',
+  railPaddingY: '18px',
+  railSectionPaddingY: '16px',
+  brandTaglineMaxWidth: '34ch',
+  notesPaddingX: '18px',
+  notesPaddingY: '8px',
+  paneGap: '0px',
+  panePadding: '0px',
+  radius: '8px',
+  radiusSm: '5px',
+  radiusPill: '999px',
+  radiusXs: '3px',
+  borderWidth: '1px',
+  hairlineWidth: '1px',
+  accentBarWidth: '3px',
+  controlHeight: '2rem',
+  playButtonSize: '2.75rem',
+  swatchSize: '9px',
+  swatchBorderWidth: '1.5px',
+  focusOutlineWidth: '2px',
+  focusOutlineOffset: '2px',
+  disabledOpacity: 0.45,
+  srOnlySize: '1px',
+} as const
+
+export const TIMELINE_LAYOUT = {
+  maxHeight: '300px',
+  minuteWidth: '2.35rem',
+  tickSize: '7px',
+  tickRadius: LAYOUT.radiusPill,
+  activeBarWidth: '2px',
+  rowPadding: `${SPACING.xs} ${SPACING.sm}`,
+  rowGap: SPACING.xs,
+  summaryPadding: `0 0 ${SPACING.xs}`,
+} as const
+
+// Venue palette (Okabe-Ito, colorblind-safe)
+export const VENUE_COLORS: Record<string, string> = {
+  polymarket: '#0072B2',
+  hyperliquid: '#009E73',
+  pascal: '#E69F00',
+  magicmarkets: '#D55E00',
+  predictfun: '#56B4E9',
+  sxbet: '#CC79A7',
+  limitless: '#F0E442',
+  pred: '#999999',
+  all: '#FFFFFF',
+}
+
+// Venue list
+export const VENUE_LIST = {
+  dragOverBorder: DRILL_COLORS.chipBorder,
+  dragOverBackground: DRILL_COLORS.chipBackground,
+  lowDataBadgeColor: THEME_COLORS.warning,
+  lowDataLabel: 'low data',
+  unavailableColor: THEME_COLORS.warning,
+  unavailableLabelSuffix: ' not ingested',
+  handle: '⋮⋮',
+  swatchSize: '9px',
+  swatchWidth: '3px',
+  swatchHeight: '14px',
+  badgePadding: `0.05rem ${SPACING.xs}`,
+  hiddenOpacity: 0.4,
+  unavailableOpacity: 0.45,
+  draggingOpacity: 0.45,
+  handleLetterSpacing: '-0.1em',
+  rowPadding: `${SPACING.xs} ${SPACING.sm}`,
+  rowGap: SPACING.sm,
+} as const
+
+// Shared UI labels (sentence case)
+export const LABELS = {
+  gamesHeading: 'Games',
+  gamesLoading: 'Loading games…',
+  gamesEmpty: 'No processed games found.',
+  matchMetaLoading: 'Loading match metadata…',
+  matchMetaEmpty: 'Select a game to view match details.',
+  matchDate: 'Date',
+  matchKickoff: 'Kickoff',
+  matchFullTime: 'Full time',
+  matchId: 'Match ID',
+  bookLoadingPrefix: 'Loading',
+  bookLoadingSuffix: 'book…',
+  bookLoadedSuffix: 'book loaded',
+  rowsSuffix: 'rows',
+  timelineHeading: 'Timeline',
+  timelineCountSuffix: 'events',
+  timelineEmpty: 'No timeline events in window.',
+  venuesHeading: 'Venues',
+  venuesShownSuffix: 'shown',
+  venuesEmpty: 'No venues loaded.',
+  reset: 'Reset',
+  depthTitlePrefix: 'Market depth',
+  depthMidLabel: 'Mid',
+  depthSecondPrefix: 'second',
+  depthMedianHint: 'dotted = pre-event median',
+  depthXAxis: 'Price (cents)',
+  depthYAxis: 'Cumulative notional (USD)',
+  depthEmptyLoading: 'Loading order book…',
+  depthEmptyNone: 'No order book data',
+  depthLegendAggregate: 'Aggregate',
+  depthLegendMedian: 'Pre-event median',
+  walkEmptyLoading: 'Loading order book…',
+  walkEmptyNone: 'No order book data',
+  tableTitlePrefix: 'Metrics at second',
+  tableVenuesSuffix: 'venues',
+  tableEmptyLoading: 'Loading order book…',
+  tableEmptyNone: 'No order book data',
+  tableVenueColumn: 'Venue',
+  tableAgeColumn: 'Age',
+  tableBuyGroup: 'Buy',
+  tableSellGroup: 'Sell',
+  playbackPlayAria: 'Play',
+  playbackPauseAria: 'Pause',
+  playbackPlayTitle: 'Play (Space)',
+  playbackPauseTitle: 'Pause (Space)',
+  speedAria: 'Playback speed',
+  speedTitle: 'Match seconds per real second',
+  sliderAria: 'Match timeline',
+  drilledPrefix: '× drilled:',
+  drillExitTitle: 'Exit drill-down',
+  clockPreMatch: 'Pre-match',
+  clockPre: 'Pre',
+  clockFirstHalf: '1H',
+  clockHalfTime: 'Half-time',
+  clockHalfTimeShort: 'HT',
+  clockSecondHalf: '2H',
+  clockFullTime: 'Full time',
+  clockFullTimeShort: 'FT',
+} as const
+
+export const WALK_METRIC_TITLES = {
+  buySlip10: 'Buy slippage · $10',
+  buySlip100: 'Buy slippage · $100',
+  buySlip1000: 'Buy slippage · $1,000',
+  sellSlip10: 'Sell slippage · $10',
+  sellSlip100: 'Sell slippage · $100',
+  sellSlip1000: 'Sell slippage · $1,000',
+  spread10: 'Spread · $10',
+  liq5c: 'Liquidity · ±5¢',
+  mid: 'Mid price',
+} as const
+
+export const TABLE_COLUMN_TITLES = {
+  mid: 'Mid',
+  spread: 'Spread',
+  liq5c: 'Liq ±5¢',
+  usd10: '$10',
+  usd100: '$100',
+  usd1000: '$1,000',
+} as const
