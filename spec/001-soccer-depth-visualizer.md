@@ -269,7 +269,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T10 – Walk charts.**
   9 charts (buy 3, sell 3, spread, liquidity, price), venue lines + aggregate, progress dot.
   Human verifier: all 9 render and track the slider.
-  Commit: TBD
+  Commit: 8e67327
 - [ ] **T11 – Metrics table.**
   Rows = venues + aggregate, all columns, ✕/not-fillable.
   Human verifier: table values equal chart dots at the same second; a not-fillable case shows ✕ and text.
