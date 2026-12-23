@@ -239,6 +239,12 @@ export function getScoreStretches(meta: GameMeta): CompareScoreStretch[] {
     const end = Math.min(to, phases.fullTime)
     if (end <= start) return
     const label = `${home}–${away}`
+    const color =
+      home === away
+        ? COMPARE_TIMELINE_COLORS.score.draw
+        : home > away
+          ? COMPARE_TIMELINE_COLORS.score.home
+          : COMPARE_TIMELINE_COLORS.score.away
     stretches.push({
       key: `score-${index}`,
       from: start,
@@ -246,8 +252,7 @@ export function getScoreStretches(meta: GameMeta): CompareScoreStretch[] {
       home,
       away,
       label,
-      color:
-        COMPARE_TIMELINE_COLORS.scoreStretches[index % COMPARE_TIMELINE_COLORS.scoreStretches.length],
+      color,
     })
     index += 1
   }

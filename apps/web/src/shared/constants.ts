@@ -97,7 +97,11 @@ export const TIMELINE_PHASE_COLORS = {
   halfTime: '#eab308',
   secondHalf: '#ef4444',
   post: '#71717a',
-  scoreStretches: ['#64748b', '#0d9488', '#7c3aed', '#b45309'],
+  score: {
+    draw: '#64748b',
+    home: '#0d9488',
+    away: '#7c3aed',
+  },
   trackLight: '#e4e4e7',
   trackDark: '#3f3f46',
   markerYellow: '#eab308',
@@ -599,12 +603,11 @@ export const COMPARE_TIMELINE_COLORS = {
   halfTime: 'var(--timeline-phase-half-time)',
   secondHalf: 'var(--timeline-phase-second-half)',
   post: 'var(--timeline-phase-post)',
-  scoreStretches: [
-    'var(--timeline-score-1)',
-    'var(--timeline-score-2)',
-    'var(--timeline-score-3)',
-    'var(--timeline-score-4)',
-  ],
+  score: {
+    draw: 'var(--timeline-score-draw)',
+    home: 'var(--timeline-score-home)',
+    away: 'var(--timeline-score-away)',
+  },
   track: 'var(--timeline-track)',
   fill: 'var(--timeline-fill)',
 } as const
