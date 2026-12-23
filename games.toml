@@ -1,0 +1,16 @@
+# Games included in the depth visualizer.
+# Brentford vs Newcastle (2645347) is out of scope: no order-book data was ingested.
+
+[games.man-city-vs-hull]
+match_id = "2645352"
+home_team = "Manchester City"
+away_team = "Hull City"
+ingest_config = "data/ingest_config/man-city-vs-hull.toml"
+timeline = "data/timeline/2645352/manchester-city-vs-hull-city.json"
+
+[games.liverpool-vs-tottenham]
+match_id = "2645351"
+home_team = "Liverpool"
+away_team = "Tottenham Hotspur"
+ingest_config = "data/ingest_config/liverpool-vs-tottenham.toml"
+timeline = "data/timeline/2645351/liverpool-vs-tottenham-hotspur.json"
