@@ -639,7 +639,7 @@ export const COMPARE_EVENTS_LABELS = {
 // Comparison order books (T4)
 export const COMPARE_DEPTH_RANGES = ['mid5', 'mid10', 'mid25', '0-100', '5-95', '10-90'] as const
 export type CompareDepthRange = (typeof COMPARE_DEPTH_RANGES)[number]
-export const COMPARE_DEFAULT_DEPTH_RANGE: CompareDepthRange = 'mid10'
+export const COMPARE_DEFAULT_DEPTH_RANGE: CompareDepthRange = '10-90'
 export const COMPARE_DEPTH_RANGE_LABELS: Record<CompareDepthRange, string> = {
   mid5: 'Mid ±5¢',
   mid10: 'Mid ±10¢',
