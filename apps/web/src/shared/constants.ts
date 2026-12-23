@@ -1,0 +1,55 @@
+import type { Outcome } from './types'
+
+export const APP_TITLE = 'Soccer Prediction-Market Depth Visualizer'
+
+// Data endpoints (Vite serves data/processed under /data)
+export const DATA_BASE_PATH = '/data'
+export const PROCESSED_INDEX_URL = `${DATA_BASE_PATH}/index.json`
+export const processedMetaUrl = (slug: string) => `${DATA_BASE_PATH}/${slug}/meta.json`
+export const processedOutcomeUrl = (slug: string, outcome: Outcome) =>
+  `${DATA_BASE_PATH}/${slug}/${outcome}.parquet`
+
+// Playback
+export const SPEEDS = [10, 50, 100, 300, 1000]
+export const DEFAULT_SPEED = 100
+
+// Depth controls
+export const DEPTH_DOMAINS = ['5c', '10c', '15c', '20c', 'full', 'bounded'] as const
+export const DEFAULT_DOMAIN = '15c'
+
+// Filters / defaults
+export const LOW_DATA_MIN_ACTIVE_SECONDS = 300
+export const DEFAULT_OUTCOME: Outcome = 'home'
+export const DRILL_HALF_WINDOW_MIN = 10
+
+// Venue palette (Okabe-Ito, colorblind-safe)
+export const VENUE_COLORS: Record<string, string> = {
+  polymarket: '#0072B2',
+  hyperliquid: '#009E73',
+  pascal: '#E69F00',
+  magicmarkets: '#D55E00',
+  predictfun: '#56B4E9',
+  sxbet: '#CC79A7',
+  limitless: '#F0E442',
+  pred: '#999999',
+  all: '#FFFFFF',
+}
+
+// Theme
+export const THEME_COLORS = {
+  background: '#0B0E14',
+  panel: '#131722',
+  text: '#E6E6E6',
+  muted: '#9AA4B2',
+  grid: '#2A2F3A',
+  bid: '#26A69A',
+  ask: '#EF5350',
+} as const
+
+// Layout
+export const LAYOUT = {
+  leftPaneWidth: '340px',
+  paneGap: '12px',
+  panePadding: '16px',
+  radius: '8px',
+} as const
