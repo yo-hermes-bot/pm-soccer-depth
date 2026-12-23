@@ -273,7 +273,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T11 – Metrics table.**
   Rows = venues + aggregate, all columns, ✕/not-fillable.
   Human verifier: table values equal chart dots at the same second; a not-fillable case shows ✕ and text.
-  Commit: TBD
+  Commit: 7079109
 - [ ] **T12 – Drill-down + median baselines.**
   Event click → ±10 min, dotted median curves per venue and aggregate on depth.
   Human verifier: clicking a goal narrows all charts; dotted curves appear; all exit paths work.
