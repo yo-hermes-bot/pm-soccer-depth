@@ -111,7 +111,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   routes; no compile errors or missing imports.
   Commit: 16e198a
 
-- [ ] **T2 – Match depth uses the shared palette in light and dark.**
+- [x] **T2 – Match depth uses the shared palette in light and dark.**
   Replace hardcoded dark-only theme colors across all match-depth components, SVG charts,
   table, playback bands/markers, timeline, venue list/swatches, outcome toggle, warnings
   and drill chip with semantic CSS variables/tokens from T1. Map venue colors to the
@@ -121,7 +121,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   charts, metrics table, playback timeline, outcome toggle, venue list and warnings are
   readable with no hardcoded navy/dark-only surfaces; game switch, outcome switch,
   playback, drill-down and venue toggle still work.
-  Commit: TBD
+  Commit: 2e92d56
 
 - [ ] **T3 – Comparison page adopts the match-depth shell structure.**
   Extract/share the match-depth app shell classes and restructure `ComparisonPage`: sticky
