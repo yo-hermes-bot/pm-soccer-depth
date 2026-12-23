@@ -253,7 +253,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T6 – Web scaffold.**
   Vue 3 + TS + Vite + Bun, Pinia installed, placeholder page.
   Human verifier: `cd apps/web && bun run dev` serves the placeholder.
-  Commit: TBD
+  Commit: fe1c855
 - [ ] **T7 – Data loading + game selector + metadata.**
   hyparquet integration (first new dependency), `meta.json` loading, left-pane header.
   Human verifier: page lists both games; switching shows correct teams/date/kickoff/score.
