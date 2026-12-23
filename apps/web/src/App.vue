@@ -24,6 +24,7 @@ onMounted(() => {
 function resetAll(): void {
   filters.exitDrill()
   filters.resetVenues()
+  filters.resetDepthControls()
   playback.reset(store.meta?.n_seconds ?? 0)
   if (store.meta && store.outcome !== DEFAULT_OUTCOME) {
     void store.loadOutcome(DEFAULT_OUTCOME)

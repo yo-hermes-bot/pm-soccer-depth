@@ -35,6 +35,14 @@ export const HALFTIME_SHADE = {
 export const DEPTH_DOMAINS = ['5c', '10c', '15c', '20c', 'full', 'bounded'] as const
 export type DepthDomain = (typeof DEPTH_DOMAINS)[number]
 export const DEFAULT_DOMAIN: DepthDomain = '15c'
+export const DEPTH_DOMAIN_LABELS: Record<DepthDomain, string> = {
+  '5c': '±5c',
+  '10c': '±10c',
+  '15c': '±15c',
+  '20c': '±20c',
+  full: 'full [0:100]',
+  bounded: 'bounded [5:95]',
+}
 export const DEPTH_DOMAIN_HALF_WIDTHS: Partial<Record<DepthDomain, number>> = {
   '5c': 5,
   '10c': 10,
@@ -43,6 +51,15 @@ export const DEPTH_DOMAIN_HALF_WIDTHS: Partial<Record<DepthDomain, number>> = {
 }
 export const DEPTH_FULL_RANGE: [number, number] = [0, 100]
 export const DEPTH_BOUNDED_RANGE: [number, number] = [5, 95]
+export const DEFAULT_DEPTH_LOG = false
+export const DEPTH_LOG_MIN_USD = 0.01
+export const DEPTH_CONTROLS = {
+  domainLabel: 'X range',
+  logLabel: 'Log',
+  logAria: 'Log scale depth (unstacked venue lines)',
+  domainAria: 'Depth chart x-axis range',
+  linearAria: 'Linear stacked depth',
+} as const
 
 export const DEPTH_CHART = {
   height: 380,
@@ -53,6 +70,7 @@ export const DEPTH_CHART = {
   bandStrokeOpacity: 0.9,
   aggregateStrokeWidth: 1.6,
   aggregateDash: '5 4',
+  venueLineWidth: 1.3,
   medianStrokeWidth: 1.3,
   medianDash: '1.5 4',
   medianOpacity: 0.85,

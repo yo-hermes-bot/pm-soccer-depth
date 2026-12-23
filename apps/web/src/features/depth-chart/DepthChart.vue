@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { scaleLinear, type ScaleLinear } from 'd3-scale'
+import { scaleLinear, scaleLog, type ScaleLinear, type ScaleLogarithmic } from 'd3-scale'
 import { area, curveStepAfter, line } from 'd3-shape'
 import {
   buildDepthModel,
@@ -13,11 +13,13 @@ import {
 import { computeMedianBaselines, type MedianTarget } from '../../charts/median'
 import { getBookIndex } from '../../data/bookIndex'
 import {
-  DEFAULT_DOMAIN,
   DEPTH_CHART,
+  DEPTH_CONTROLS,
+  DEPTH_DOMAIN_LABELS,
+  DEPTH_DOMAINS,
+  DEPTH_LOG_MIN_USD,
   THEME_COLORS,
   VENUE_COLORS,
-  type DepthDomain,
 } from '../../shared/constants'
 import type { Outcome, VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
@@ -28,7 +30,6 @@ const gameStore = useGameStore()
 const playback = usePlaybackStore()
 const filters = useFiltersStore()
 
-const domain = ref<DepthDomain>(DEFAULT_DOMAIN)
 const containerRef = ref<HTMLElement | null>(null)
 const containerWidth = ref(900)
 let resizeObserver: ResizeObserver | null = null
@@ -97,7 +98,7 @@ const centerPrice = computed(() =>
   ),
 )
 
-const xRange = computed(() => depthDomainRange(domain.value, centerPrice.value))
+const xRange = computed(() => depthDomainRange(filters.depthDomain, centerPrice.value))
 
 const model = computed(() => {
   if (!bookIndex.value) return null
@@ -159,7 +160,15 @@ const xScale = computed(() =>
   scaleLinear().domain(xRange.value).range([0, plotWidth.value]),
 )
 
-const yScale = computed(() => {
+const yScale = computed<ScaleLinear<number, number> | ScaleLogarithmic<number, number>>(() => {
+  if (filters.depthLog) {
+    const maxLine = Math.max(model.value?.maxLineY ?? 0, baselineMaxY.value)
+    const upper = maxLine > DEPTH_LOG_MIN_USD ? maxLine : DEPTH_LOG_MIN_USD * 100
+    return scaleLog()
+      .domain([DEPTH_LOG_MIN_USD, upper])
+      .range([plotHeight, 0])
+      .clamp(true)
+  }
   const maxY = Math.max(model.value?.maxY ?? 0, baselineMaxY.value)
   return scaleLinear()
     .domain([0, maxY > 0 ? maxY : 1])
@@ -184,10 +193,12 @@ function formatUsdTick(value: number): string {
   return `$${value.toFixed(2)}`
 }
 
+type DepthScale = ScaleLinear<number, number> | ScaleLogarithmic<number, number>
+
 function areaPath(
   points: DepthBandPoint[],
   xs: ScaleLinear<number, number>,
-  ys: ScaleLinear<number, number>,
+  ys: DepthScale,
 ): string {
   return (
     area<DepthBandPoint>()
@@ -201,7 +212,7 @@ function areaPath(
 function linePath(
   points: DepthCurvePoint[],
   xs: ScaleLinear<number, number>,
-  ys: ScaleLinear<number, number>,
+  ys: DepthScale,
 ): string {
   return (
     line<DepthCurvePoint>()
@@ -231,6 +242,21 @@ const askBands = computed(() => {
     if (!band.points.some((point) => point.y1 - point.y0 > 0)) return []
     return [{ ...band, path: areaPath(band.points, xs, ys) }]
   })
+})
+
+const venueLinePaths = computed(() => {
+  const current = model.value
+  if (!current || !filters.depthLog) return []
+  const xs = xScale.value
+  const ys = yScale.value
+  const paths: Array<{ key: string; d: string; color: string }> = []
+  for (const side of ['bid', 'ask'] as const) {
+    for (const venueLine of current[side].lines) {
+      const d = linePath(venueLine.points, xs, ys)
+      if (d) paths.push({ key: `${side}-${venueLine.slug}`, d, color: venueLine.color })
+    }
+  }
+  return paths
 })
 
 const aggregatePaths = computed(() => {
@@ -316,6 +342,24 @@ const midLabel = computed(() => {
         <span class="chart-meta">Mid {{ midLabel }} · second {{ currentT }}</span>
         <span v-if="filters.drilledEvent" class="chart-meta">dotted = pre-event median</span>
       </div>
+      <div class="depth-controls">
+        <label class="control">
+          <input
+            v-model="filters.depthLog"
+            type="checkbox"
+            :aria-label="DEPTH_CONTROLS.logAria"
+          />
+          <span>{{ DEPTH_CONTROLS.logLabel }}</span>
+        </label>
+        <label class="control">
+          <span>{{ DEPTH_CONTROLS.domainLabel }}</span>
+          <select v-model="filters.depthDomain" :aria-label="DEPTH_CONTROLS.domainAria">
+            <option v-for="option in DEPTH_DOMAINS" :key="option" :value="option">
+              {{ DEPTH_DOMAIN_LABELS[option] }}
+            </option>
+          </select>
+        </label>
+      </div>
       <ul class="legend" aria-label="Venue legend">
         <li v-for="item in legendItems" :key="item.key" class="legend-item">
           <span
@@ -364,7 +408,7 @@ const midLabel = computed(() => {
             />
           </g>
 
-          <g class="bands">
+          <g v-if="!filters.depthLog" class="bands">
             <path
               v-for="band in bidBands"
               :key="`bid-${band.slug}`"
@@ -384,6 +428,18 @@ const midLabel = computed(() => {
               :stroke="band.color"
               :stroke-opacity="DEPTH_CHART.bandStrokeOpacity"
               stroke-width="0.75"
+            />
+          </g>
+
+          <g v-else class="venue-lines">
+            <path
+              v-for="path in venueLinePaths"
+              :key="path.key"
+              :d="path.d"
+              fill="none"
+              :stroke="path.color"
+              :stroke-opacity="DEPTH_CHART.bandStrokeOpacity"
+              :stroke-width="DEPTH_CHART.venueLineWidth"
             />
           </g>
 
@@ -534,6 +590,30 @@ const midLabel = computed(() => {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.depth-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.control select {
+  padding: 0.1rem 0.25rem;
+  border: 1px solid var(--color-grid);
+  border-radius: 4px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font: inherit;
 }
 
 .legend {

@@ -1,6 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { DRILL_HALF_WINDOW_MIN } from '../shared/constants'
+import {
+  DEFAULT_DEPTH_LOG,
+  DEFAULT_DOMAIN,
+  DRILL_HALF_WINDOW_MIN,
+  type DepthDomain,
+} from '../shared/constants'
 import type { MatchEvent, Outcome, VenueMeta } from '../shared/types'
 import { useGameStore } from './game'
 import { usePlaybackStore } from './playback'
@@ -81,6 +86,14 @@ export const useFiltersStore = defineStore('filters', () => {
       return
     }
     enterDrill(event)
+  }
+
+  const depthDomain = ref<DepthDomain>(DEFAULT_DOMAIN)
+  const depthLog = ref<boolean>(DEFAULT_DEPTH_LOG)
+
+  function resetDepthControls(): void {
+    depthDomain.value = DEFAULT_DOMAIN
+    depthLog.value = DEFAULT_DEPTH_LOG
   }
 
   const venueOrder = ref<string[]>([])
@@ -182,6 +195,9 @@ export const useFiltersStore = defineStore('filters', () => {
     enterDrill,
     exitDrill,
     toggleDrill,
+    depthDomain,
+    depthLog,
+    resetDepthControls,
     venueOrder,
     hiddenVenues,
     orderedVenues,

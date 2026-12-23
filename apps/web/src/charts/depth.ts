@@ -43,15 +43,27 @@ export interface DepthCurvePoint {
   y: number
 }
 
+export interface DepthVenueLine {
+  slug: string
+  label: string
+  color: string
+  points: DepthCurvePoint[]
+}
+
 export interface DepthSideModel {
   bands: DepthBand[]
+  /** Unstacked per-venue cumulative curves (used in log mode). */
+  lines: DepthVenueLine[]
   aggregate: DepthCurvePoint[]
 }
 
 export interface DepthModel {
   bid: DepthSideModel
   ask: DepthSideModel
+  /** Maximum stacked height across both sides (linear mode). */
   maxY: number
+  /** Maximum individual curve value across venues and aggregate (log mode). */
+  maxLineY: number
 }
 
 /**
@@ -144,30 +156,41 @@ function buildSide(
   side: DepthSide,
   xMin: number,
   xMax: number,
-): { model: DepthSideModel; maxY: number } {
+): { model: DepthSideModel; maxY: number; maxLineY: number } {
   const perVenueLevels = venues.map((venue) => levelsFromRow(venue.row, side))
   const xs = sideBreakpoints(perVenueLevels, xMin, xMax)
 
   const stackedTop = new Array<number>(xs.length).fill(0)
   const bands: DepthBand[] = []
+  const lines: DepthVenueLine[] = []
   let maxY = 0
+  let maxLineY = 0
 
   for (let v = 0; v < venues.length; v += 1) {
     const venue = venues[v]
     const values = cumulativeValuesAt(perVenueLevels[v], side, xs)
     const points: DepthBandPoint[] = new Array(xs.length)
+    const linePoints: DepthCurvePoint[] = new Array(xs.length)
     for (let i = 0; i < xs.length; i += 1) {
       const y0 = stackedTop[i]
       const y1 = y0 + values[i]
       stackedTop[i] = y1
       points[i] = { x: xs[i], y0, y1 }
+      linePoints[i] = { x: xs[i], y: values[i] }
       if (y1 > maxY) maxY = y1
+      if (values[i] > maxLineY) maxLineY = values[i]
     }
     bands.push({
       slug: venue.slug,
       label: venue.label,
       color: venue.color,
       points,
+    })
+    lines.push({
+      slug: venue.slug,
+      label: venue.label,
+      color: venue.color,
+      points: linePoints,
     })
   }
 
@@ -179,10 +202,11 @@ function buildSide(
     aggregate = aggregateXs.map((x, i) => ({ x, y: aggregateValues[i] }))
     for (const point of aggregate) {
       if (point.y > maxY) maxY = point.y
+      if (point.y > maxLineY) maxLineY = point.y
     }
   }
 
-  return { model: { bands, aggregate }, maxY }
+  return { model: { bands, lines, aggregate }, maxY, maxLineY }
 }
 
 export function buildDepthModel(
@@ -197,6 +221,7 @@ export function buildDepthModel(
     bid: bid.model,
     ask: ask.model,
     maxY: Math.max(bid.maxY, ask.maxY, 0),
+    maxLineY: Math.max(bid.maxLineY, ask.maxLineY, 0),
   }
 }
 
