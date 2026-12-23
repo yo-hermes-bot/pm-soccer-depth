@@ -123,7 +123,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   playback, drill-down and venue toggle still work.
   Commit: 2e92d56
 
-- [ ] **T3 – Comparison page adopts the match-depth shell structure.**
+- [x] **T3 – Comparison page adopts the match-depth shell structure.**
   Extract/share the match-depth app shell classes and restructure `ComparisonPage`: sticky
   left rail with brand header (comparison title, tagline, back link), outcome selector with
   live mids, venue A/B selects, and events sidebar with minor toggle; right instrument
@@ -134,7 +134,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   Human verifier: `/compare` visibly mirrors the `/` rail + console + footer structure;
   play/pause, speed, zoom, full match, outcome switch, venue A/B change, event click zoom,
   ladder toggle, depth range, heatmap toggles and export bar all still work.
-  Commit: TBD
+  Commit: 2eb8b51
 
 - [ ] **T4 – Comparison components restyled to shared typography and section system.**
   Restyle comparison topbar/controls, events list, timeline, order book panels, heatmap,
