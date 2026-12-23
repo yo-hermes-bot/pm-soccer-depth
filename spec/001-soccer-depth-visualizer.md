@@ -233,7 +233,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T1 – Prep scaffold.**
   `apps/prep` uv project (polars, pytest), package layout, empty CLI entry point.
   Human verifier: `uv run --project apps/prep pytest` passes a placeholder test; `prep --help` prints commands.
-  Commit: TBD
+  Commit: e96008f
 - [ ] **T2 – Canonical book report (writes nothing).**
   Config→instrument mapping, Yes canonicalization, pair validation.
   Human verifier: `prep inspect` prints per game × outcome × venue row counts; brentford absent; limitless draw warning; low-data flags; sxbet fallback count shown.
