@@ -2,17 +2,27 @@
 import { onMounted, computed } from 'vue'
 import { APP_TITLE, LAYOUT, THEME_COLORS } from './shared/constants'
 import { useGameStore } from './stores/game'
+import { useFiltersStore } from './stores/filters'
+import { usePlaybackStore } from './stores/playback'
 import GameSelect from './features/game-select/GameSelect.vue'
 import MatchMeta from './features/match-meta/MatchMeta.vue'
+import Timeline from './features/timeline/Timeline.vue'
 import Playback from './features/playback/Playback.vue'
 import DepthChart from './features/depth-chart/DepthChart.vue'
 import WalkCharts from './features/walk-charts/WalkCharts.vue'
 import MetricsTable from './features/metrics-table/MetricsTable.vue'
 
 const store = useGameStore()
+const filters = useFiltersStore()
+const playback = usePlaybackStore()
 onMounted(() => {
   void store.loadGames()
 })
+
+function resetAll(): void {
+  filters.exitDrill()
+  playback.reset(store.meta?.n_seconds ?? 0)
+}
 
 const themeStyle = computed(() => ({
   '--color-bg': THEME_COLORS.background,
@@ -36,6 +46,10 @@ const themeStyle = computed(() => ({
       <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
       <GameSelect />
       <MatchMeta />
+      <Timeline />
+      <button type="button" class="reset-button" :disabled="!store.meta" @click="resetAll">
+        Reset
+      </button>
     </aside>
     <section class="right-pane">
       <Playback />
@@ -77,6 +91,27 @@ const themeStyle = computed(() => ({
   border-radius: var(--radius);
   color: var(--color-ask);
   font-size: 0.85rem;
+}
+
+.reset-button {
+  align-self: flex-start;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-grid);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.reset-button:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+.reset-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .right-pane {

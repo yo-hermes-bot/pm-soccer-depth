@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
-import { PLAYBACK_COLORS, SLIDER_STEP, SPEEDS } from '../../shared/constants'
+import {
+  DRILL_COLORS,
+  PLAYBACK_COLORS,
+  SLIDER_STEP,
+  SPEEDS,
+} from '../../shared/constants'
 import type { MatchEvent } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
+import { matchEventKey, useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
 import { getPhaseTimes, matchClockAt } from './clock'
 
 const gameStore = useGameStore()
 const playback = usePlaybackStore()
+const filters = useFiltersStore()
 
 const meta = computed(() => gameStore.meta)
 const phases = computed(() => getPhaseTimes(meta.value))
@@ -105,11 +112,13 @@ function markerColor(event: MatchEvent): string {
 
 interface SliderMarker {
   key: string
+  event: MatchEvent
   tSec: number
   leftPct: number
   color: string
   shape: 'goal' | 'card'
   title: string
+  active: boolean
 }
 
 const markers = computed<SliderMarker[]>(() => {
@@ -121,13 +130,16 @@ const markers = computed<SliderMarker[]>(() => {
     .map((event, index) => {
       const minute = event.minute > 0 ? `${event.minute}' ` : ''
       const team = event.team_name ? ` — ${event.team_name}` : ''
+      const active = filters.drilledKey === matchEventKey(event)
       return {
         key: `${event.type}-${event.t_sec}-${index}`,
+        event,
         tSec: event.t_sec,
         leftPct: positionPct(event.t_sec),
         color: markerColor(event),
         shape: event.type === 'GOAL' ? 'goal' : 'card',
         title: `${minute}${event.label}${team}`,
+        active,
       }
     })
 })
@@ -169,6 +181,21 @@ function seekFromClick(tSec: number, event: MouseEvent): void {
   }
   seekTo(tSec)
 }
+
+function onMarkerClick(marker: SliderMarker, event: MouseEvent): void {
+  if (event.detail > 0 && event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.blur()
+  }
+  filters.toggleDrill(marker.event)
+}
+
+const drillLabel = computed(() => {
+  const event = filters.drilledEvent
+  if (!event) return ''
+  const minute = event.minute > 0 ? `${event.minute}' ` : ''
+  const team = event.team_name ? ` — ${event.team_name}` : ''
+  return `${minute}${event.label}${team}`
+})
 
 function onSliderInput(event: Event): void {
   const target = event.target as HTMLInputElement
@@ -228,11 +255,16 @@ onBeforeUnmount(() => {
           :key="marker.key"
           type="button"
           class="event-marker"
-          :class="`marker-${marker.shape}`"
+          :class="[`marker-${marker.shape}`, { active: marker.active }]"
           :style="{ left: `${marker.leftPct}%`, backgroundColor: marker.color }"
-          :title="marker.title"
-          :aria-label="`Seek to ${marker.title}`"
-          @click="seekFromClick(marker.tSec, $event)"
+          :title="
+            marker.active
+              ? `Exit drill-down for ${marker.title}`
+              : `Drill down to ${marker.title} (±10 min)`
+          "
+          :aria-label="`Drill down to ${marker.title}`"
+          :aria-pressed="marker.active"
+          @click="onMarkerClick(marker, $event)"
         />
       </div>
 
@@ -282,6 +314,19 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="match-clock">
+      <button
+        v-if="filters.drilledEvent"
+        type="button"
+        class="drill-chip"
+        :style="{
+          borderColor: DRILL_COLORS.chipBorder,
+          backgroundColor: DRILL_COLORS.chipBackground,
+        }"
+        title="Exit drill-down"
+        @click="filters.exitDrill()"
+      >
+        × drilled: {{ drillLabel }}
+      </button>
       <span class="clock-primary">{{ clock.primary }}</span>
       <span v-if="clock.period" class="clock-period">{{ clock.period }}</span>
     </div>
@@ -368,6 +413,11 @@ onBeforeUnmount(() => {
 .event-marker:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 1px;
+}
+
+.event-marker.active {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .track-lane {
@@ -472,8 +522,28 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  gap: 0.2rem;
   min-width: 4.5rem;
   font-variant-numeric: tabular-nums;
+}
+
+.drill-chip {
+  max-width: 15rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid;
+  border-radius: 999px;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.64rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.drill-chip:hover {
+  filter: brightness(1.2);
 }
 
 .clock-primary {

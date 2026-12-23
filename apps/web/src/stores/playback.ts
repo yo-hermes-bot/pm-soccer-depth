@@ -87,6 +87,24 @@ export const usePlaybackStore = defineStore('playback', () => {
     if (safe <= 0) pause()
   }
 
+  /** Narrow the active slider/chart window (drill-down) without changing total duration. */
+  function setViewRange(start: number, end: number): void {
+    const max = Math.max(0, duration.value - 1)
+    const safeStart = clamp(Math.floor(start), 0, max)
+    const safeEnd = clamp(Math.floor(end), safeStart, max)
+    rangeStart.value = safeStart
+    rangeEnd.value = safeEnd
+    currentSec.value = clamp(currentSec.value, safeStart, safeEnd)
+  }
+
+  /** Restore the full window while keeping the current playback time if it fits. */
+  function clearViewRange(): void {
+    const max = Math.max(0, duration.value - 1)
+    rangeStart.value = 0
+    rangeEnd.value = max
+    currentSec.value = clamp(currentSec.value, rangeStart.value, rangeEnd.value)
+  }
+
   function reset(nSeconds = 0): void {
     pause()
     speed.value = DEFAULT_SPEED
@@ -109,6 +127,8 @@ export const usePlaybackStore = defineStore('playback', () => {
     seek,
     scrub,
     setDuration,
+    setViewRange,
+    clearViewRange,
     reset,
   }
 })

@@ -13,6 +13,8 @@ const props = defineProps<{
   data: WalkMetricData
   currentT: number
   nSeconds: number
+  rangeStart: number
+  rangeEnd: number
   windowStartMs: number | null
 }>()
 
@@ -42,21 +44,47 @@ const plotWidth = computed(() => Math.max(10, bodyWidth.value - margin.left - ma
 const plotHeight = WALK_CHART.height - margin.top - margin.bottom
 const clipId = computed(() => `walk-clip-${props.data.metric.key}`)
 
+const xDomain = computed<[number, number]>(() => {
+  const start = Math.max(0, props.rangeStart)
+  const end = Math.min(Math.max(start, props.nSeconds - 1), props.rangeEnd)
+  if (end <= start) return [start, start + 1]
+  return [start, end]
+})
+
 const xScale = computed(() =>
   scaleLinear()
-    .domain([0, Math.max(1, props.nSeconds - 1)])
+    .domain(xDomain.value)
     .range([0, plotWidth.value]),
 )
 
+const rangeStats = computed(() => {
+  const [from, to] = xDomain.value
+  let lo = Number.POSITIVE_INFINITY
+  let hi = Number.NEGATIVE_INFINITY
+  let hasData = false
+  for (const series of props.data.series) {
+    const end = Math.min(series.values.length - 1, to)
+    for (let t = Math.max(0, from); t <= end; t += 1) {
+      const value = series.values[t]
+      if (!Number.isFinite(value)) continue
+      if (value < lo) lo = value
+      if (value > hi) hi = value
+      hasData = true
+    }
+  }
+  return { lo, hi, hasData }
+})
+
 const yScale = computed(() => {
   const current = props.data
-  let lo = current.yMin
-  let hi = current.yMax
+  const stats = rangeStats.value
+  let lo = stats.hasData ? stats.lo : current.yMin
+  let hi = stats.hasData ? stats.hi : current.yMax
   if (current.metric.includeZero) {
     lo = Math.min(0, lo)
     hi = Math.max(0, hi)
   }
-  if (!current.hasData || lo === hi) {
+  if (!stats.hasData || lo === hi) {
     return scaleLinear()
       .domain([lo, hi === lo ? lo + 1 : hi])
       .range([plotHeight, 0])
@@ -75,9 +103,10 @@ const headX = computed(() => xScale.value(props.currentT))
 const paths = computed(() => {
   const xs = xScale.value
   const ys = yScale.value
+  const [from, to] = xDomain.value
   return props.data.series.map((series) => ({
     series,
-    d: buildWalkPath(series.values, xs, ys),
+    d: buildWalkPath(series.values, xs, ys, from, to),
   }))
 })
 

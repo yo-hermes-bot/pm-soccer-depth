@@ -100,6 +100,8 @@ const rightColumn = computed(() =>
           :data="dataset"
           :current-t="currentT"
           :n-seconds="nSeconds"
+          :range-start="playback.rangeStart"
+          :range-end="playback.rangeEnd"
           :window-start-ms="windowStartMs"
         />
       </div>
@@ -110,6 +112,8 @@ const rightColumn = computed(() =>
           :data="dataset"
           :current-t="currentT"
           :n-seconds="nSeconds"
+          :range-start="playback.rangeStart"
+          :range-end="playback.rangeEnd"
           :window-start-ms="windowStartMs"
         />
       </div>

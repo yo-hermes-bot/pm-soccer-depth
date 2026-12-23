@@ -10,6 +10,7 @@ import {
   type DepthCurvePoint,
   type DepthVenueInput,
 } from '../../charts/depth'
+import { computeMedianBaselines, type MedianTarget } from '../../charts/median'
 import { getBookIndex } from '../../data/bookIndex'
 import {
   DEFAULT_DOMAIN,
@@ -20,10 +21,12 @@ import {
 } from '../../shared/constants'
 import type { Outcome, VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
+import { useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
 
 const gameStore = useGameStore()
 const playback = usePlaybackStore()
+const filters = useFiltersStore()
 
 const domain = ref<DepthDomain>(DEFAULT_DOMAIN)
 const containerRef = ref<HTMLElement | null>(null)
@@ -112,12 +115,58 @@ const margin = DEPTH_CHART.margin
 const plotWidth = computed(() => Math.max(10, containerWidth.value - margin.left - margin.right))
 const plotHeight = DEPTH_CHART.height - margin.top - margin.bottom
 
+const baselineTargets = computed<MedianTarget[]>(() => {
+  const targets: MedianTarget[] = visibleVenues.value.map((venue) => ({
+    index: venue.index,
+    slug: venue.slug,
+    color: VENUE_COLORS[venue.slug] ?? THEME_COLORS.muted,
+    aggregate: false,
+  }))
+  const aggregate = aggregateVenue.value
+  if (aggregate) {
+    targets.push({
+      index: aggregate.index,
+      slug: aggregate.slug,
+      color: VENUE_COLORS[aggregate.slug] ?? VENUE_COLORS.all ?? THEME_COLORS.text,
+      aggregate: true,
+    })
+  }
+  return targets
+})
+
+const medianBaselines = computed(() => {
+  const index = bookIndex.value
+  const range = filters.baselineRange
+  if (!index || !range) return []
+  return computeMedianBaselines(index, baselineTargets.value, range)
+})
+
+const clippedBaselines = computed(() => {
+  const [xMin, xMax] = xRange.value
+  const within = (points: DepthCurvePoint[]) =>
+    points.filter((point) => point.x >= xMin && point.x <= xMax)
+  return medianBaselines.value.map((series) => ({
+    ...series,
+    bid: within(series.bid),
+    ask: within(series.ask),
+  }))
+})
+
+const baselineMaxY = computed(() => {
+  let max = 0
+  for (const series of clippedBaselines.value) {
+    for (const point of series.bid) if (point.y > max) max = point.y
+    for (const point of series.ask) if (point.y > max) max = point.y
+  }
+  return max
+})
+
 const xScale = computed(() =>
   scaleLinear().domain(xRange.value).range([0, plotWidth.value]),
 )
 
 const yScale = computed(() => {
-  const maxY = model.value?.maxY ?? 0
+  const maxY = Math.max(model.value?.maxY ?? 0, baselineMaxY.value)
   return scaleLinear()
     .domain([0, maxY > 0 ? maxY : 1])
     .nice()
@@ -202,20 +251,52 @@ const aggregatePaths = computed(() => {
   return paths.filter((path) => path.d.length > 0)
 })
 
-const legendItems = computed(() => [
-  ...visibleVenues.value.map((venue) => ({
-    key: venue.slug,
-    label: venue.label,
-    color: VENUE_COLORS[venue.slug] ?? THEME_COLORS.muted,
-    dashed: false,
-  })),
-  {
-    key: 'all',
-    label: 'Aggregate',
-    color: VENUE_COLORS.all ?? THEME_COLORS.text,
-    dashed: true,
-  },
-])
+const baselinePaths = computed(() => {
+  const xs = xScale.value
+  const ys = yScale.value
+  const paths: Array<{
+    key: string
+    d: string
+    color: string
+    width: number
+  }> = []
+  for (const series of clippedBaselines.value) {
+    const width = series.aggregate
+      ? DEPTH_CHART.medianStrokeWidth + 0.2
+      : DEPTH_CHART.medianStrokeWidth
+    const bid = linePath(series.bid, xs, ys)
+    if (bid) paths.push({ key: `median-${series.slug}-bid`, d: bid, color: series.color, width })
+    const ask = linePath(series.ask, xs, ys)
+    if (ask) paths.push({ key: `median-${series.slug}-ask`, d: ask, color: series.color, width })
+  }
+  return paths
+})
+
+const legendItems = computed(() => {
+  const items: Array<{ key: string; label: string; color: string; dashed: boolean }> = [
+    ...visibleVenues.value.map((venue) => ({
+      key: venue.slug,
+      label: venue.label,
+      color: VENUE_COLORS[venue.slug] ?? THEME_COLORS.muted,
+      dashed: false,
+    })),
+    {
+      key: 'all',
+      label: 'Aggregate',
+      color: VENUE_COLORS.all ?? THEME_COLORS.text,
+      dashed: true,
+    },
+  ]
+  if (filters.drilledEvent) {
+    items.push({
+      key: 'median-baseline',
+      label: 'Pre-event median',
+      color: THEME_COLORS.muted,
+      dashed: true,
+    })
+  }
+  return items
+})
 
 function outcomeLabel(outcome: Outcome): string {
   const currentMeta = meta.value
@@ -239,6 +320,7 @@ const midLabel = computed(() => {
       <div class="chart-title-group">
         <h2 class="chart-title">Market depth — {{ outcomeTitle }}</h2>
         <span class="chart-meta">Mid {{ midLabel }} · second {{ currentT }}</span>
+        <span v-if="filters.drilledEvent" class="chart-meta">dotted = pre-event median</span>
       </div>
       <ul class="legend" aria-label="Venue legend">
         <li v-for="item in legendItems" :key="item.key" class="legend-item">
@@ -320,6 +402,21 @@ const midLabel = computed(() => {
               :stroke="VENUE_COLORS.all ?? THEME_COLORS.text"
               :stroke-width="DEPTH_CHART.aggregateStrokeWidth"
               :stroke-dasharray="DEPTH_CHART.aggregateDash"
+            />
+          </g>
+
+          <g v-if="baselinePaths.length > 0" class="median-baselines">
+            <path
+              v-for="path in baselinePaths"
+              :key="path.key"
+              :d="path.d"
+              fill="none"
+              :stroke="path.color"
+              :stroke-width="path.width"
+              :stroke-opacity="DEPTH_CHART.medianOpacity"
+              :stroke-dasharray="DEPTH_CHART.medianDash"
+              stroke-linejoin="round"
+              stroke-linecap="round"
             />
           </g>
 

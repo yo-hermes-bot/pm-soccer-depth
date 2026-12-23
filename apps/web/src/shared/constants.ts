@@ -47,6 +47,9 @@ export const DEPTH_CHART = {
   bandStrokeOpacity: 0.9,
   aggregateStrokeWidth: 1.6,
   aggregateDash: '5 4',
+  medianStrokeWidth: 1.3,
+  medianDash: '1.5 4',
+  medianOpacity: 0.85,
   gridStrokeWidth: 1,
   axisStrokeWidth: 1,
   tickFontSize: 11,
@@ -98,6 +101,19 @@ export const TABLE_CHART = {
 export const LOW_DATA_MIN_ACTIVE_SECONDS = 300
 export const DEFAULT_OUTCOME: Outcome = 'home'
 export const DRILL_HALF_WINDOW_MIN = 10
+export const DRILL_MEDIAN_BIN_CENTS = 1
+export const DRILL_COLORS = {
+  chipBorder: '#56B4E9',
+  chipBackground: '#152433',
+} as const
+export const TIMELINE_COLORS = {
+  activeBorder: DRILL_COLORS.chipBorder,
+  activeBackground: DRILL_COLORS.chipBackground,
+  goal: PLAYBACK_COLORS.goalMarker,
+  card: PLAYBACK_COLORS.yellowCardMarker,
+  var: PLAYBACK_COLORS.redCardMarker,
+  hoverBackground: 'rgba(230, 230, 230, 0.06)',
+} as const
 
 // Venue palette (Okabe-Ito, colorblind-safe)
 export const VENUE_COLORS: Record<string, string> = {

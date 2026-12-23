@@ -218,6 +218,8 @@ export function buildWalkPath(
   values: Float32Array,
   x: (t: number) => number,
   y: (value: number) => number,
+  startT = 0,
+  endT = values.length - 1,
 ): string {
   const parts: string[] = []
   let open = false
@@ -232,7 +234,9 @@ export function buildWalkPath(
     open = false
   }
 
-  for (let t = 0; t < values.length; t += 1) {
+  const from = Math.max(0, startT)
+  const to = Math.min(values.length - 1, endT)
+  for (let t = from; t <= to; t += 1) {
     const value = values[t]
     if (!Number.isFinite(value)) {
       closeRun()
