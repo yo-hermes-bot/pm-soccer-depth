@@ -127,7 +127,7 @@ integration is its own step. Commit hashes recorded after commits.
   Human verifier: ladder/depth values at a sampled second equal parquet book; range select
   changes x domain; dotted "1 min before event" curves appear after clicking an event;
   checkbox hides/shows ladder.
-  Commit: TBD
+  Commit: e1aa830
 
 - [ ] **T5 – Liquidity heatmap canvas pair.**
   Toggle shows two venue heatmap cards; y range auto from event window mids ±8 clipped to
