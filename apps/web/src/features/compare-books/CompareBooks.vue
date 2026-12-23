@@ -153,28 +153,25 @@ function onHeatmapFullChange(event: Event): void {
 
 <style scoped>
 .compare-books {
-  margin-bottom: 0;
-}
-
-.compare-books > .book-controls {
-  padding: 2px 2px 10px;
+  min-width: 0;
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  background: var(--color-panel);
 }
 
 .book-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-  margin-bottom: 12px;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
   color: var(--color-muted);
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
 }
 
 .book-control {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-xs);
   white-space: nowrap;
 }
 
@@ -185,21 +182,27 @@ function onHeatmapFullChange(event: Event): void {
 }
 
 .book-control select {
-  height: var(--control-height);
-  padding: 0 var(--space-xs);
+  padding: var(--space-3xs) var(--space-xs);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-panel-inset);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: var(--font-xs);
   cursor: pointer;
+  transition: border-color var(--motion-fast) ease;
+}
+
+.book-control select:hover {
+  border-color: var(--color-text);
 }
 
 .book-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--hairline-width);
+  border-top: var(--border-width) solid var(--color-hairline);
+  background: var(--color-hairline);
 }
 
 @media (max-width: 767px) {

@@ -79,20 +79,16 @@ function onZoomChange(event: Event): void {
 
 <style scoped>
 .compare-topbar {
-  margin-bottom: 10px;
+  min-width: 0;
 }
 
 .compare-controls {
-  position: sticky;
-  top: env(safe-area-inset-top, 0);
-  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 8px 10px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  gap: var(--playback-gap);
+  padding: var(--playback-padding);
+  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 
@@ -100,34 +96,51 @@ function onZoomChange(event: Event): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-xs);
+  min-width: 0;
 }
 
-select {
-  height: 30px;
-  padding: 0 8px;
+.control-select {
+  height: var(--control-height);
+  padding: var(--playback-speed-padding);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  background: var(--color-panel-inset);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-sm);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: border-color var(--motion-fast) ease;
+}
+
+.control-select:hover {
+  border-color: var(--color-text);
 }
 
 .play-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 30px;
+  width: var(--play-button-size);
+  height: var(--play-button-size);
   padding: 0;
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel-raised);
   color: var(--color-text-strong);
   font-family: var(--font-mono);
+  font-size: var(--font-base);
+  line-height: var(--leading-tight);
   cursor: pointer;
+  transition:
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+.play-button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--tint-active-row);
 }
 
 .play-button:disabled {
@@ -136,29 +149,41 @@ select {
 }
 
 .full-button {
-  height: 30px;
-  padding: 0 9px;
-  border: var(--border-width) solid transparent;
+  height: var(--control-height);
+  padding: 0 var(--space-md);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  background: var(--color-panel-raised);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-sm);
   cursor: pointer;
+  transition:
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
+}
+
+.full-button:hover {
+  border-color: var(--color-accent);
+  background: var(--tint-active-row);
 }
 
 .compare-clock {
-  min-width: 82px;
+  min-width: var(--playback-clock-min-width);
   text-align: right;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: var(--font-clock);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-strong);
+  white-space: nowrap;
 }
 
 @media (max-width: 767px) {
   .compare-controls {
-    gap: 6px 8px;
+    gap: var(--space-xs);
   }
 }
 </style>

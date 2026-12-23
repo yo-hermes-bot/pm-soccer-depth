@@ -4,7 +4,7 @@ import ScrubberTimeline from './ScrubberTimeline.vue'
 </script>
 
 <template>
-  <section class="compare-timeline card" aria-label="Comparison timeline">
+  <section class="compare-timeline" aria-label="Comparison timeline">
     <WindowSlider />
     <ScrubberTimeline />
   </section>
@@ -12,10 +12,9 @@ import ScrubberTimeline from './ScrubberTimeline.vue'
 
 <style scoped>
 .compare-timeline {
-  margin-bottom: 10px;
-  padding: 8px 10px 10px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  min-width: 0;
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 </style>

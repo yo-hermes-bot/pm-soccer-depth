@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import {
   APP_TAGLINE,
   COMPARE_TIMELINE_LABELS,
+  COMPARE_VENUE_COLORS,
   FOOTER_NOTE,
 } from '../shared/constants'
 import { formatMid } from '../shared/compare'
@@ -43,6 +44,7 @@ onBeforeUnmount(() => {
       <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
 
       <div class="rail-section">
+        <h2 class="section-title">Outcome</h2>
         <div class="outcome-controls" role="group" aria-label="Outcome">
           <button
             v-for="item in store.outcomeMids"
@@ -54,7 +56,7 @@ onBeforeUnmount(() => {
             :aria-pressed="store.outcome === item.outcome"
             @click="store.setOutcome(item.outcome)"
           >
-            <span>{{ item.label }}</span>
+            <span class="outcome-label">{{ item.label }}</span>
             <span class="outcome-mid">
               {{
                 store.loadingByOutcome[item.outcome] ? 'Loading…' : formatMid(item.mid)
@@ -65,9 +67,10 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="rail-section">
+        <h2 class="section-title">Venues</h2>
         <div class="venue-controls">
           <label class="venue-select">
-            <span class="venue-tag" :style="{ color: 'var(--compare-a)' }">A</span>
+            <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.a }">A</span>
             <select
               :value="store.venueA"
               :aria-label="COMPARE_TIMELINE_LABELS.venueA"
@@ -83,7 +86,7 @@ onBeforeUnmount(() => {
             </select>
           </label>
           <label class="venue-select">
-            <span class="venue-tag" :style="{ color: 'var(--compare-b)' }">B</span>
+            <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.b }">B</span>
             <select
               :value="store.venueB"
               :aria-label="COMPARE_TIMELINE_LABELS.venueB"
@@ -140,10 +143,19 @@ onBeforeUnmount(() => {
   color: var(--color-muted);
 }
 
+.section-title {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-text);
+}
+
 .outcome-controls {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .outcome-button {
@@ -152,30 +164,50 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--space-sm);
   width: 100%;
-  padding: var(--space-xs) var(--space-sm);
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  padding: var(--space-sm);
+  border: none;
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  border-left: var(--accent-bar-width) solid transparent;
+  border-radius: 0;
+  background: transparent;
   color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-base);
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease;
+}
+
+.outcome-button:last-child {
+  border-bottom: none;
+}
+
+.outcome-button:hover {
+  background: var(--tint-row-hover);
 }
 
 .outcome-button.active {
-  background: var(--color-accent);
-  color: var(--compare-on-accent);
+  border-left-color: var(--color-accent);
+  background: var(--tint-active-row);
+}
+
+.outcome-label {
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
 }
 
 .outcome-mid {
   font-family: var(--font-mono);
+  font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
+  white-space: nowrap;
 }
 
 .outcome-button.active .outcome-mid {
-  color: inherit;
+  color: var(--color-text);
 }
 
 .venue-controls {
@@ -210,32 +242,21 @@ onBeforeUnmount(() => {
   font-family: var(--font-mono);
   font-size: var(--font-sm);
   cursor: pointer;
+  transition: border-color var(--motion-fast) ease;
+}
+
+.venue-select select:hover {
+  border-color: var(--color-text);
 }
 
 .compare-loading {
-  padding: var(--rail-section-padding-y) var(--rail-padding-x);
+  padding: var(--space-md) var(--space-lg);
 }
 
 .compare-loading p {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--font-sm);
-}
-</style>
-
-<style>
-.compare-shell h1,
-.compare-shell h2 {
-  font-family: var(--font-heading);
-}
-
-.compare-shell h2 {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.compare-shell select,
-.compare-shell button {
   font-family: var(--font-mono);
+  font-size: var(--font-sm);
 }
 </style>

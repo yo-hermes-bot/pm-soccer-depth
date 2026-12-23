@@ -302,17 +302,18 @@ const caption = computed(() => {
 <style scoped>
 .book-panel {
   min-width: 0;
-  padding: 8px 10px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  padding: var(--space-md) var(--space-lg);
+  border: none;
+  border-radius: 0;
   background: var(--color-panel);
 }
 
 .book-title {
-  margin: 0 0 4px;
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 600;
+  margin: 0 0 var(--space-2xs);
+  font-family: var(--font-family);
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
   color: var(--color-text-strong);
 }
 
@@ -328,7 +329,8 @@ const caption = computed(() => {
 
 .depth-svg text {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
   fill: var(--color-muted);
 }
 
@@ -366,17 +368,17 @@ const caption = computed(() => {
 
 .ladder {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .ladder-row {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 70px 70px;
+  grid-template-columns: minmax(0, 1fr) 4.375rem 4.375rem;
   height: 18px;
   line-height: 18px;
-  padding: 0 4px;
+  padding: 0 var(--space-3xs);
   white-space: nowrap;
 }
 
@@ -432,7 +434,8 @@ const caption = computed(() => {
 }
 
 .ladder-mid {
-  padding: 4px;
+  padding: var(--space-3xs) var(--space-2xs);
+  color: var(--color-text-strong);
   font-size: var(--font-lg);
   font-weight: var(--weight-bold);
 }
@@ -440,11 +443,11 @@ const caption = computed(() => {
 .pct-bar {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
-  padding: 2px 4px;
+  margin-top: var(--space-2xs);
+  padding: var(--space-3xs) var(--space-2xs);
   border-radius: var(--radius-sm);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-xs);
 }
 </style>

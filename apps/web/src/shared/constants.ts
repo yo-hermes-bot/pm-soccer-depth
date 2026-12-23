@@ -609,6 +609,8 @@ export const COMPARE_TIMELINE_LABELS = {
 
 export const COMPARE_EVENTS_LABELS = {
   sidebarAria: 'Match events',
+  heading: 'Events',
+  countSuffix: 'events',
   minorToggle: 'Yellows & subs',
   listAria: 'Timeline events',
 } as const

@@ -130,22 +130,25 @@ const goalTimes = computed(() =>
 
 <style scoped>
 .compare-charts {
-  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hairline-width);
+  min-width: 0;
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  background: var(--color-hairline);
 }
 
 .chart-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.chart-row:first-child {
-  margin-top: 0;
+  gap: var(--hairline-width);
+  background: var(--color-hairline);
 }
 
 .charts-empty {
   margin: 0;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-panel);
   color: var(--color-muted);
   font-size: var(--font-sm);
 }

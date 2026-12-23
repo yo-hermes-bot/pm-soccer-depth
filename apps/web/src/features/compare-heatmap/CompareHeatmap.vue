@@ -45,18 +45,21 @@ const panels = computed<CompareHeatmapVenueData[]>(() => {
 
 <style scoped>
 .compare-heatmap {
-  margin-bottom: 0;
+  min-width: 0;
+  border-bottom: var(--border-width) solid var(--color-hairline);
+  background: var(--color-panel);
 }
 
 .heatmap-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 10px;
+  gap: var(--hairline-width);
+  background: var(--color-hairline);
 }
 
 .heatmap-empty {
   margin: 0;
+  padding: var(--space-md) var(--space-lg);
   color: var(--color-muted);
   font-size: var(--font-sm);
 }
