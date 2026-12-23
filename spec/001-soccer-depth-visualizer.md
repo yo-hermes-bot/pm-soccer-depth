@@ -249,7 +249,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T5 – Full build + validation + commit data.**
   All games/outcomes → `data/processed/` + `meta.json`.
   Human verifier: `du -sh data/processed` ≈ 6 MB; validation report passes; `meta.json` contains both games, venues, events; files committed.
-  Commit: TBD
+  Commit: 56657d5
 - [ ] **T6 – Web scaffold.**
   Vue 3 + TS + Vite + Bun, Pinia installed, placeholder page.
   Human verifier: `cd apps/web && bun run dev` serves the placeholder.
