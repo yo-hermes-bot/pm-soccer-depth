@@ -29,8 +29,9 @@ We will ingest data from:
 - `data/` – raw inputs (ingest configs, timelines, raw parquet); git-ignored, not needed for the web app.
 - `spec/` – specs; current ones are `spec/001-soccer-depth-visualizer.md`,
   `spec/002-comparison-page.md` (comparison replay page),
-  `spec/003-uniform-theme.md` (shared theme across both routes) and
-  `spec/004-comparison-game-selector.md` (rail game selector and deep links).
+  `spec/003-uniform-theme.md` (shared theme across both routes),
+  `spec/004-comparison-game-selector.md` (rail game selector and deep links) and
+  `spec/005-unified-timeline-slider.md` (shared persistent timeline slider).
 - `docs/` – schema references (`docs/parquet.md`) and ADRs.
 
 ## Commands
@@ -56,7 +57,11 @@ links are supported via `?game=<slug>` (for example
 `docs/adr/0004-comparison-game-selector.md`). Both routes share one uniform theme: the
 comparison light/dark palette (following `prefers-color-scheme`), match-depth typography
 (Archivo Variable + JetBrains Mono Variable) and the match-depth rail + console + notes
-shell (see `spec/003-uniform-theme.md` and `docs/adr/0003-uniform-theme.md`).
+shell (see `spec/003-uniform-theme.md` and `docs/adr/0003-uniform-theme.md`). Both
+routes use the same shared timeline slider (`apps/web/src/shared/TimelineSlider.vue`):
+a phase-colored bar with event markers, `KO / HT / 2H / FT` phase seek labels and a
+seconds clock bubble, pinned at the top of the right console while scrolling (see
+`spec/005-unified-timeline-slider.md` and `docs/adr/0005-unified-timeline-slider.md`).
 
 The web app reads `data/processed/` through a Vite plugin: served at `/data/` in dev
 and copied into `dist/data/` on build, so the committed processed data is all that

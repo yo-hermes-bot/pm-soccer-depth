@@ -240,6 +240,17 @@ export const PLAYBACK_LAYOUT = {
   speedSelectPadding: `0 ${SPACING.xs}`,
 } as const
 
+// Shared TimelineSlider lanes / behavior (spec 005)
+export const TIMELINE_SLIDER = {
+  bubbleLaneHeight: '18px',
+  bandLabelLaneHeight: '16px',
+  bandLabelMinWidthPct: 5,
+  scoreLaneHeight: '15px',
+  scoreMinWidthPct: 3,
+  shiftStepSeconds: 60,
+  stickyZIndex: 10,
+} as const
+
 // Depth controls
 export const DEPTH_DOMAINS = ['5c', '10c', '15c', '20c', 'full', 'bounded'] as const
 export type DepthDomain = (typeof DEPTH_DOMAINS)[number]
@@ -639,7 +650,6 @@ export const COMPARE_BOOKS_LABELS = {
   ladderToggle: 'Order book ladder',
   depthRange: 'Depth range',
   depthRangeAria: 'Depth chart range',
-  heatmapToggle: 'Heatmap',
   heatmapFull: 'Heatmap 0–100¢',
   depthCaption: 'cumulative shares',
   refCaption: 'dotted: 1 min before event',

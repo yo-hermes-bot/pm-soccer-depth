@@ -3,8 +3,9 @@ import { computed, nextTick, ref, watch } from 'vue'
 import {
   COMPARE_MIN_WINDOW_SPAN,
   COMPARE_TIMELINE_LABELS,
+  HALFTIME_SHADE,
 } from '../../shared/constants'
-import { formatClock } from '../../shared/compare'
+import { formatClock, getPhaseBands } from '../../shared/compare'
 import { useCompareStore } from '../../stores/compare'
 
 const store = useCompareStore()
@@ -33,6 +34,10 @@ const minSpan = computed(() =>
 
 const displayWindow = computed<[number, number]>(() =>
   dragIndex === null ? [store.windowStart, store.windowEnd] : draft.value,
+)
+
+const phaseBands = computed(() =>
+  store.meta ? getPhaseBands(store.meta) : [],
 )
 
 function pct(sec: number): number {
@@ -156,6 +161,20 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
       @pointercancel="onPointerCancel"
     >
       <div class="range-base" aria-hidden="true" />
+      <div class="range-phase-bands" aria-hidden="true">
+        <div
+          v-for="band in phaseBands"
+          :key="band.key"
+          class="range-phase-band"
+          :class="{ 'range-phase-band-striped': band.striped }"
+          :style="{
+            left: `${pct(band.from)}%`,
+            width: `${pct(band.to - band.from)}%`,
+            backgroundColor: band.color,
+          }"
+          :title="band.label"
+        />
+      </div>
       <div
         class="range-selection"
         aria-hidden="true"
@@ -208,7 +227,7 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
 
 .range-track {
   position: relative;
-  height: var(--space-lg);
+  height: var(--playback-track-lane-height);
   margin-top: var(--space-2xs);
   touch-action: none;
   cursor: ew-resize;
@@ -216,31 +235,61 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
 }
 
 .range-base,
+.range-phase-bands,
 .range-selection {
   position: absolute;
-  top: var(--space-xs);
-  height: var(--space-2xs);
+  top: var(--playback-band-top);
+  height: var(--playback-band-height);
   border-radius: var(--radius-pill);
 }
 
 .range-base {
+  left: 0;
   width: 100%;
   background: var(--timeline-track);
 }
 
+.range-phase-bands {
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.range-phase-band {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+.range-phase-band-striped {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    v-bind('HALFTIME_SHADE.stripeColor') 0,
+    v-bind('HALFTIME_SHADE.stripeColor') v-bind('HALFTIME_SHADE.stripeWidth'),
+    transparent v-bind('HALFTIME_SHADE.stripeWidth'),
+    transparent calc(v-bind('HALFTIME_SHADE.stripeWidth') + v-bind('HALFTIME_SHADE.stripeGap'))
+  );
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-muted);
+}
+
 .range-selection {
-  background: var(--timeline-fill);
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent);
+  pointer-events: none;
 }
 
 .range-handle {
   position: absolute;
-  top: var(--space-3xs);
-  width: var(--space-2xs);
-  height: var(--space-md);
-  margin-left: calc(-1 * var(--space-2xs));
-  border-radius: var(--radius-xs);
-  background: var(--color-text-strong);
+  top: calc((var(--playback-track-lane-height) - var(--playback-thumb-size)) / 2);
+  transform: translateX(-50%);
+  width: var(--playback-thumb-size);
+  height: var(--playback-thumb-size);
+  border: var(--playback-thumb-border-width) solid var(--color-bg);
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
   cursor: ew-resize;
+  z-index: 2;
 }
 
 .range-handle:focus-visible {

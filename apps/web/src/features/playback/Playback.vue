@@ -2,13 +2,19 @@
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import {
   DRILL_COLORS,
-  HALFTIME_SHADE,
   LABELS,
   PLAYBACK_COLORS,
   SLIDER_STEP,
   SPEEDS,
 } from '../../shared/constants'
+import { formatClock, getPhaseTimes as getSharedPhaseTimes } from '../../shared/compare'
+import type {
+  TimelineMarker,
+  TimelinePhaseBand,
+  TimelinePhaseMarker,
+} from '../../shared/timeline'
 import type { MatchEvent } from '../../shared/types'
+import TimelineSlider from '../../shared/TimelineSlider.vue'
 import { useGameStore } from '../../stores/game'
 import { matchEventKey, useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
@@ -21,6 +27,7 @@ const filters = useFiltersStore()
 
 const meta = computed(() => gameStore.meta)
 const phases = computed(() => getPhaseTimes(meta.value))
+const sharedPhases = computed(() => (meta.value ? getSharedPhaseTimes(meta.value) : null))
 
 watch(
   () => gameStore.meta?.game ?? null,
@@ -34,27 +41,27 @@ const clock = computed(() => {
   if (!meta.value || playback.duration <= 0) {
     return { primary: '—', period: '' }
   }
-  return matchClockAt(playback.currentSec, phases.value)
+  return {
+    primary: formatClock(Math.round(playback.currentSec), sharedPhases.value),
+    period: matchClockAt(playback.currentSec, phases.value).period,
+  }
 })
 
-interface PhaseBand {
+interface RawPhaseBand {
   key: string
   label: string
-  leftPct: number
-  widthPct: number
+  from: number | null
+  to: number | null
   color: string
+  striped?: boolean
 }
 
-const bands = computed<PhaseBand[]>(() => {
+const bands = computed<TimelinePhaseBand[]>(() => {
   if (!meta.value || playback.duration <= 0) return []
-  const start = playback.rangeStart
-  const end = playback.rangeEnd
-  const span = end - start
-  if (span <= 0) return []
-
   const p = phases.value
-  const raw: Array<{ key: string; label: string; from: number | null; to: number | null; color: string }> = [
-    { key: 'pre', label: 'Pre-match', from: start, to: p.firstHalfStart, color: PLAYBACK_COLORS.bandPre },
+  const last = Math.max(0, playback.duration - 1)
+  const raw: RawPhaseBand[] = [
+    { key: 'pre', label: 'Pre-match', from: 0, to: p.firstHalfStart, color: PLAYBACK_COLORS.bandPre },
     {
       key: 'first_half',
       label: 'First half',
@@ -68,6 +75,7 @@ const bands = computed<PhaseBand[]>(() => {
       from: p.firstHalfEnd,
       to: p.secondHalfStart,
       color: PLAYBACK_COLORS.bandHalfTime,
+      striped: true,
     },
     {
       key: 'second_half',
@@ -76,32 +84,23 @@ const bands = computed<PhaseBand[]>(() => {
       to: p.secondHalfEnd,
       color: PLAYBACK_COLORS.bandSecondHalf,
     },
-    { key: 'post', label: 'Post-match', from: p.secondHalfEnd, to: end, color: PLAYBACK_COLORS.bandPost },
+    { key: 'post', label: 'Post-match', from: p.secondHalfEnd, to: last, color: PLAYBACK_COLORS.bandPost },
   ]
 
-  return raw.flatMap((segment) => {
-    if (segment.from === null || segment.to === null) return []
-    const from = Math.max(start, Math.min(end, segment.from))
-    const to = Math.max(start, Math.min(end, segment.to))
-    if (to <= from) return []
+  return raw.flatMap<TimelinePhaseBand>((segment) => {
+    if (segment.from === null || segment.to === null || segment.to <= segment.from) return []
     return [
       {
         key: segment.key,
         label: segment.label,
-        leftPct: ((from - start) / span) * 100,
-        widthPct: ((to - from) / span) * 100,
+        from: segment.from,
+        to: segment.to,
         color: segment.color,
+        striped: segment.striped,
       },
     ]
   })
 })
-
-function positionPct(tSec: number): number {
-  const start = playback.rangeStart
-  const span = playback.rangeEnd - start
-  if (span <= 0) return 0
-  return Math.max(0, Math.min(100, ((tSec - start) / span) * 100))
-}
 
 function isMarkerEvent(event: MatchEvent): boolean {
   return event.type === 'GOAL' || event.type.includes('CARD')
@@ -113,38 +112,31 @@ function markerColor(event: MatchEvent): string {
   return PLAYBACK_COLORS.yellowCardMarker
 }
 
-interface SliderMarker {
-  key: string
+interface PlaybackMarker extends TimelineMarker {
   event: MatchEvent
-  tSec: number
-  leftPct: number
-  color: string
-  shape: 'goal' | 'card'
-  title: string
-  active: boolean
 }
 
-const markers = computed<SliderMarker[]>(() => {
+const markers = computed<PlaybackMarker[]>(() => {
   if (!meta.value || playback.duration <= 0) return []
-  const start = playback.rangeStart
-  const end = playback.rangeEnd
-  return meta.value.events
-    .filter((event) => isMarkerEvent(event) && event.t_sec >= start && event.t_sec <= end)
-    .map((event, index) => {
-      const minute = event.minute > 0 ? `${event.minute}' ` : ''
-      const team = event.team_name ? ` — ${event.team_name}` : ''
-      const active = filters.drilledKey === matchEventKey(event)
-      return {
-        key: `${event.type}-${event.t_sec}-${index}`,
-        event,
-        tSec: event.t_sec,
-        leftPct: positionPct(event.t_sec),
-        color: markerColor(event),
-        shape: event.type === 'GOAL' ? 'goal' : 'card',
-        title: `${minute}${event.label}${team}`,
-        active,
-      }
-    })
+  return meta.value.events.filter(isMarkerEvent).map((event, index) => {
+    const minute = event.minute > 0 ? `${event.minute}' ` : ''
+    const team = event.team_name ? ` — ${event.team_name}` : ''
+    const active = filters.drilledKey === matchEventKey(event)
+    const baseTitle = `${minute}${event.label}${team}`
+    return {
+      key: `${event.type}-${event.t_sec}-${index}`,
+      event,
+      tSec: event.t_sec,
+      shape: event.type === 'GOAL' ? 'goal' : 'card',
+      color: markerColor(event),
+      title: active
+        ? `Exit drill-down for ${baseTitle}`
+        : `Drill down to ${baseTitle} (±10 min)`,
+      ariaLabel: `Drill down to ${baseTitle}`,
+      active,
+      interactive: true,
+    }
+  })
 })
 
 const PHASE_MARKER_DEFS = [
@@ -154,20 +146,17 @@ const PHASE_MARKER_DEFS = [
   { type: 'SECOND_HALF_END', short: 'FT', label: 'Full time' },
 ] as const
 
-const phaseMarkers = computed(() => {
+const phaseMarkers = computed<TimelinePhaseMarker[]>(() => {
   if (!meta.value || playback.duration <= 0) return []
-  const start = playback.rangeStart
-  const end = playback.rangeEnd
   return PHASE_MARKER_DEFS.flatMap((def) => {
     const event = meta.value?.events.find((item) => item.type === def.type)
-    if (!event || event.t_sec < start || event.t_sec > end) return []
+    if (!event) return []
     return [
       {
         key: def.type,
         short: def.short,
         label: def.label,
         tSec: event.t_sec,
-        leftPct: positionPct(event.t_sec),
       },
     ]
   })
@@ -178,18 +167,9 @@ function seekTo(tSec: number): void {
   playback.seek(tSec)
 }
 
-function seekFromClick(tSec: number, event: MouseEvent): void {
-  if (event.detail > 0 && event.currentTarget instanceof HTMLElement) {
-    event.currentTarget.blur()
-  }
-  seekTo(tSec)
-}
-
-function onMarkerClick(marker: SliderMarker, event: MouseEvent): void {
-  if (event.detail > 0 && event.currentTarget instanceof HTMLElement) {
-    event.currentTarget.blur()
-  }
-  filters.toggleDrill(marker.event)
+function onMarkerClick(marker: TimelineMarker): void {
+  const match = markers.value.find((item) => item.key === marker.key)
+  if (match) filters.toggleDrill(match.event)
 }
 
 const drillLabel = computed(() => {
@@ -200,11 +180,8 @@ const drillLabel = computed(() => {
   return `${minute}${event.label}${team}`
 })
 
-function onSliderInput(event: Event): void {
-  const target = event.target as HTMLInputElement
-  const value = Number(target.value)
-  if (!Number.isFinite(value)) return
-  playback.scrub(value)
+function onSliderInput(sec: number): void {
+  playback.scrub(sec)
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -251,71 +228,24 @@ onBeforeUnmount(() => {
       </select>
     </label>
 
-    <div class="slider-area">
-      <div class="marker-lane">
-        <button
-          v-for="marker in markers"
-          :key="marker.key"
-          type="button"
-          class="event-marker"
-          :class="[`marker-${marker.shape}`, { active: marker.active }]"
-          :style="{ left: `${marker.leftPct}%`, backgroundColor: marker.color }"
-          :title="
-            marker.active
-              ? `Exit drill-down for ${marker.title}`
-              : `Drill down to ${marker.title} (±10 min)`
-          "
-          :aria-label="`Drill down to ${marker.title}`"
-          :aria-pressed="marker.active"
-          @click="onMarkerClick(marker, $event)"
-        />
-      </div>
-
-      <div class="track-lane">
-        <div class="phase-bands" aria-hidden="true">
-          <div
-            v-for="band in bands"
-            :key="band.key"
-            class="phase-band"
-            :class="`phase-band-${band.key}`"
-            :style="{
-              left: `${band.leftPct}%`,
-              width: `${band.widthPct}%`,
-              backgroundColor: band.color,
-            }"
-            :title="band.label"
-          />
-        </div>
-        <input
-          class="slider-input"
-          type="range"
-          :min="playback.rangeStart"
-          :max="playback.rangeEnd"
-          :step="SLIDER_STEP"
-          :value="playback.sliderValue"
-          :disabled="playback.duration <= 0"
-          :aria-label="LABELS.sliderAria"
-          :aria-valuetext="clock.primary"
-          @pointerdown="playback.pause()"
-          @input="onSliderInput"
-        />
-      </div>
-
-      <div class="phase-label-lane">
-        <button
-          v-for="phaseMarker in phaseMarkers"
-          :key="phaseMarker.key"
-          type="button"
-          class="phase-marker"
-          :style="{ left: `${phaseMarker.leftPct}%` }"
-          :title="`Seek to ${phaseMarker.label}`"
-          :aria-label="`Seek to ${phaseMarker.label}`"
-          @click="seekFromClick(phaseMarker.tSec, $event)"
-        >
-          {{ phaseMarker.short }}
-        </button>
-      </div>
-    </div>
+    <TimelineSlider
+      class="playback-slider"
+      :value="playback.sliderValue"
+      :min="playback.rangeStart"
+      :max="playback.rangeEnd"
+      :step="SLIDER_STEP"
+      :disabled="playback.duration <= 0"
+      :clock-text="clock.primary"
+      :ariaLabel="LABELS.sliderAria"
+      :ariaValueText="clock.primary"
+      :phase-bands="bands"
+      :markers="markers"
+      :phase-markers="phaseMarkers"
+      @input="onSliderInput"
+      @scrub-start="playback.pause()"
+      @marker-click="onMarkerClick"
+      @phase-seek="seekTo"
+    />
 
     <div class="match-clock">
       <button
@@ -335,12 +265,15 @@ onBeforeUnmount(() => {
       <span v-if="clock.period" class="clock-period">{{ clock.period }}</span>
     </div>
 
-    <OutcomeToggle />
+    <OutcomeToggle class="playback-outcome" />
   </section>
 </template>
 
 <style scoped>
 .playback {
+  position: sticky;
+  top: 0;
+  z-index: var(--timeline-slider-sticky-z-index);
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   align-items: center;
@@ -395,157 +328,40 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.slider-area {
+.playback-slider {
   min-width: 0;
 }
 
-.marker-lane {
-  position: relative;
-  height: var(--playback-marker-lane-height);
-}
+@media (max-width: 767px) {
+  .playback {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'play speed clock'
+      'slider slider slider'
+      'outcome outcome outcome';
+    gap: var(--space-sm);
+  }
 
-.event-marker {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  padding: 0;
-  border: none;
-  cursor: pointer;
-}
+  .play-button {
+    grid-area: play;
+  }
 
-.event-marker.marker-goal {
-  top: var(--playback-goal-top);
-  width: var(--playback-goal-size);
-  height: var(--playback-goal-size);
-  border-radius: var(--radius-pill);
-}
+  .speed-control {
+    grid-area: speed;
+  }
 
-.event-marker.marker-card {
-  width: var(--playback-card-width);
-  height: var(--playback-card-height);
-  border-radius: var(--playback-marker-radius);
-}
+  .playback-slider {
+    grid-area: slider;
+  }
 
-.event-marker:hover,
-.event-marker:focus-visible {
-  outline: var(--focus-outline-width) solid var(--color-text);
-  outline-offset: var(--space-3xs);
-}
+  .match-clock {
+    grid-area: clock;
+  }
 
-.event-marker.active {
-  outline: var(--focus-outline-width) solid var(--color-text);
-  outline-offset: var(--focus-outline-offset);
-}
-
-.track-lane {
-  position: relative;
-  height: var(--playback-track-lane-height);
-}
-
-.phase-bands {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-
-.phase-band {
-  position: absolute;
-  top: var(--playback-band-top);
-  height: var(--playback-band-height);
-}
-
-.phase-band-half_time {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    v-bind('HALFTIME_SHADE.stripeColor') 0,
-    v-bind('HALFTIME_SHADE.stripeColor') v-bind('HALFTIME_SHADE.stripeWidth'),
-    transparent v-bind('HALFTIME_SHADE.stripeWidth'),
-    transparent calc(v-bind('HALFTIME_SHADE.stripeWidth') + v-bind('HALFTIME_SHADE.stripeGap'))
-  );
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-muted);
-}
-
-.slider-input {
-  position: relative;
-  z-index: 2;
-  display: block;
-  width: 100%;
-  height: var(--playback-track-lane-height);
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.slider-input:disabled {
-  cursor: not-allowed;
-  opacity: var(--disabled-opacity);
-}
-
-.slider-input::-webkit-slider-runnable-track {
-  height: var(--playback-band-height);
-  background: transparent;
-}
-
-.slider-input::-moz-range-track {
-  height: var(--playback-band-height);
-  background: transparent;
-}
-
-.slider-input::-webkit-slider-thumb {
-  width: var(--playback-thumb-size);
-  height: var(--playback-thumb-size);
-  margin-top: calc(
-    (var(--playback-band-height) - var(--playback-thumb-size)) / 2
-  );
-  border: var(--playback-thumb-border-width) solid var(--color-bg);
-  border-radius: var(--radius-pill);
-  background: var(--color-text);
-  -webkit-appearance: none;
-  appearance: none;
-  cursor: grab;
-}
-
-.slider-input::-moz-range-thumb {
-  width: var(--playback-thumb-size);
-  height: var(--playback-thumb-size);
-  border: var(--playback-thumb-border-width) solid var(--color-bg);
-  border-radius: var(--radius-pill);
-  background: var(--color-text);
-  cursor: grab;
-}
-
-.slider-input:focus-visible {
-  outline: var(--focus-outline-width) solid var(--color-accent);
-  outline-offset: var(--focus-outline-offset);
-  border-radius: var(--radius-sm);
-}
-
-.phase-label-lane {
-  position: relative;
-  height: var(--playback-phase-label-lane-height);
-}
-
-.phase-marker {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  padding: var(--playback-phase-padding);
-  border: none;
-  background: transparent;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-xs);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-normal);
-  cursor: pointer;
-}
-
-.phase-marker:hover {
-  color: var(--color-text);
+  .playback-outcome {
+    grid-area: outcome;
+    justify-self: start;
+  }
 }
 
 .match-clock {
