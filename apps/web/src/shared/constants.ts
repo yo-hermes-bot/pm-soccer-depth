@@ -27,7 +27,34 @@ export const PLAYBACK_COLORS = {
 
 // Depth controls
 export const DEPTH_DOMAINS = ['5c', '10c', '15c', '20c', 'full', 'bounded'] as const
-export const DEFAULT_DOMAIN = '15c'
+export type DepthDomain = (typeof DEPTH_DOMAINS)[number]
+export const DEFAULT_DOMAIN: DepthDomain = '15c'
+export const DEPTH_DOMAIN_HALF_WIDTHS: Partial<Record<DepthDomain, number>> = {
+  '5c': 5,
+  '10c': 10,
+  '15c': 15,
+  '20c': 20,
+}
+export const DEPTH_FULL_RANGE: [number, number] = [0, 100]
+export const DEPTH_BOUNDED_RANGE: [number, number] = [5, 95]
+
+export const DEPTH_CHART = {
+  height: 380,
+  margin: { top: 28, right: 20, bottom: 40, left: 68 },
+  xTicks: 6,
+  yTicks: 5,
+  bandOpacity: 0.55,
+  bandStrokeOpacity: 0.9,
+  aggregateStrokeWidth: 1.6,
+  aggregateDash: '5 4',
+  gridStrokeWidth: 1,
+  axisStrokeWidth: 1,
+  tickFontSize: 11,
+  axisLabelFontSize: 11,
+  titleFontSize: 13,
+  legendFontSize: 11,
+  legendSwatchSize: 9,
+} as const
 
 // Filters / defaults
 export const LOW_DATA_MIN_ACTIVE_SECONDS = 300

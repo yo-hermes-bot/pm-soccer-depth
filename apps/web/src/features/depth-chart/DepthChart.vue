@@ -1,0 +1,499 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { scaleLinear, type ScaleLinear } from 'd3-scale'
+import { area, curveStepAfter, line } from 'd3-shape'
+import {
+  buildDepthModel,
+  depthCenter,
+  depthDomainRange,
+  type DepthBandPoint,
+  type DepthCurvePoint,
+  type DepthVenueInput,
+} from '../../charts/depth'
+import { getBookIndex } from '../../data/bookIndex'
+import {
+  DEFAULT_DOMAIN,
+  DEPTH_CHART,
+  THEME_COLORS,
+  VENUE_COLORS,
+  type DepthDomain,
+} from '../../shared/constants'
+import type { Outcome, VenueMeta } from '../../shared/types'
+import { useGameStore } from '../../stores/game'
+import { usePlaybackStore } from '../../stores/playback'
+
+const gameStore = useGameStore()
+const playback = usePlaybackStore()
+
+const domain = ref<DepthDomain>(DEFAULT_DOMAIN)
+const containerRef = ref<HTMLElement | null>(null)
+const containerWidth = ref(900)
+let resizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  const element = containerRef.value
+  if (!element) return
+  if (element.clientWidth > 0) containerWidth.value = element.clientWidth
+  resizeObserver = new ResizeObserver((entries) => {
+    const entry = entries[0]
+    if (entry && entry.contentRect.width > 0) {
+      containerWidth.value = entry.contentRect.width
+    }
+  })
+  resizeObserver.observe(element)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+})
+
+const meta = computed(() => gameStore.meta)
+const bookIndex = computed(() => (gameStore.book ? getBookIndex(gameStore.book) : null))
+
+const visibleVenues = computed<VenueMeta[]>(() => {
+  const currentMeta = meta.value
+  if (!currentMeta) return []
+  return currentMeta.venues
+    .filter((venue) => venue.slug !== 'all' && !venue.low_data)
+    .sort((a, b) => a.index - b.index)
+})
+
+const aggregateVenue = computed<VenueMeta | null>(() => {
+  const currentMeta = meta.value
+  if (!currentMeta) return null
+  return (
+    currentMeta.venues.find((venue) => venue.slug === 'all') ??
+    currentMeta.venues[currentMeta.venues.length - 1] ??
+    null
+  )
+})
+
+const currentT = computed(() => {
+  const nSeconds = meta.value?.n_seconds ?? 0
+  if (nSeconds <= 0) return 0
+  return Math.min(Math.max(0, playback.sliderValue), nSeconds - 1)
+})
+
+const chartRows = computed(() => {
+  const index = bookIndex.value
+  const aggVenue = aggregateVenue.value
+  if (!index || !aggVenue) {
+    return { aggregateRow: null, venues: [] as DepthVenueInput[] }
+  }
+  const t = currentT.value
+  const venues: DepthVenueInput[] = visibleVenues.value.map((venue) => ({
+    slug: venue.slug,
+    label: venue.label,
+    color: VENUE_COLORS[venue.slug] ?? THEME_COLORS.muted,
+    row: index.rowAt(venue.index, t),
+  }))
+  return {
+    aggregateRow: index.rowAt(aggVenue.index, t),
+    venues,
+  }
+})
+
+const centerPrice = computed(() =>
+  depthCenter(
+    chartRows.value.aggregateRow,
+    chartRows.value.venues.map((venue) => venue.row),
+  ),
+)
+
+const xRange = computed(() => depthDomainRange(domain.value, centerPrice.value))
+
+const model = computed(() => {
+  if (!bookIndex.value) return null
+  const [xMin, xMax] = xRange.value
+  return buildDepthModel(chartRows.value.venues, chartRows.value.aggregateRow, xMin, xMax)
+})
+
+const margin = DEPTH_CHART.margin
+const plotWidth = computed(() => Math.max(10, containerWidth.value - margin.left - margin.right))
+const plotHeight = DEPTH_CHART.height - margin.top - margin.bottom
+
+const xScale = computed(() =>
+  scaleLinear().domain(xRange.value).range([0, plotWidth.value]),
+)
+
+const yScale = computed(() => {
+  const maxY = model.value?.maxY ?? 0
+  return scaleLinear()
+    .domain([0, maxY > 0 ? maxY : 1])
+    .nice()
+    .range([plotHeight, 0])
+})
+
+const xTicks = computed(() => xScale.value.ticks(DEPTH_CHART.xTicks))
+const yTicks = computed(() => yScale.value.ticks(DEPTH_CHART.yTicks))
+
+function formatPriceTick(value: number, ticks: number[]): string {
+  const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1
+  return `${value.toFixed(step < 1 ? 1 : 0)}¢`
+}
+
+function formatUsdTick(value: number): string {
+  const abs = Math.abs(value)
+  if (abs === 0) return '$0'
+  if (abs >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`
+  if (abs >= 1_000) return `$${(value / 1_000).toFixed(1)}k`
+  if (abs >= 10) return `$${value.toFixed(0)}`
+  return `$${value.toFixed(2)}`
+}
+
+function areaPath(
+  points: DepthBandPoint[],
+  xs: ScaleLinear<number, number>,
+  ys: ScaleLinear<number, number>,
+): string {
+  return (
+    area<DepthBandPoint>()
+      .x((point) => xs(point.x))
+      .y0((point) => ys(point.y0))
+      .y1((point) => ys(point.y1))
+      .curve(curveStepAfter)(points) ?? ''
+  )
+}
+
+function linePath(
+  points: DepthCurvePoint[],
+  xs: ScaleLinear<number, number>,
+  ys: ScaleLinear<number, number>,
+): string {
+  return (
+    line<DepthCurvePoint>()
+      .x((point) => xs(point.x))
+      .y((point) => ys(point.y))
+      .curve(curveStepAfter)(points) ?? ''
+  )
+}
+
+const bidBands = computed(() => {
+  const current = model.value
+  if (!current) return []
+  const xs = xScale.value
+  const ys = yScale.value
+  return current.bid.bands.flatMap((band) => {
+    if (!band.points.some((point) => point.y1 - point.y0 > 0)) return []
+    return [{ ...band, path: areaPath(band.points, xs, ys) }]
+  })
+})
+
+const askBands = computed(() => {
+  const current = model.value
+  if (!current) return []
+  const xs = xScale.value
+  const ys = yScale.value
+  return current.ask.bands.flatMap((band) => {
+    if (!band.points.some((point) => point.y1 - point.y0 > 0)) return []
+    return [{ ...band, path: areaPath(band.points, xs, ys) }]
+  })
+})
+
+const aggregatePaths = computed(() => {
+  const current = model.value
+  if (!current) return []
+  const xs = xScale.value
+  const ys = yScale.value
+  const paths = [
+    { key: 'bid', d: linePath(current.bid.aggregate, xs, ys) },
+    { key: 'ask', d: linePath(current.ask.aggregate, xs, ys) },
+  ]
+  return paths.filter((path) => path.d.length > 0)
+})
+
+const legendItems = computed(() => [
+  ...visibleVenues.value.map((venue) => ({
+    key: venue.slug,
+    label: venue.label,
+    color: VENUE_COLORS[venue.slug] ?? THEME_COLORS.muted,
+    dashed: false,
+  })),
+  {
+    key: 'all',
+    label: 'Aggregate',
+    color: VENUE_COLORS.all ?? THEME_COLORS.text,
+    dashed: true,
+  },
+])
+
+function outcomeLabel(outcome: Outcome): string {
+  const currentMeta = meta.value
+  if (!currentMeta) return ''
+  if (outcome === 'home') return currentMeta.home_team
+  if (outcome === 'away') return currentMeta.away_team
+  return 'Draw'
+}
+
+const outcomeTitle = computed(() => outcomeLabel(gameStore.outcome))
+
+const midLabel = computed(() => {
+  const mid = chartRows.value.aggregateRow?.mid_c
+  return mid != null && Number.isFinite(mid) ? `${mid.toFixed(1)}¢` : '—'
+})
+</script>
+
+<template>
+  <section class="depth-chart" aria-label="Order book depth chart">
+    <header class="chart-header">
+      <div class="chart-title-group">
+        <h2 class="chart-title">Market depth — {{ outcomeTitle }}</h2>
+        <span class="chart-meta">Mid {{ midLabel }} · second {{ currentT }}</span>
+      </div>
+      <ul class="legend" aria-label="Venue legend">
+        <li v-for="item in legendItems" :key="item.key" class="legend-item">
+          <span
+            class="legend-swatch"
+            :class="{ dashed: item.dashed }"
+            :style="{ color: item.color }"
+          />
+          <span>{{ item.label }}</span>
+        </li>
+      </ul>
+    </header>
+
+    <div ref="containerRef" class="chart-body">
+      <p v-if="!gameStore.book" class="chart-empty">
+        {{ gameStore.loadingBook ? 'Loading order book…' : 'No order book data' }}
+      </p>
+      <svg
+        v-else
+        class="depth-svg"
+        :width="containerWidth"
+        :height="DEPTH_CHART.height"
+        role="img"
+        :aria-label="`Depth chart for ${outcomeTitle}`"
+      >
+        <g :transform="`translate(${margin.left},${margin.top})`">
+          <g class="grid">
+            <line
+              v-for="tick in yTicks"
+              :key="`ygrid-${tick}`"
+              :x1="0"
+              :x2="plotWidth"
+              :y1="yScale(tick)"
+              :y2="yScale(tick)"
+              :stroke="THEME_COLORS.grid"
+              :stroke-width="DEPTH_CHART.gridStrokeWidth"
+            />
+            <line
+              v-for="tick in xTicks"
+              :key="`xgrid-${tick}`"
+              :x1="xScale(tick)"
+              :x2="xScale(tick)"
+              :y1="0"
+              :y2="plotHeight"
+              :stroke="THEME_COLORS.grid"
+              :stroke-width="DEPTH_CHART.gridStrokeWidth"
+            />
+          </g>
+
+          <g class="bands">
+            <path
+              v-for="band in bidBands"
+              :key="`bid-${band.slug}`"
+              :d="band.path"
+              :fill="band.color"
+              :fill-opacity="DEPTH_CHART.bandOpacity"
+              :stroke="band.color"
+              :stroke-opacity="DEPTH_CHART.bandStrokeOpacity"
+              stroke-width="0.75"
+            />
+            <path
+              v-for="band in askBands"
+              :key="`ask-${band.slug}`"
+              :d="band.path"
+              :fill="band.color"
+              :fill-opacity="DEPTH_CHART.bandOpacity"
+              :stroke="band.color"
+              :stroke-opacity="DEPTH_CHART.bandStrokeOpacity"
+              stroke-width="0.75"
+            />
+          </g>
+
+          <g class="aggregate-outline">
+            <path
+              v-for="path in aggregatePaths"
+              :key="`aggregate-${path.key}`"
+              :d="path.d"
+              fill="none"
+              :stroke="VENUE_COLORS.all ?? THEME_COLORS.text"
+              :stroke-width="DEPTH_CHART.aggregateStrokeWidth"
+              :stroke-dasharray="DEPTH_CHART.aggregateDash"
+            />
+          </g>
+
+          <g class="axes">
+            <line
+              :x1="0"
+              :x2="plotWidth"
+              :y1="plotHeight"
+              :y2="plotHeight"
+              :stroke="THEME_COLORS.muted"
+              :stroke-width="DEPTH_CHART.axisStrokeWidth"
+            />
+            <line
+              :x1="0"
+              :x2="0"
+              :y1="0"
+              :y2="plotHeight"
+              :stroke="THEME_COLORS.muted"
+              :stroke-width="DEPTH_CHART.axisStrokeWidth"
+            />
+
+            <g v-for="tick in xTicks" :key="`xtick-${tick}`">
+              <line
+                :x1="xScale(tick)"
+                :x2="xScale(tick)"
+                :y1="plotHeight"
+                :y2="plotHeight + 5"
+                :stroke="THEME_COLORS.muted"
+                :stroke-width="DEPTH_CHART.axisStrokeWidth"
+              />
+              <text
+                :x="xScale(tick)"
+                :y="plotHeight + 18"
+                text-anchor="middle"
+                :fill="THEME_COLORS.muted"
+                :font-size="DEPTH_CHART.tickFontSize"
+              >
+                {{ formatPriceTick(tick, xTicks) }}
+              </text>
+            </g>
+            <text
+              :x="plotWidth / 2"
+              :y="plotHeight + 34"
+              text-anchor="middle"
+              :fill="THEME_COLORS.muted"
+              :font-size="DEPTH_CHART.axisLabelFontSize"
+            >
+              Price (cents)
+            </text>
+
+            <g v-for="tick in yTicks" :key="`ytick-${tick}`">
+              <line
+                :x1="-5"
+                :x2="0"
+                :y1="yScale(tick)"
+                :y2="yScale(tick)"
+                :stroke="THEME_COLORS.muted"
+                :stroke-width="DEPTH_CHART.axisStrokeWidth"
+              />
+              <text
+                :x="-10"
+                :y="yScale(tick)"
+                dy="0.32em"
+                text-anchor="end"
+                :fill="THEME_COLORS.muted"
+                :font-size="DEPTH_CHART.tickFontSize"
+              >
+                {{ formatUsdTick(tick) }}
+              </text>
+            </g>
+            <text
+              :transform="`translate(${-margin.left + 16},${plotHeight / 2}) rotate(-90)`"
+              text-anchor="middle"
+              :fill="THEME_COLORS.muted"
+              :font-size="DEPTH_CHART.axisLabelFontSize"
+            >
+              Cumulative notional (USD)
+            </text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.depth-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--color-grid);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  min-width: 0;
+}
+
+.chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.chart-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.chart-meta {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.legend-swatch.dashed {
+  background: transparent;
+  border-style: dashed;
+}
+
+.chart-body {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.depth-svg {
+  display: block;
+  max-width: 100%;
+}
+
+.chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+</style>
