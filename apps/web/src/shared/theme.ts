@@ -70,10 +70,9 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--timeline-phase-half-time': TIMELINE_PHASE_COLORS.halfTime,
     '--timeline-phase-second-half': TIMELINE_PHASE_COLORS.secondHalf,
     '--timeline-phase-post': TIMELINE_PHASE_COLORS.post,
-    '--timeline-score-1': TIMELINE_PHASE_COLORS.scoreStretches[0],
-    '--timeline-score-2': TIMELINE_PHASE_COLORS.scoreStretches[1],
-    '--timeline-score-3': TIMELINE_PHASE_COLORS.scoreStretches[2],
-    '--timeline-score-4': TIMELINE_PHASE_COLORS.scoreStretches[3],
+    '--timeline-score-draw': TIMELINE_PHASE_COLORS.score.draw,
+    '--timeline-score-home': TIMELINE_PHASE_COLORS.score.home,
+    '--timeline-score-away': TIMELINE_PHASE_COLORS.score.away,
     '--timeline-track':
       mode === 'dark'
         ? TIMELINE_PHASE_COLORS.trackDark

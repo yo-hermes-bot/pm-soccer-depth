@@ -62,6 +62,10 @@ routes use the same shared timeline slider (`apps/web/src/shared/TimelineSlider.
 a phase-colored bar with event markers, `KO / HT / 2H / FT` phase seek labels and a
 seconds clock bubble, pinned at the top of the right console while scrolling (see
 `spec/005-unified-timeline-slider.md` and `docs/adr/0005-unified-timeline-slider.md`).
+On `/compare`, the slider omits the descriptive phase-band label row, the window
+selection uses neutral `--color-text` styling, and score stretches are colored by
+score state—draw grey, home lead teal, away lead violet (see
+`spec/006-compare-slider-polish.md` and `docs/adr/0006-compare-slider-polish.md`).
 
 The web app reads `data/processed/` through a Vite plugin: served at `/data/` in dev
 and copied into `dist/data/` on build, so the committed processed data is all that

@@ -274,8 +274,9 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
 }
 
 .range-selection {
-  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent);
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+  box-shadow: inset 0 0 0 var(--border-width)
+    color-mix(in srgb, var(--color-text) 45%, transparent);
   pointer-events: none;
 }
 
@@ -293,7 +294,7 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
 }
 
 .range-handle:focus-visible {
-  outline: var(--focus-outline-width) solid var(--color-accent);
+  outline: var(--focus-outline-width) solid var(--color-text);
   outline-offset: var(--focus-outline-offset);
 }
 </style>
