@@ -176,7 +176,7 @@ is committed separately and its hash recorded. Subagents get fresh context per t
 and do not commit; orchestrator reviews, verifies and commits. Do not stop past a
 task without human permission unless executing the active spec directive.
 
-- [ ] **T1 – Shared TimelineSlider component and match depth adoption.** (#46)
+- [x] **T1 – Shared TimelineSlider component and match depth adoption.** (#46)
   Create `shared/TimelineSlider.vue` + `shared/timeline.ts` (types/clipping helpers)
   implementing the unified bar + seconds bubble + marker/phase/optional band-label/
   score lanes with all emits/keyboard behavior; integrate into `Playback.vue`
@@ -190,7 +190,7 @@ task without human permission unless executing the active spec directive.
   marker (drill-down active state), phase marker seek, and outcome toggle all work;
   the bar stays pinned at the top while scrolling; no console errors; light/dark
   legible.
-  Commit: TBD
+  Commit: 6e03d93
 - [ ] **T2 – Comparison adoption of shared slider and persistent top dock.** (#47)
   Integrate `TimelineSlider` into `CompareTimeline`/`ScrubberTimeline` preserving
   window range, score stretches/labels, event markers, phase markers, seconds
