@@ -136,7 +136,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   ladder toggle, depth range, heatmap toggles and export bar all still work.
   Commit: 2eb8b51
 
-- [ ] **T4 – Comparison components restyled to shared typography and section system.**
+- [x] **T4 – Comparison components restyled to shared typography and section system.**
   Restyle comparison topbar/controls, events list, timeline, order book panels, heatmap,
   metric charts and export controls to match-depth typography (Archivo headings/UI,
   JetBrains Mono data/controls), flush hairline-separated console panels, control sizes
@@ -146,7 +146,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   Human verifier: `/compare` and `/` share the same typographic scale, control styling and
   palette in both light and dark; order books, ladders, heatmap, timeline and charts stay
   legible; heatmap/chart colors match tokens; export controls remain usable.
-  Commit: TBD
+  Commit: 9cb2102
 
 - [ ] **T5 – Verification pass, docs and final fixes.**
   Run typecheck and production build; browser verification with `agent-browser` on `/`
