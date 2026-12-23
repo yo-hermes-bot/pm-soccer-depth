@@ -287,7 +287,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T15 – Depth controls.**
   Log toggle (unstacked + aggregate), domain dropdown with all 6 options.
   Human verifier: each domain option changes the x range; log mode matches the spec; choice survives scrubbing.
-  Commit: TBD
+  Commit: faf0c5a
 - [ ] **T16 – Theme pass.**
   Dark theme, colorblind-safe venue palette, typography, spacing – all values only in `shared/constants.ts`.
   Human verifier: editing a constant (e.g. a venue color, default speed) changes the app with no other file edits.
