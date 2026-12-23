@@ -522,3 +522,41 @@ export const COMPARE_EVENTS_LABELS = {
   minorToggle: 'Yellows & subs',
   listAria: 'Timeline events',
 } as const
+
+// Comparison order books (T4)
+export const COMPARE_DEPTH_RANGES = ['mid5', 'mid10', 'mid25', '0-100', '5-95', '10-90'] as const
+export type CompareDepthRange = (typeof COMPARE_DEPTH_RANGES)[number]
+export const COMPARE_DEFAULT_DEPTH_RANGE: CompareDepthRange = 'mid10'
+export const COMPARE_DEPTH_RANGE_LABELS: Record<CompareDepthRange, string> = {
+  mid5: 'Mid ±5¢',
+  mid10: 'Mid ±10¢',
+  mid25: 'Mid ±25¢',
+  '0-100': '0–100¢',
+  '5-95': '5–95¢',
+  '10-90': '10–90¢',
+}
+export const COMPARE_BOOKS_LABELS = {
+  controlsAria: 'Order book display controls',
+  ladderToggle: 'Order book ladder',
+  depthRange: 'Depth range',
+  depthRangeAria: 'Depth chart range',
+  heatmapFull: 'Heatmap 0–100¢',
+  depthCaption: 'cumulative shares',
+  refCaption: 'dotted: 1 min before event',
+  priceColumn: 'Price (¢)',
+  sharesColumn: 'Shares',
+  totalColumn: 'Total sh',
+  midSuffix: 'mid',
+  noBook: 'No two-sided book',
+  bidPctPrefix: 'Bids',
+  askPctPrefix: 'Asks',
+  emptyPanel: 'No order book data',
+} as const
+export const COMPARE_BOOKS = {
+  chartHeight: 200,
+  margin: { left: 52, right: 6, top: 12, bottom: 22 },
+  yMaxPadding: 1.08,
+  ladderRows: 9,
+  areaFillOpacity: 0.4,
+  refDash: '2 3',
+} as const

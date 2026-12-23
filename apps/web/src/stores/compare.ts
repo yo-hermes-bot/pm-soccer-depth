@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import {
+  COMPARE_DEFAULT_DEPTH_RANGE,
   COMPARE_DEFAULT_GAME,
   COMPARE_DEFAULT_SPEED,
   COMPARE_DEFAULT_VENUE_A,
@@ -9,6 +10,7 @@ import {
   COMPARE_MIN_WINDOW_SPAN,
   COMPARE_OUTCOMES,
   COMPARE_START_SEC,
+  type CompareDepthRange,
 } from '../shared/constants'
 import { clamp, formatClock, getPhaseTimes, matchTitle, outcomeLabel } from '../shared/compare'
 import { loadGameMeta, loadProcessedIndex } from '../data/gameLoader'
@@ -48,6 +50,9 @@ export const useCompareStore = defineStore('compare', () => {
   const refSec = ref<number | null>(null)
   const selectedEvent = ref<MatchEvent | null>(null)
   const minorEvents = ref(false)
+  const showLadder = ref(true)
+  const depthRange = ref<CompareDepthRange>(COMPARE_DEFAULT_DEPTH_RANGE)
+  const heatmapFullRange = ref(false)
 
   let gameRequest = 0
   let playbackRaf: number | null = null
@@ -363,6 +368,9 @@ export const useCompareStore = defineStore('compare', () => {
     refSec,
     selectedEvent,
     minorEvents,
+    showLadder,
+    depthRange,
+    heatmapFullRange,
     load,
     selectGame,
     setOutcome,

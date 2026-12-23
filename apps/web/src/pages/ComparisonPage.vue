@@ -4,6 +4,7 @@ import { useCompareStore } from '../stores/compare'
 import CompareTopbar from '../features/compare-topbar/CompareTopbar.vue'
 import CompareTimeline from '../features/compare-timeline/CompareTimeline.vue'
 import CompareEvents from '../features/compare-events/CompareEvents.vue'
+import CompareBooks from '../features/compare-books/CompareBooks.vue'
 
 const store = useCompareStore()
 
@@ -33,10 +34,10 @@ onBeforeUnmount(() => {
         <CompareEvents />
 
         <div class="compare-main">
+          <CompareBooks />
           <section class="compare-card compare-placeholder">
             <p>
-              Replay controls ready. Order books, heatmap and metric charts arrive in the next
-              slices.
+              Heatmap and metric charts arrive in the next slices.
             </p>
           </section>
         </div>
