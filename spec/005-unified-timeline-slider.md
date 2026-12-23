@@ -191,7 +191,7 @@ task without human permission unless executing the active spec directive.
   the bar stays pinned at the top while scrolling; no console errors; light/dark
   legible.
   Commit: 6e03d93
-- [ ] **T2 – Comparison adoption of shared slider and persistent top dock.** (#47)
+- [x] **T2 – Comparison adoption of shared slider and persistent top dock.** (#47)
   Integrate `TimelineSlider` into `CompareTimeline`/`ScrubberTimeline` preserving
   window range, score stretches/labels, event markers, phase markers, seconds
   bubble/clock, keyboard ±1 / Shift±60, aria labels and seek behavior; restyle
@@ -204,7 +204,7 @@ task without human permission unless executing the active spec directive.
   keyboard seeks, score stretches/phase labels/event markers show in the shared
   component, play/speed/zoom/full/event-zoom work; timeline stays pinned at top
   while scrolling; no console errors; light/dark legible.
-  Commit: TBD
+  Commit: 2ba6343
 - [ ] **T3 – Verification, docs and browser smoke.** (#48)
   Run typecheck and production build; `agent-browser` smoke on `/` and `/compare`
   (both games, light and dark, desktop and narrow widths) checking shared slider
