@@ -93,7 +93,7 @@ const items = computed<TimelineItem[]>(() => {
 
 <style scoped>
 .timeline {
-  border: 1px solid var(--color-grid);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
 }
@@ -102,29 +102,29 @@ const items = computed<TimelineItem[]>(() => {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0.65rem 0.75rem;
+  padding: var(--space-md) var(--space-lg);
   cursor: pointer;
   user-select: none;
 }
 
 .timeline-heading {
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 
 .timeline-count {
   color: var(--color-muted);
-  font-size: 0.7rem;
+  font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .timeline-empty {
   margin: 0;
-  padding: 0 0.75rem 0.7rem;
+  padding: 0 var(--space-lg) var(--space-lg);
   color: var(--color-muted);
-  font-size: 0.78rem;
+  font-size: var(--font-md);
 }
 
 .event-list {
@@ -132,28 +132,28 @@ const items = computed<TimelineItem[]>(() => {
   flex-direction: column;
   max-height: 300px;
   overflow-y: auto;
-  padding: 0 0.4rem 0.5rem;
+  padding: 0 var(--space-sm) var(--space-md);
 }
 
 .event-row {
   display: grid;
   grid-template-columns: 2.4rem minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: var(--space-sm);
   width: 100%;
-  padding: 0.32rem 0.35rem;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: 0.74rem;
+  font-size: var(--font-sm);
   text-align: left;
   cursor: pointer;
 }
 
 .event-row:hover {
-  border-color: var(--color-grid);
+  border-color: var(--color-border);
   background: v-bind('TIMELINE_COLORS.hoverBackground');
 }
 
@@ -178,7 +178,7 @@ const items = computed<TimelineItem[]>(() => {
 .event-minute {
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
-  font-size: 0.68rem;
+  font-size: var(--font-xs);
 }
 
 .event-label {
@@ -189,13 +189,13 @@ const items = computed<TimelineItem[]>(() => {
 
 .event-team {
   color: var(--color-muted);
-  font-size: 0.66rem;
+  font-size: var(--font-xs);
   white-space: nowrap;
 }
 
 .tone-goal .event-label {
   color: v-bind('TIMELINE_COLORS.goal');
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .tone-card .event-label {

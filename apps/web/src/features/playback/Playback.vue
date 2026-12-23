@@ -343,21 +343,21 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid var(--color-grid);
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
 }
 
 .play-button {
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--color-grid);
+  width: var(--play-button-size);
+  height: var(--play-button-size);
+  border: var(--border-width) solid var(--color-border);
   border-radius: 50%;
   background: transparent;
   color: var(--color-text);
-  font-size: 0.85rem;
+  font-size: var(--font-base);
   line-height: 1;
   cursor: pointer;
 }
@@ -372,10 +372,10 @@ onBeforeUnmount(() => {
 }
 
 .speed-select {
-  height: 2.1rem;
-  padding: 0 0.45rem;
-  border: 1px solid var(--color-grid);
-  border-radius: 4px;
+  height: var(--control-height);
+  padding: 0 var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
@@ -416,13 +416,13 @@ onBeforeUnmount(() => {
 
 .event-marker:hover,
 .event-marker:focus-visible {
-  outline: 2px solid var(--color-text);
+  outline: var(--focus-outline-width) solid var(--color-text);
   outline-offset: 1px;
 }
 
 .event-marker.active {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
+  outline: var(--focus-outline-width) solid var(--color-text);
+  outline-offset: var(--focus-outline-offset);
 }
 
 .track-lane {
@@ -433,7 +433,7 @@ onBeforeUnmount(() => {
 .phase-bands {
   position: absolute;
   inset: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -505,9 +505,9 @@ onBeforeUnmount(() => {
 }
 
 .slider-input:focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
-  border-radius: 5px;
+  outline: var(--focus-outline-width) solid var(--color-text);
+  outline-offset: var(--focus-outline-offset);
+  border-radius: var(--radius-sm);
 }
 
 .phase-label-lane {
@@ -524,9 +524,9 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--color-muted);
   font: inherit;
-  font-size: 0.62rem;
-  line-height: 1.2;
-  letter-spacing: 0.04em;
+  font-size: var(--font-xs);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-normal);
   cursor: pointer;
 }
 
@@ -538,20 +538,20 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.2rem;
+  gap: var(--space-2xs);
   min-width: 4.5rem;
   font-variant-numeric: tabular-nums;
 }
 
 .drill-chip {
   max-width: 15rem;
-  padding: 0.15rem 0.4rem;
-  border: 1px solid;
-  border-radius: 999px;
+  padding: var(--space-3xs) var(--space-sm);
+  border: var(--border-width) solid;
+  border-radius: var(--radius-pill);
   color: var(--color-text);
   font: inherit;
-  font-size: 0.64rem;
-  line-height: 1.25;
+  font-size: var(--font-xs);
+  line-height: var(--leading-tight);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -563,14 +563,14 @@ onBeforeUnmount(() => {
 }
 
 .clock-primary {
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--font-xl);
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
 .clock-period {
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
+  font-size: var(--font-xs);
+  letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
   color: var(--color-muted);
 }

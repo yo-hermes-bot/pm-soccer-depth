@@ -9,6 +9,70 @@ export const processedMetaUrl = (slug: string) => `${DATA_BASE_PATH}/${slug}/met
 export const processedOutcomeUrl = (slug: string, outcome: Outcome) =>
   `${DATA_BASE_PATH}/${slug}/${outcome}.parquet`
 
+// Theme — dark, low-glare palette (all colors live here)
+export const THEME_COLORS = {
+  background: '#0B0E14',
+  panel: '#131722',
+  panelRaised: '#1A1F2B',
+  text: '#E6E6E6',
+  muted: '#9AA4B2',
+  grid: '#2A2F3A',
+  border: '#2A2F3A',
+  bid: '#26A69A',
+  ask: '#EF5350',
+  accent: '#56B4E9',
+  warning: '#E6A23C',
+} as const
+
+export const THEME_TINTS = {
+  selection: `color-mix(in srgb, ${THEME_COLORS.accent} 35%, transparent)`,
+  activeVenue: `color-mix(in srgb, ${THEME_COLORS.bid} 14%, transparent)`,
+} as const
+
+// Typography tokens
+export const TYPOGRAPHY = {
+  fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
+  fontFamilyMono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  rootFontSize: '16px',
+  sizes: {
+    xs: '0.65rem',
+    sm: '0.72rem',
+    md: '0.78rem',
+    base: '0.85rem',
+    lg: '0.92rem',
+    xl: '1rem',
+    title: '1.1rem',
+  },
+  weights: {
+    normal: 400,
+    medium: 500,
+    semibold: 600,
+  },
+  lineHeights: {
+    tight: 1.2,
+    snug: 1.35,
+    normal: 1.5,
+  },
+  letterSpacing: {
+    normal: '0.02em',
+    wide: '0.05em',
+    wider: '0.08em',
+  },
+} as const
+
+// Spacing scale (padding, gaps, margins)
+export const SPACING = {
+  '3xs': '0.1rem',
+  '2xs': '0.2rem',
+  xs: '0.3rem',
+  sm: '0.45rem',
+  md: '0.6rem',
+  lg: '0.75rem',
+  xl: '0.9rem',
+  '2xl': '1rem',
+  '3xl': '1.5rem',
+} as const
+
 // Playback
 export const SPEEDS = [10, 50, 100, 300, 1000]
 export const DEFAULT_SPEED = 100
@@ -16,13 +80,13 @@ export const SLIDER_STEP = 1
 export const PLAYBACK_COLORS = {
   goalMarker: '#FFFFFF',
   yellowCardMarker: '#F0E442',
-  redCardMarker: '#EF5350',
-  phaseMarker: '#9AA4B2',
-  bandPre: '#1A1F2B',
+  redCardMarker: THEME_COLORS.ask,
+  phaseMarker: THEME_COLORS.muted,
+  bandPre: THEME_COLORS.panelRaised,
   bandFirstHalf: '#1D2433',
-  bandHalfTime: '#2A2F3A',
+  bandHalfTime: THEME_COLORS.grid,
   bandSecondHalf: '#1D2433',
-  bandPost: '#1A1F2B',
+  bandPost: THEME_COLORS.panelRaised,
 } as const
 
 export const HALFTIME_SHADE = {
@@ -68,6 +132,7 @@ export const DEPTH_CHART = {
   yTicks: 5,
   bandOpacity: 0.55,
   bandStrokeOpacity: 0.9,
+  bandStrokeWidth: 0.75,
   aggregateStrokeWidth: 1.6,
   aggregateDash: '5 4',
   venueLineWidth: 1.3,
@@ -108,8 +173,8 @@ export const WALK_CHART = {
 export const TABLE_CHART = {
   maxHeight: '360px',
   cellPadding: '0.35rem 0.55rem',
-  fontSize: '0.75rem',
-  headerFontSize: '0.7rem',
+  fontSize: TYPOGRAPHY.sizes.sm,
+  headerFontSize: TYPOGRAPHY.sizes.xs,
   stickyFirstColumnWidth: '150px',
   rowHoverOpacity: 0.35,
   swatchSize: 8,
@@ -118,7 +183,7 @@ export const TABLE_CHART = {
   ageSuffix: 's',
   ageFreshThresholdSec: 5,
   ageStaleThresholdSec: 60,
-  ageStaleColor: '#E6A23C',
+  ageStaleColor: THEME_COLORS.warning,
 } as const
 
 // Filters / defaults
@@ -127,7 +192,7 @@ export const DEFAULT_OUTCOME: Outcome = 'home'
 export const DRILL_HALF_WINDOW_MIN = 10
 export const DRILL_MEDIAN_BIN_CENTS = 1
 export const DRILL_COLORS = {
-  chipBorder: '#56B4E9',
+  chipBorder: THEME_COLORS.accent,
   chipBackground: '#152433',
 } as const
 
@@ -142,9 +207,9 @@ export const OUTCOME_TOGGLE = {
 // Warnings
 export const WARNINGS = {
   heading: 'Warnings',
-  borderColor: '#E6A23C',
+  borderColor: THEME_COLORS.warning,
   backgroundColor: 'rgba(230, 162, 60, 0.1)',
-  textColor: '#E6A23C',
+  textColor: THEME_COLORS.warning,
 } as const
 export const TIMELINE_COLORS = {
   activeBorder: DRILL_COLORS.chipBorder,
@@ -171,26 +236,16 @@ export const VENUE_COLORS: Record<string, string> = {
   all: '#FFFFFF',
 }
 
-// Theme
-export const THEME_COLORS = {
-  background: '#0B0E14',
-  panel: '#131722',
-  text: '#E6E6E6',
-  muted: '#9AA4B2',
-  grid: '#2A2F3A',
-  bid: '#26A69A',
-  ask: '#EF5350',
-} as const
-
 // Venue list
 export const VENUE_LIST = {
   dragOverBorder: DRILL_COLORS.chipBorder,
   dragOverBackground: DRILL_COLORS.chipBackground,
-  lowDataBadgeColor: '#E6A23C',
+  lowDataBadgeColor: THEME_COLORS.warning,
   lowDataLabel: 'low data',
-  unavailableColor: '#E6A23C',
+  unavailableColor: THEME_COLORS.warning,
   unavailableLabelSuffix: ' not ingested',
   handle: '⋮⋮',
+  swatchSize: '9px',
 } as const
 
 // Layout
@@ -198,5 +253,14 @@ export const LAYOUT = {
   leftPaneWidth: '340px',
   paneGap: '12px',
   panePadding: '16px',
-  radius: '8px',
+  radius: '10px',
+  radiusSm: '4px',
+  radiusXs: '2px',
+  radiusPill: '999px',
+  borderWidth: '1px',
+  controlHeight: '2.1rem',
+  playButtonSize: '2.25rem',
+  swatchSize: '9px',
+  focusOutlineWidth: '2px',
+  focusOutlineOffset: '2px',
 } as const

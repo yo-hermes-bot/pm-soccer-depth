@@ -55,19 +55,19 @@ async function selectOutcome(next: Outcome): Promise<void> {
 .outcome-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-xs);
   position: relative;
 }
 
 .outcome-button {
   max-width: 9rem;
-  padding: 0.35rem 0.55rem;
-  border: 1px solid var(--color-grid);
-  border-radius: 4px;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-muted);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: var(--font-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -83,7 +83,7 @@ async function selectOutcome(next: Outcome): Promise<void> {
   border-color: var(--outcome-active-border);
   background: var(--outcome-active-bg);
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .outcome-button:disabled {
@@ -95,9 +95,9 @@ async function selectOutcome(next: Outcome): Promise<void> {
   position: absolute;
   top: 100%;
   right: 0;
-  padding-top: 0.15rem;
+  padding-top: var(--space-3xs);
   color: var(--color-muted);
-  font-size: 0.62rem;
+  font-size: var(--font-xs);
   white-space: nowrap;
 }
 </style>

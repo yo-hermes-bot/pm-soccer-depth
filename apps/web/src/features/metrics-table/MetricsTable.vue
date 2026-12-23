@@ -192,9 +192,9 @@ function ageClass(ageSec: number | null): string {
 .metrics-table {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 0.85rem;
-  border: 1px solid var(--color-grid);
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-xl);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
   min-width: 0;
@@ -204,24 +204,24 @@ function ageClass(ageSec: number | null): string {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-sm);
 }
 
 .table-title-group {
   display: flex;
   align-items: baseline;
-  gap: 0.65rem;
+  gap: var(--space-md);
 }
 
 .table-title {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--font-lg);
+  font-weight: var(--weight-semibold);
 }
 
 .table-meta {
   color: var(--color-muted);
-  font-size: 0.75rem;
+  font-size: var(--font-md);
   font-variant-numeric: tabular-nums;
 }
 
@@ -232,13 +232,13 @@ function ageClass(ageSec: number | null): string {
   min-height: 80px;
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--font-base);
 }
 
 .table-scroll {
   overflow: auto;
-  border: 1px solid var(--color-grid);
-  border-radius: 4px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 .table {
@@ -262,9 +262,9 @@ function ageClass(ageSec: number | null): string {
   background: var(--color-bg);
   color: var(--color-muted);
   font-size: v-bind('TABLE_CHART.headerFontSize');
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  border-bottom: 1px solid var(--color-grid);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .table thead tr:first-child th {
@@ -277,7 +277,7 @@ function ageClass(ageSec: number | null): string {
 
 .table tbody th,
 .table tbody td {
-  border-bottom: 1px solid var(--color-grid);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .table tbody tr:last-child th,
@@ -308,16 +308,16 @@ function ageClass(ageSec: number | null): string {
 
 .col-group {
   text-align: center;
-  border-left: 1px solid var(--color-grid);
+  border-left: var(--border-width) solid var(--color-border);
 }
 
 .venue-swatch {
   display: inline-block;
   width: v-bind('TABLE_CHART.swatchSize');
   height: v-bind('TABLE_CHART.swatchSize');
-  margin-right: 0.4rem;
+  margin-right: var(--space-sm);
   border: 1.5px solid currentColor;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: currentColor;
   vertical-align: middle;
 }
@@ -328,7 +328,7 @@ function ageClass(ageSec: number | null): string {
 }
 
 .venue-label {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--color-text);
 }
 
@@ -338,7 +338,7 @@ tbody tr.aggregate .venue-label {
 
 td.not-fillable {
   color: var(--color-ask);
-  font-size: 0.68rem;
+  font-size: var(--font-xs);
 }
 
 td.missing,

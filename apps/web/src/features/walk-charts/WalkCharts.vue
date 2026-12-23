@@ -140,14 +140,14 @@ const rightColumn = computed(() =>
 .walk-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--space-md);
   align-items: start;
 }
 
 .walk-column {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-md);
   min-width: 0;
 }
 
@@ -157,10 +157,10 @@ const rightColumn = computed(() =>
   justify-content: center;
   min-height: 120px;
   margin: 0;
-  border: 1px solid var(--color-grid);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--font-base);
 }
 </style>

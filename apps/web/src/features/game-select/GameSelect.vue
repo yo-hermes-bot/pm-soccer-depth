@@ -27,10 +27,10 @@ const store = useGameStore()
 
 <style scoped>
 .section-title {
-  margin: 0 0 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  margin: 0 0 var(--space-sm);
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
   color: var(--color-muted);
 }
@@ -38,17 +38,17 @@ const store = useGameStore()
 .game-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-sm);
 }
 
 .game-button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.15rem;
+  gap: var(--space-3xs);
   width: 100%;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid var(--color-grid);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: transparent;
   color: var(--color-text);
@@ -63,21 +63,21 @@ const store = useGameStore()
 
 .game-button.active {
   border-color: var(--color-bid);
-  background: color-mix(in srgb, var(--color-bid) 14%, transparent);
+  background: var(--tint-active-venue);
 }
 
 .game-teams {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .game-slug {
-  font-size: 0.75rem;
+  font-size: var(--font-sm);
   color: var(--color-muted);
 }
 
 .muted {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--font-base);
 }
 </style>

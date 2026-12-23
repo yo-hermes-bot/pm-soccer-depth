@@ -114,8 +114,8 @@ function onDragEnd(): void {
 
 <style scoped>
 .venue-list {
-  padding: 0.65rem 0.75rem;
-  border: 1px solid var(--color-grid);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
 }
@@ -124,33 +124,33 @@ function onDragEnd(): void {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 0.45rem;
+  margin-bottom: var(--space-sm);
 }
 
 .venue-heading {
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 
 .venue-count {
   color: var(--color-muted);
-  font-size: 0.7rem;
+  font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .venue-empty {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.78rem;
+  font-size: var(--font-md);
 }
 
 .venue-rows {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: var(--space-3xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -159,17 +159,17 @@ function onDragEnd(): void {
 .venue-row {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.35rem;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  font-size: 0.78rem;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-md);
   cursor: grab;
   user-select: none;
 }
 
 .venue-row:hover {
-  border-color: var(--color-grid);
+  border-color: var(--color-border);
 }
 
 .venue-row.dragging {
@@ -202,7 +202,7 @@ function onDragEnd(): void {
 
 .drag-handle {
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: var(--font-sm);
   letter-spacing: -0.1em;
 }
 
@@ -214,10 +214,10 @@ function onDragEnd(): void {
 
 .venue-swatch {
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: v-bind('VENUE_LIST.swatchSize');
+  height: v-bind('VENUE_LIST.swatchSize');
   border: 1.5px solid currentColor;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: currentColor;
   flex: none;
 }
@@ -231,11 +231,11 @@ function onDragEnd(): void {
 
 .low-data-badge,
 .unavailable-badge {
-  padding: 0.05rem 0.3rem;
-  border: 1px solid v-bind('VENUE_LIST.lowDataBadgeColor');
-  border-radius: 3px;
+  padding: var(--space-3xs) var(--space-xs);
+  border: var(--border-width) solid v-bind('VENUE_LIST.lowDataBadgeColor');
+  border-radius: var(--radius-xs);
   color: v-bind('VENUE_LIST.lowDataBadgeColor');
-  font-size: 0.62rem;
+  font-size: var(--font-xs);
   white-space: nowrap;
 }
 

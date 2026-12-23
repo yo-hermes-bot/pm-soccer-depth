@@ -58,29 +58,29 @@ const warnings = computed<string[]>(() => {
 
 <style scoped>
 .warnings {
-  padding: 0.55rem 0.65rem;
-  border: 1px solid var(--warn-border);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--border-width) solid var(--warn-border);
   border-radius: var(--radius);
   background: var(--warn-bg);
   color: var(--warn-text);
 }
 
 .warnings-heading {
-  margin: 0 0 0.3rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  margin: 0 0 var(--space-xs);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 
 .warnings-list {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: var(--space-2xs);
   margin: 0;
-  padding-left: 1rem;
-  font-size: 0.72rem;
-  line-height: 1.35;
+  padding-left: var(--space-2xl);
+  font-size: var(--font-sm);
+  line-height: var(--leading-snug);
 }
 
 .warning-item {

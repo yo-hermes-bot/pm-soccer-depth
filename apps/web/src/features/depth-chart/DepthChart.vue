@@ -417,7 +417,7 @@ const midLabel = computed(() => {
               :fill-opacity="DEPTH_CHART.bandOpacity"
               :stroke="band.color"
               :stroke-opacity="DEPTH_CHART.bandStrokeOpacity"
-              stroke-width="0.75"
+              :stroke-width="DEPTH_CHART.bandStrokeWidth"
             />
             <path
               v-for="band in askBands"
@@ -427,7 +427,7 @@ const midLabel = computed(() => {
               :fill-opacity="DEPTH_CHART.bandOpacity"
               :stroke="band.color"
               :stroke-opacity="DEPTH_CHART.bandStrokeOpacity"
-              stroke-width="0.75"
+              :stroke-width="DEPTH_CHART.bandStrokeWidth"
             />
           </g>
 
@@ -556,9 +556,9 @@ const midLabel = computed(() => {
 .depth-chart {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem 0.85rem;
-  border: 1px solid var(--color-grid);
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-xl);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
   min-width: 0;
@@ -569,25 +569,25 @@ const midLabel = computed(() => {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: var(--space-sm) var(--space-2xl);
 }
 
 .chart-title-group {
   display: flex;
   align-items: baseline;
-  gap: 0.65rem;
+  gap: var(--space-md);
   min-width: 0;
 }
 
 .chart-title {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--font-lg);
+  font-weight: var(--weight-semibold);
 }
 
 .chart-meta {
   color: var(--color-muted);
-  font-size: 0.75rem;
+  font-size: var(--font-md);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -595,22 +595,22 @@ const midLabel = computed(() => {
 .depth-controls {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: var(--space-md);
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: var(--font-sm);
 }
 
 .control {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-xs);
   white-space: nowrap;
 }
 
 .control select {
-  padding: 0.1rem 0.25rem;
-  border: 1px solid var(--color-grid);
-  border-radius: 4px;
+  padding: var(--space-3xs) var(--space-xs);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: var(--color-panel);
   color: var(--color-text);
   font: inherit;
@@ -619,26 +619,26 @@ const midLabel = computed(() => {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.75rem;
+  gap: var(--space-xs) var(--space-lg);
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: var(--font-sm);
 }
 
 .legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-xs);
 }
 
 .legend-swatch {
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: v-bind('DEPTH_CHART.legendSwatchSize + "px"');
+  height: v-bind('DEPTH_CHART.legendSwatchSize + "px"');
   border: 1.5px solid currentColor;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: currentColor;
 }
 
@@ -665,6 +665,6 @@ const midLabel = computed(() => {
   min-height: 320px;
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--font-base);
 }
 </style>

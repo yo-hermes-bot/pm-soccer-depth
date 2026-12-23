@@ -53,8 +53,8 @@ function formatNumber(value: number): string {
 
 <style scoped>
 .match-meta {
-  padding: 0.9rem;
-  border: 1px solid var(--color-grid);
+  padding: var(--space-xl);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
 }
@@ -62,15 +62,15 @@ function formatNumber(value: number): string {
 .muted {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--font-base);
 }
 
 .teams {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
+  gap: var(--space-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .teams .team:last-child {
@@ -78,8 +78,8 @@ function formatNumber(value: number): string {
 }
 
 .score {
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  padding: var(--space-3xs) var(--space-sm);
+  border-radius: var(--radius-sm);
   background: var(--color-grid);
   font-variant-numeric: tabular-nums;
 }
@@ -87,28 +87,28 @@ function formatNumber(value: number): string {
 .details {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem 0.75rem;
-  margin: 0.9rem 0 0;
+  gap: var(--space-sm) var(--space-lg);
+  margin: var(--space-xl) 0 0;
 }
 
 .details dt {
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
+  font-size: var(--font-sm);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--color-muted);
 }
 
 .details dd {
-  margin: 0.1rem 0 0;
-  font-size: 0.9rem;
+  margin: var(--space-3xs) 0 0;
+  font-size: var(--font-lg);
   font-variant-numeric: tabular-nums;
 }
 
 .book-status {
-  margin: 0.8rem 0 0;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--color-grid);
-  font-size: 0.78rem;
+  margin: var(--space-lg) 0 0;
+  padding-top: var(--space-md);
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--font-md);
   color: var(--color-muted);
 }
 </style>

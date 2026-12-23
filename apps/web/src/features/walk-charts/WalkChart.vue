@@ -373,9 +373,9 @@ function formatTimeLabel(t: number): string {
 .walk-chart {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid var(--color-grid);
+  gap: var(--space-xs);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
   min-width: 0;
@@ -385,18 +385,18 @@ function formatTimeLabel(t: number): string {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-sm);
 }
 
 .walk-title {
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
   color: var(--color-text);
 }
 
 .walk-readout {
-  font-size: 0.72rem;
+  font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
   white-space: nowrap;

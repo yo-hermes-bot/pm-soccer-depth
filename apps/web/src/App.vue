@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, computed } from 'vue'
-import { APP_TITLE, DEFAULT_OUTCOME, LAYOUT, THEME_COLORS } from './shared/constants'
+import { onMounted } from 'vue'
+import { APP_TITLE, DEFAULT_OUTCOME } from './shared/constants'
 import { useGameStore } from './stores/game'
 import { useFiltersStore } from './stores/filters'
 import { usePlaybackStore } from './stores/playback'
@@ -30,24 +30,10 @@ function resetAll(): void {
     void store.loadOutcome(DEFAULT_OUTCOME)
   }
 }
-
-const themeStyle = computed(() => ({
-  '--color-bg': THEME_COLORS.background,
-  '--color-panel': THEME_COLORS.panel,
-  '--color-text': THEME_COLORS.text,
-  '--color-muted': THEME_COLORS.muted,
-  '--color-grid': THEME_COLORS.grid,
-  '--color-bid': THEME_COLORS.bid,
-  '--color-ask': THEME_COLORS.ask,
-  '--left-pane-width': LAYOUT.leftPaneWidth,
-  '--pane-gap': LAYOUT.paneGap,
-  '--pane-padding': LAYOUT.panePadding,
-  '--radius': LAYOUT.radius,
-}))
 </script>
 
 <template>
-  <main class="app-shell" :style="themeStyle">
+  <main class="app-shell">
     <aside class="left-pane">
       <h1 class="app-title">{{ APP_TITLE }}</h1>
       <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
@@ -83,34 +69,35 @@ const themeStyle = computed(() => ({
 .left-pane {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--space-xl);
 }
 
 .app-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-normal);
 }
 
 .error {
   margin: 0;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid var(--color-ask);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--border-width) solid var(--color-ask);
   border-radius: var(--radius);
   color: var(--color-ask);
-  font-size: 0.85rem;
+  font-size: var(--font-base);
 }
 
 .reset-button {
   align-self: flex-start;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--color-grid);
-  border-radius: 4px;
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: var(--font-md);
   cursor: pointer;
 }
 
@@ -129,5 +116,4 @@ const themeStyle = computed(() => ({
   gap: var(--pane-gap);
   min-width: 0;
 }
-
 </style>
