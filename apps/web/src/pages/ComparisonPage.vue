@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
+import {
+  APP_TAGLINE,
+  COMPARE_TIMELINE_LABELS,
+  FOOTER_NOTE,
+} from '../shared/constants'
+import { formatMid } from '../shared/compare'
 import { useCompareStore } from '../stores/compare'
 import CompareTopbar from '../features/compare-topbar/CompareTopbar.vue'
 import CompareTimeline from '../features/compare-timeline/CompareTimeline.vue'
@@ -9,6 +15,11 @@ import CompareHeatmap from '../features/compare-heatmap/CompareHeatmap.vue'
 import CompareCharts from '../features/compare-charts/CompareCharts.vue'
 
 const store = useCompareStore()
+
+function onVenueChange(side: 'a' | 'b', event: Event): void {
+  const target = event.target as HTMLSelectElement
+  store.setVenue(side, target.value)
+}
 
 onMounted(() => {
   void store.load()
@@ -20,82 +31,195 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="compare-shell">
-    <CompareTopbar />
+  <main class="app-shell compare-shell">
+    <aside class="left-pane">
+      <header class="brand">
+        <span class="brand-kicker">Comparison</span>
+        <h1 class="app-title">{{ store.title || 'Comparison replay' }}</h1>
+        <p class="tagline">{{ APP_TAGLINE }}</p>
+        <a href="/" class="compare-link">← Match depth</a>
+      </header>
 
-    <p v-if="store.error" class="compare-error" role="alert">{{ store.error }}</p>
+      <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
 
-    <section v-if="store.loadingIndex || store.loadingMeta" class="compare-card">
-      <p>Loading match metadata…</p>
-    </section>
-
-    <template v-else-if="store.meta">
-      <CompareTimeline />
-
-      <div class="compare-body">
-        <CompareEvents />
-
-        <div class="compare-main">
-          <CompareBooks />
-          <CompareHeatmap v-if="store.showHeatmap" />
-          <CompareCharts />
+      <div class="rail-section">
+        <div class="outcome-controls" role="group" aria-label="Outcome">
+          <button
+            v-for="item in store.outcomeMids"
+            :key="item.outcome"
+            type="button"
+            class="outcome-button"
+            :class="{ active: store.outcome === item.outcome }"
+            :data-outcome="item.outcome"
+            :aria-pressed="store.outcome === item.outcome"
+            @click="store.setOutcome(item.outcome)"
+          >
+            <span>{{ item.label }}</span>
+            <span class="outcome-mid">
+              {{
+                store.loadingByOutcome[item.outcome] ? 'Loading…' : formatMid(item.mid)
+              }}
+            </span>
+          </button>
         </div>
       </div>
-    </template>
+
+      <div class="rail-section">
+        <div class="venue-controls">
+          <label class="venue-select">
+            <span class="venue-tag" :style="{ color: 'var(--compare-a)' }">A</span>
+            <select
+              :value="store.venueA"
+              :aria-label="COMPARE_TIMELINE_LABELS.venueA"
+              @change="onVenueChange('a', $event)"
+            >
+              <option
+                v-for="venue in store.venues"
+                :key="`a-${venue.slug}`"
+                :value="venue.slug"
+              >
+                {{ venue.label }}
+              </option>
+            </select>
+          </label>
+          <label class="venue-select">
+            <span class="venue-tag" :style="{ color: 'var(--compare-b)' }">B</span>
+            <select
+              :value="store.venueB"
+              :aria-label="COMPARE_TIMELINE_LABELS.venueB"
+              @change="onVenueChange('b', $event)"
+            >
+              <option
+                v-for="venue in store.venues"
+                :key="`b-${venue.slug}`"
+                :value="venue.slug"
+              >
+                {{ venue.label }}
+              </option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div v-if="store.meta" class="rail-section">
+        <CompareEvents />
+      </div>
+    </aside>
+
+    <section class="right-pane">
+      <CompareTopbar />
+
+      <section v-if="store.loadingIndex || store.loadingMeta" class="compare-loading">
+        <p>Loading match metadata…</p>
+      </section>
+
+      <template v-else-if="store.meta">
+        <CompareTimeline />
+        <CompareBooks />
+        <CompareHeatmap v-if="store.showHeatmap" />
+        <CompareCharts />
+      </template>
+    </section>
+
+    <footer class="notes-band">
+      <span class="notes-static">{{ FOOTER_NOTE }}</span>
+    </footer>
   </main>
 </template>
 
 <style scoped>
 .compare-shell {
-  min-height: 100vh;
-  padding: 12px;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-family);
-  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
-.compare-card {
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-panel);
-}
-
-.compare-card p {
-  margin: 0;
+.brand-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
   color: var(--color-muted);
-  font-size: var(--font-sm);
 }
 
-.compare-body {
+.outcome-controls {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  flex-direction: column;
+  gap: var(--space-2xs);
 }
 
-.compare-main {
-  flex: 1;
+.outcome-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.outcome-button.active {
+  background: var(--color-accent);
+  color: var(--compare-on-accent);
+}
+
+.outcome-mid {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.outcome-button.active .outcome-mid {
+  color: inherit;
+}
+
+.venue-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.venue-select {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   min-width: 0;
 }
 
-@media (max-width: 767px) {
-  .compare-body {
-    flex-direction: column;
-  }
-
-  .compare-shell {
-    padding: 8px;
-  }
+.venue-tag {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-bold);
 }
 
-.compare-error {
-  padding: 8px 12px;
-  border: var(--border-width) solid var(--color-ask);
+.venue-select select {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-xs);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  color: var(--color-ask);
+  background: var(--color-panel-inset);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+
+.compare-loading {
+  padding: var(--rail-section-padding-y) var(--rail-padding-x);
+}
+
+.compare-loading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-sm);
 }
 </style>
 

@@ -5,7 +5,6 @@ import {
   COMPARE_TIMELINE_LABELS,
   COMPARE_ZOOM_OPTIONS,
 } from '../../shared/constants'
-import { formatMid } from '../../shared/compare'
 import { useCompareStore } from '../../stores/compare'
 import CompareExport from '../compare-export/CompareExport.vue'
 
@@ -17,11 +16,6 @@ const zoomLabel = (value: number): string =>
 const playDisabled = computed(
   () => !store.meta || store.windowEnd <= store.windowStart,
 )
-
-function onVenueChange(side: 'a' | 'b', event: Event): void {
-  const target = event.target as HTMLSelectElement
-  store.setVenue(side, target.value)
-}
 
 function onSpeedChange(event: Event): void {
   const target = event.target as HTMLSelectElement
@@ -36,68 +30,7 @@ function onZoomChange(event: Event): void {
 
 <template>
   <div class="compare-topbar">
-    <header class="compare-title-row">
-      <a href="/" class="back-link">← Match depth</a>
-      <h1 class="compare-title">{{ store.title || 'Comparison replay' }}</h1>
-      <CompareExport />
-    </header>
-
     <div class="compare-controls" role="group" aria-label="Comparison controls">
-      <div class="venue-controls">
-        <label class="venue-select">
-          <span class="venue-tag" :style="{ color: 'var(--compare-a)' }">A</span>
-          <select
-            :value="store.venueA"
-            :aria-label="COMPARE_TIMELINE_LABELS.venueA"
-            @change="onVenueChange('a', $event)"
-          >
-            <option
-              v-for="venue in store.venues"
-              :key="`a-${venue.slug}`"
-              :value="venue.slug"
-            >
-              {{ venue.label }}
-            </option>
-          </select>
-        </label>
-        <label class="venue-select">
-          <span class="venue-tag" :style="{ color: 'var(--compare-b)' }">B</span>
-          <select
-            :value="store.venueB"
-            :aria-label="COMPARE_TIMELINE_LABELS.venueB"
-            @change="onVenueChange('b', $event)"
-          >
-            <option
-              v-for="venue in store.venues"
-              :key="`b-${venue.slug}`"
-              :value="venue.slug"
-            >
-              {{ venue.label }}
-            </option>
-          </select>
-        </label>
-      </div>
-
-      <div class="outcome-controls" role="group" aria-label="Outcome">
-        <button
-          v-for="item in store.outcomeMids"
-          :key="item.outcome"
-          type="button"
-          class="outcome-button"
-          :class="{ active: store.outcome === item.outcome }"
-          :data-outcome="item.outcome"
-          :aria-pressed="store.outcome === item.outcome"
-          @click="store.setOutcome(item.outcome)"
-        >
-          <span>{{ item.label }}</span>
-          <span class="outcome-mid">
-            {{
-              store.loadingByOutcome[item.outcome] ? 'Loading…' : formatMid(item.mid)
-            }}
-          </span>
-        </button>
-      </div>
-
       <div class="playback-controls">
         <button
           type="button"
@@ -138,6 +71,8 @@ function onZoomChange(event: Event): void {
 
         <b class="compare-clock">{{ store.clockText }}</b>
       </div>
+
+      <CompareExport />
     </div>
   </div>
 </template>
@@ -145,33 +80,6 @@ function onZoomChange(event: Event): void {
 <style scoped>
 .compare-topbar {
   margin-bottom: 10px;
-}
-
-.compare-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-  padding: 2px 2px 8px;
-}
-
-.back-link {
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-decoration: none;
-}
-
-.back-link:hover {
-  text-decoration: underline;
-}
-
-.compare-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--color-text-strong);
 }
 
 .compare-controls {
@@ -188,29 +96,11 @@ function onZoomChange(event: Event): void {
   background: var(--color-panel);
 }
 
-.venue-controls,
-.outcome-controls,
 .playback-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-}
-
-.outcome-controls {
-  margin-left: auto;
-}
-
-.venue-select {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.venue-tag {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: var(--weight-bold);
 }
 
 select {
@@ -223,36 +113,6 @@ select {
   font-family: var(--font-mono);
   font-size: 11px;
   cursor: pointer;
-}
-
-.outcome-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-text) 7%, transparent);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.outcome-button.active {
-  border-color: transparent;
-  background: var(--color-accent);
-  color: var(--compare-on-accent);
-}
-
-.outcome-mid {
-  font-family: var(--font-mono);
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.outcome-button.active .outcome-mid {
-  color: inherit;
 }
 
 .play-button {
@@ -297,10 +157,6 @@ select {
 }
 
 @media (max-width: 767px) {
-  .outcome-controls {
-    margin-left: 0;
-  }
-
   .compare-controls {
     gap: 6px 8px;
   }

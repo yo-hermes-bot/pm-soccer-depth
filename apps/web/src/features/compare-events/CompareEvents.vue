@@ -57,11 +57,8 @@ function onMinorChange(event: Event): void {
 
 <style scoped>
 .compare-events {
-  position: sticky;
-  top: 64px;
-  flex: 0 0 12rem;
+  width: 100%;
   min-width: 0;
-  align-self: flex-start;
 }
 
 .minor-toggle {
@@ -134,12 +131,6 @@ function onMinorChange(event: Event): void {
 }
 
 @media (max-width: 767px) {
-  .compare-events {
-    position: static;
-    flex-basis: auto;
-    width: 100%;
-  }
-
   .event-list {
     max-height: 40vh;
   }
