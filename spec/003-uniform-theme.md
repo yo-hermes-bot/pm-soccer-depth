@@ -99,7 +99,7 @@ Reference likes given by the human: colors of `/compare`, font of `/`, structure
 Rules: every task ends in a human-verifiable state; function before theme; each task is
 committed separately and its hash recorded. Subagents get fresh context per task.
 
-- [ ] **T1 – Shared theme foundation: palette, typography, layout tokens, global controller.**
+- [x] **T1 – Shared theme foundation: palette, typography, layout tokens, global controller.**
   Make the comparison light/dark palette the single color source for both routes; map
   match-depth typography (Archivo + JetBrains Mono) and layout tokens into the shared CSS
   variables; apply theme globally at boot for both routes from `prefers-color-scheme` with
@@ -109,7 +109,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   Human verifier: `cd apps/web && bun run typecheck` passes; both `/` and `/compare` load
   Archivo/JetBrains Mono; changing system color scheme updates CSS variables on both
   routes; no compile errors or missing imports.
-  Commit: TBD
+  Commit: 16e198a
 
 - [ ] **T2 – Match depth uses the shared palette in light and dark.**
   Replace hardcoded dark-only theme colors across all match-depth components, SVG charts,
