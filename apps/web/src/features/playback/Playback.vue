@@ -1,0 +1,503 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { PLAYBACK_COLORS, SLIDER_STEP, SPEEDS } from '../../shared/constants'
+import type { MatchEvent } from '../../shared/types'
+import { useGameStore } from '../../stores/game'
+import { usePlaybackStore } from '../../stores/playback'
+import { getPhaseTimes, matchClockAt } from './clock'
+
+const gameStore = useGameStore()
+const playback = usePlaybackStore()
+
+const meta = computed(() => gameStore.meta)
+const phases = computed(() => getPhaseTimes(meta.value))
+
+watch(
+  () => gameStore.meta?.game ?? null,
+  () => {
+    playback.reset(gameStore.meta?.n_seconds ?? 0)
+  },
+  { immediate: true },
+)
+
+const clock = computed(() => {
+  if (!meta.value || playback.duration <= 0) {
+    return { primary: '—', period: '' }
+  }
+  return matchClockAt(playback.currentSec, phases.value)
+})
+
+interface PhaseBand {
+  key: string
+  label: string
+  leftPct: number
+  widthPct: number
+  color: string
+}
+
+const bands = computed<PhaseBand[]>(() => {
+  if (!meta.value || playback.duration <= 0) return []
+  const start = playback.rangeStart
+  const end = playback.rangeEnd
+  const span = end - start
+  if (span <= 0) return []
+
+  const p = phases.value
+  const raw: Array<{ key: string; label: string; from: number | null; to: number | null; color: string }> = [
+    { key: 'pre', label: 'Pre-match', from: start, to: p.firstHalfStart, color: PLAYBACK_COLORS.bandPre },
+    {
+      key: 'first_half',
+      label: 'First half',
+      from: p.firstHalfStart,
+      to: p.firstHalfEnd ?? p.secondHalfStart,
+      color: PLAYBACK_COLORS.bandFirstHalf,
+    },
+    {
+      key: 'half_time',
+      label: 'Half-time',
+      from: p.firstHalfEnd,
+      to: p.secondHalfStart,
+      color: PLAYBACK_COLORS.bandHalfTime,
+    },
+    {
+      key: 'second_half',
+      label: 'Second half',
+      from: p.secondHalfStart,
+      to: p.secondHalfEnd,
+      color: PLAYBACK_COLORS.bandSecondHalf,
+    },
+    { key: 'post', label: 'Post-match', from: p.secondHalfEnd, to: end, color: PLAYBACK_COLORS.bandPost },
+  ]
+
+  return raw.flatMap((segment) => {
+    if (segment.from === null || segment.to === null) return []
+    const from = Math.max(start, Math.min(end, segment.from))
+    const to = Math.max(start, Math.min(end, segment.to))
+    if (to <= from) return []
+    return [
+      {
+        key: segment.key,
+        label: segment.label,
+        leftPct: ((from - start) / span) * 100,
+        widthPct: ((to - from) / span) * 100,
+        color: segment.color,
+      },
+    ]
+  })
+})
+
+function positionPct(tSec: number): number {
+  const start = playback.rangeStart
+  const span = playback.rangeEnd - start
+  if (span <= 0) return 0
+  return Math.max(0, Math.min(100, ((tSec - start) / span) * 100))
+}
+
+function isMarkerEvent(event: MatchEvent): boolean {
+  return event.type === 'GOAL' || event.type.includes('CARD')
+}
+
+function markerColor(event: MatchEvent): string {
+  if (event.type === 'GOAL') return PLAYBACK_COLORS.goalMarker
+  if (event.type.includes('RED')) return PLAYBACK_COLORS.redCardMarker
+  return PLAYBACK_COLORS.yellowCardMarker
+}
+
+interface SliderMarker {
+  key: string
+  tSec: number
+  leftPct: number
+  color: string
+  shape: 'goal' | 'card'
+  title: string
+}
+
+const markers = computed<SliderMarker[]>(() => {
+  if (!meta.value || playback.duration <= 0) return []
+  const start = playback.rangeStart
+  const end = playback.rangeEnd
+  return meta.value.events
+    .filter((event) => isMarkerEvent(event) && event.t_sec >= start && event.t_sec <= end)
+    .map((event, index) => {
+      const minute = event.minute > 0 ? `${event.minute}' ` : ''
+      const team = event.team_name ? ` — ${event.team_name}` : ''
+      return {
+        key: `${event.type}-${event.t_sec}-${index}`,
+        tSec: event.t_sec,
+        leftPct: positionPct(event.t_sec),
+        color: markerColor(event),
+        shape: event.type === 'GOAL' ? 'goal' : 'card',
+        title: `${minute}${event.label}${team}`,
+      }
+    })
+})
+
+const PHASE_MARKER_DEFS = [
+  { type: 'FIRST_HALF_START', short: 'KO', label: 'Kick-off' },
+  { type: 'FIRST_HALF_END', short: 'HT', label: 'Half-time' },
+  { type: 'SECOND_HALF_START', short: '2H', label: 'Second half' },
+  { type: 'SECOND_HALF_END', short: 'FT', label: 'Full time' },
+] as const
+
+const phaseMarkers = computed(() => {
+  if (!meta.value || playback.duration <= 0) return []
+  const start = playback.rangeStart
+  const end = playback.rangeEnd
+  return PHASE_MARKER_DEFS.flatMap((def) => {
+    const event = meta.value?.events.find((item) => item.type === def.type)
+    if (!event || event.t_sec < start || event.t_sec > end) return []
+    return [
+      {
+        key: def.type,
+        short: def.short,
+        label: def.label,
+        tSec: event.t_sec,
+        leftPct: positionPct(event.t_sec),
+      },
+    ]
+  })
+})
+
+function seekTo(tSec: number): void {
+  playback.pause()
+  playback.seek(tSec)
+}
+
+function seekFromClick(tSec: number, event: MouseEvent): void {
+  if (event.detail > 0 && event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.blur()
+  }
+  seekTo(tSec)
+}
+
+function onSliderInput(event: Event): void {
+  const target = event.target as HTMLInputElement
+  const value = Number(target.value)
+  if (!Number.isFinite(value)) return
+  playback.scrub(value)
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.code !== 'Space' && event.key !== ' ') return
+  const target = event.target
+  if (target instanceof HTMLElement) {
+    if (target.isContentEditable) return
+    const tag = target.tagName
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return
+    if (tag === 'INPUT' && (target as HTMLInputElement).type !== 'range') return
+  }
+  event.preventDefault()
+  if (event.repeat) return
+  playback.toggle()
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  playback.pause()
+})
+</script>
+
+<template>
+  <section class="playback" aria-label="Playback controls">
+    <button
+      type="button"
+      class="play-button"
+      :aria-label="playback.playing ? 'Pause' : 'Play'"
+      :title="playback.playing ? 'Pause (Space)' : 'Play (Space)'"
+      :disabled="playback.duration <= 0"
+      @click="playback.toggle()"
+    >
+      {{ playback.playing ? '⏸' : '▶' }}
+    </button>
+
+    <label class="speed-control">
+      <span class="sr-only">Playback speed</span>
+      <select v-model.number="playback.speed" class="speed-select" :title="'Match seconds per real second'">
+        <option v-for="value in SPEEDS" :key="value" :value="value">{{ value }}×</option>
+      </select>
+    </label>
+
+    <div class="slider-area">
+      <div class="marker-lane">
+        <button
+          v-for="marker in markers"
+          :key="marker.key"
+          type="button"
+          class="event-marker"
+          :class="`marker-${marker.shape}`"
+          :style="{ left: `${marker.leftPct}%`, backgroundColor: marker.color }"
+          :title="marker.title"
+          :aria-label="`Seek to ${marker.title}`"
+          @click="seekFromClick(marker.tSec, $event)"
+        />
+      </div>
+
+      <div class="track-lane">
+        <div class="phase-bands" aria-hidden="true">
+          <div
+            v-for="band in bands"
+            :key="band.key"
+            class="phase-band"
+            :style="{
+              left: `${band.leftPct}%`,
+              width: `${band.widthPct}%`,
+              backgroundColor: band.color,
+            }"
+            :title="band.label"
+          />
+        </div>
+        <input
+          class="slider-input"
+          type="range"
+          :min="playback.rangeStart"
+          :max="playback.rangeEnd"
+          :step="SLIDER_STEP"
+          :value="playback.sliderValue"
+          :disabled="playback.duration <= 0"
+          aria-label="Match timeline"
+          :aria-valuetext="clock.primary"
+          @pointerdown="playback.pause()"
+          @input="onSliderInput"
+        />
+      </div>
+
+      <div class="phase-label-lane">
+        <button
+          v-for="phaseMarker in phaseMarkers"
+          :key="phaseMarker.key"
+          type="button"
+          class="phase-marker"
+          :style="{ left: `${phaseMarker.leftPct}%` }"
+          :title="`Seek to ${phaseMarker.label}`"
+          :aria-label="`Seek to ${phaseMarker.label}`"
+          @click="seekFromClick(phaseMarker.tSec, $event)"
+        >
+          {{ phaseMarker.short }}
+        </button>
+      </div>
+    </div>
+
+    <div class="match-clock">
+      <span class="clock-primary">{{ clock.primary }}</span>
+      <span v-if="clock.period" class="clock-period">{{ clock.period }}</span>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.playback {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-grid);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+}
+
+.play-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-grid);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.play-button:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+.play-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.speed-select {
+  height: 2.1rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--color-grid);
+  border-radius: 4px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.slider-area {
+  min-width: 0;
+}
+
+.marker-lane {
+  position: relative;
+  height: 16px;
+}
+
+.event-marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.event-marker.marker-goal {
+  top: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.event-marker.marker-card {
+  width: 7px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.event-marker:hover,
+.event-marker:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 1px;
+}
+
+.track-lane {
+  position: relative;
+  height: 20px;
+}
+
+.phase-bands {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.phase-band {
+  position: absolute;
+  top: 5px;
+  height: 10px;
+}
+
+.slider-input {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.slider-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.slider-input::-webkit-slider-runnable-track {
+  height: 10px;
+  background: transparent;
+}
+
+.slider-input::-moz-range-track {
+  height: 10px;
+  background: transparent;
+}
+
+.slider-input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -2px;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-text);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: grab;
+}
+
+.slider-input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-text);
+  cursor: grab;
+}
+
+.slider-input:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+.phase-label-lane {
+  position: relative;
+  height: 13px;
+}
+
+.phase-marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.62rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.phase-marker:hover {
+  color: var(--color-text);
+}
+
+.match-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-primary {
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.clock-period {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>

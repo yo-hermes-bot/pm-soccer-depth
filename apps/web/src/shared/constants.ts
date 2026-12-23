@@ -12,6 +12,18 @@ export const processedOutcomeUrl = (slug: string, outcome: Outcome) =>
 // Playback
 export const SPEEDS = [10, 50, 100, 300, 1000]
 export const DEFAULT_SPEED = 100
+export const SLIDER_STEP = 1
+export const PLAYBACK_COLORS = {
+  goalMarker: '#FFFFFF',
+  yellowCardMarker: '#F0E442',
+  redCardMarker: '#EF5350',
+  phaseMarker: '#9AA4B2',
+  bandPre: '#1A1F2B',
+  bandFirstHalf: '#1D2433',
+  bandHalfTime: '#2A2F3A',
+  bandSecondHalf: '#1D2433',
+  bandPost: '#1A1F2B',
+} as const
 
 // Depth controls
 export const DEPTH_DOMAINS = ['5c', '10c', '15c', '20c', 'full', 'bounded'] as const

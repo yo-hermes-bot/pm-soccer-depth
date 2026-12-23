@@ -4,6 +4,7 @@ import { APP_TITLE, LAYOUT, THEME_COLORS } from './shared/constants'
 import { useGameStore } from './stores/game'
 import GameSelect from './features/game-select/GameSelect.vue'
 import MatchMeta from './features/match-meta/MatchMeta.vue'
+import Playback from './features/playback/Playback.vue'
 
 const store = useGameStore()
 onMounted(() => {
@@ -34,7 +35,10 @@ const themeStyle = computed(() => ({
       <MatchMeta />
     </aside>
     <section class="right-pane">
-      <p class="placeholder-note">Playback and charts arrive in T8 onward.</p>
+      <Playback />
+      <div class="charts-placeholder">
+        <p class="placeholder-note">Charts arrive in T9 onward.</p>
+      </div>
     </section>
   </main>
 </template>
@@ -74,8 +78,17 @@ const themeStyle = computed(() => ({
 
 .right-pane {
   display: flex;
+  flex-direction: column;
+  gap: var(--pane-gap);
+  min-width: 0;
+}
+
+.charts-placeholder {
+  display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
+  min-height: 320px;
   border: 1px solid var(--color-grid);
   border-radius: var(--radius);
   background: var(--color-panel);
