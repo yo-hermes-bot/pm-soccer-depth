@@ -237,7 +237,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T2 – Canonical book report (writes nothing).**
   Config→instrument mapping, Yes canonicalization, pair validation.
   Human verifier: `prep inspect` prints per game × outcome × venue row counts; brentford absent; limitless draw warning; low-data flags; sxbet fallback count shown.
-  Commit: TBD
+  Commit: 2c56206
 - [ ] **T3 – 1 s grid + per-venue metrics (one game/outcome).**
   Window, bucketing, forward fill, mid/spread/liquidity/slippage.
   Human verifier: CLI prints ~10 sampled seconds; one second spot-checked by hand against raw parquet levels.
