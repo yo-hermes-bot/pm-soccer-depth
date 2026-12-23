@@ -96,7 +96,7 @@ is committed separately and its hash recorded. Subagents get fresh context per t
 and do not commit; orchestrator reviews, verifies and commits. Do not stop past a
 task without human permission unless executing the active spec directive.
 
-- [ ] **T1 – Remove descriptive phase labels under comparison slider.** (#51)
+- [x] **T1 – Remove descriptive phase labels under comparison slider.** (#51)
   Remove the `band-labels` binding in `ScrubberTimeline.vue` so the comparison
   scrubber no longer renders the Pre-match / 1st half / Half time / 2nd half / Post
   label lane; leave shared optional prop and all other lanes/behavior intact;
@@ -104,8 +104,8 @@ task without human permission unless executing the active spec directive.
   Human verifier: `/compare` scrubber has no descriptive phase label row under the
   slider, while KO/HT/2H/FT markers, event markers, score stretches and clock bubble
   still show; `/` unchanged; `bun run typecheck` passes.
-  Commit: TBD
-- [ ] **T2 – Remove teal from comparison window slider.** (#52)
+  Commit: f860954
+- [x] **T2 – Remove teal from comparison window slider.** (#52)
   Replace `--color-accent` teal styling on `WindowSlider.vue` selection fill, inset
   border and focus-visible outline with neutral `--color-text` color-mix tokens;
   keep all window behavior unchanged; typecheck.
@@ -113,8 +113,8 @@ task without human permission unless executing the active spec directive.
   focus outline in light/dark; selected window remains visibly highlighted in
   neutral grey; drag/keyboard/min-span and phase-band backdrop work;
   `bun run typecheck` passes.
-  Commit: TBD
-- [ ] **T3 – Color score stretches by score state.** (#53)
+  Commit: ff973a4
+- [x] **T3 – Color score stretches by score state.** (#53)
   Add semantic score-state tokens (draw grey `#64748b`, home lead teal `#0d9488`,
   away lead violet `#7c3aed`) in constants/theme and select stretch color from
   home/away comparison in `getScoreStretches`; remove index-cycle and unused fourth
@@ -122,7 +122,7 @@ task without human permission unless executing the active spec directive.
   Human verifier: `/compare` score lane shows `0–0` and `1–1` same grey, `1–0` and
   `2–1` same teal, away-leading scores distinct violet; labels/boundaries unchanged;
   `bun run typecheck` passes.
-  Commit: TBD
+  Commit: ede09a8
 - [ ] **T4 – Verification, docs and browser smoke.** (#54)
   Run typecheck and production build; `agent-browser` smoke on `/compare` for both
   games, light/dark, desktop/narrow confirming the four polish changes and no
