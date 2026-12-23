@@ -74,7 +74,7 @@ data/processed/index.json -> loadProcessedIndex()
 Rules: every task ends in a human-verifiable state; function before theme; each task is
 committed separately and its hash recorded. Subagents get fresh context per task.
 
-- [ ] **T1 – Game list, URL param and comparison game selector.**
+- [x] **T1 – Game list, URL param and comparison game selector.**
   Load processed games in compare store; resolve `?game=<slug>` with default/first
   fallback; update query on game selection via `replaceState`; guard reselect; reset and
   reload per-game state including all outcomes; add `CompareGameSelect.vue` and wire it
@@ -86,6 +86,7 @@ committed separately and its hash recorded. Subagents get fresh context per task
   events/score stretches, and URL `?game=man-city-vs-hull`; opening
   `/compare?game=man-city-vs-hull` directly loads Man City; switching back to Liverpool
   restores Liverpool; outcomes/venues still work.
+  Commit: a7773fb
 - [ ] **T2 – Verification, docs and browser smoke for both games.**
   Run typecheck and production build; `agent-browser` smoke on `/compare` default,
   Man City selector switch, direct `?game=man-city-vs-hull` deep link, outcome switch,
