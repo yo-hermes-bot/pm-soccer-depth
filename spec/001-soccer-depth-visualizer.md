@@ -1,6 +1,6 @@
 # 001 – Soccer Prediction-Market Depth Visualizer
 
-- Status: planned – grill complete 2026-12-22
+- Status: implemented – 2026-12-23 (branch `spec/001-soccer-depth-visualizer-v2`)
 - Owner: human
 - Executor: agent, task by task, only with explicit permission per AGENTS.md
 - Zero code in this spec – pseudo code only.
@@ -295,7 +295,7 @@ Commit hashes are filled in after the human commits.
 - [ ] **T17 – Tests, README, static build.**
   pytest golden fixture for metric formulas; README with commands.
   Human verifier: pytest green; `bun run build` emits `dist/`; README commands work from a clean checkout.
-  Commit: c51b3d3
+  Commit: b3a4cea
 
 ## Key constants / config
 
