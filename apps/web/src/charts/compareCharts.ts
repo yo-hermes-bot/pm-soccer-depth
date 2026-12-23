@@ -86,10 +86,15 @@ function makeSlipSeries(side: CompareSlipSide): CompareChartSeries[] {
     COMPARE_CHART_LABELS.size100,
     COMPARE_CHART_LABELS.size1000,
   ]
+  const colors = [
+    'var(--color-chart-bid)',
+    'var(--color-chart-mid)',
+    'var(--color-chart-ask)',
+  ]
   return sizes.map((size, index) => ({
     key: `${side}-${size}`,
     label: labels[index],
-    color: `var(--color-series-${index + 1})`,
+    color: colors[index],
     value: (row) => slipFromMid(row, side, size),
     unfillable: (row) => isSlipUnfillable(row, side, size),
   }))
@@ -132,7 +137,7 @@ export function getCompareChartRows(): CompareChartRow[] {
         {
           key: 'spread',
           label: COMPARE_CHART_LABELS.spread,
-          color: 'var(--color-series-1)',
+          color: 'var(--color-chart-mid)',
           value: (row) => {
             const bid = finite(row?.best_bid_c)
             const ask = finite(row?.best_ask_c)
@@ -151,7 +156,7 @@ export function getCompareChartRows(): CompareChartRow[] {
         {
           key: 'liquidity',
           label: COMPARE_CHART_LABELS.liquidity,
-          color: 'var(--color-series-2)',
+          color: 'var(--color-chart-mid)',
           value: (row) => (row?.mid_c == null ? null : finite(row?.liq_5c_usd)),
         },
       ],
