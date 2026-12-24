@@ -146,6 +146,8 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - `/` metric charts cap the y domain with the same quantile approach as `/compare`.
     Values above the cap are drawn at the top edge with a small marker there. Real values
     stay in readouts and the table. Never drop or alter data.
+  - On `/compare` slippage charts draw the largest size first and the smallest on top, so
+    overlapping lines all stay visible. Readout order stays $10, $100, $1,000.
   - The large readout on each `/` metric chart is labelled `Aggregate`.
   - Fix the clipped last x label on the `/compare` depth charts.
   - Human verifier: slippage charts on `/` use most of their height; tick labels match
@@ -177,6 +179,10 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - Table wording: venue without a quote at that second shows a muted `—`; `can't fill` is
     used only for the $10 / $100 / $1,000 columns when a book exists. Table time in the
     heading is match time, not a raw second.
+  - Table numbers and their headers are right-aligned. Display values that round to zero
+    show as `0¢`, never `-0.000¢` (display only, in the table and all readouts).
+  - The rail has one scroll area, not a scrolling list inside a scrolling rail, and match
+    details are reachable without scrolling through every event.
   - Human verifier: at 1440px `/compare` is at least 20% shorter than the 2605px baseline,
     with the same five metrics, two books and two heatmaps.
   - Issue: #63 · Commit:
@@ -215,13 +221,13 @@ Match details     [ charts: shared time axis, shared crosshair ]
 | muted | `#52525b` | `#a1a1aa` | secondary text |
 | bid | `#0d9488` | `#2dd4bf` | bids only (fills and lines) |
 | ask | `#e11d48` | `#fb7185` | asks only |
-| polymarket | `#2563eb` | `#93c5fd` | venue |
+| polymarket | `#2563eb` | `#60a5fa` | venue |
 | hyperliquid | `#b45309` | `#fbbf24` | venue |
-| pascal | `#7c3aed` | `#c4b5fd` | venue |
+| pascal | `#7c3aed` | `#a78bfa` | venue |
 | magicmarkets | `#a21caf` | `#f0abfc` | venue |
 | predictfun | `#4d7c0f` | `#a3e635` | venue |
-| sxbet | `#78350f` | `#d6a77a` | venue |
-| limitless | `#475569` | `#94a3b8` | venue |
+| sxbet | `#475569` | `#94a3b8` | venue |
+| limitless | `#78350f` | `#d6a77a` | venue |
 | pred | `#71717a` | `#a1a1aa` | venue |
 | phase: pre, post | `#d4d4d8` | `#3f3f46` | timeline |
 | phase: halves | `#a1a1aa` | `#71717a` | timeline |
