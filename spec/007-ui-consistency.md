@@ -96,7 +96,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     outcome and time. Scroll to the bottom of either page: play and scrub still reachable.
   - Issue: #58 · Commit: 317fcff
 
-- [ ] **T3 – Fewer lines, quieter chrome.**
+- [x] **T3 – Fewer lines, quieter chrome.**
   - Remove: borders between rail sections; borders between rows in game, venue and event
     lists; list top borders; border around the main panel; border between rail and content;
     boxes/hairline grid around small charts; vertical chart gridlines; y-axis lines;
@@ -114,7 +114,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - Replace event emoji/icons with the timeline marker shapes (goal circle, yellow/red
     card) plus text, so nothing depends on an emoji font.
   - Human verifier: compare before/after screenshots; every number and chart is still there.
-  - Issue: #59 · Commit:
+  - Issue: #59 · Commit: 711a24f
 
 - [ ] **T4 – One colour, one meaning.**
   - Teal and red mean bid and ask only. See the colour table below.
