@@ -125,9 +125,13 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - Match phases are neutral greys, half-time hatched. Score stretches are neutral, with
     the lead shown by the label and a darker shade than a draw. Yellow and red card
     markers keep card colours. Remove the `/compare`-only phase overrides.
-  - Trade sizes $10 / $100 / $1,000 on `/compare` use light, medium and full strength of
-    that column's venue colour, plus line weight, so size does not rely on colour alone.
+  - Trade sizes $10 / $100 / $1,000 on `/compare` run light to dark in that column's venue
+    hue: venue mixed with panel, plain venue, venue mixed with text. The steps must be
+    clearly different at a glance, with a matching line key beside each readout. Can't-fill
+    rows use the same colours. (Revised in review: three close tints were unreadable.)
     Spread and liquidity lines use the venue colour. Ask / mid / bid keep red / text / teal.
+  - Data-quality notes (low data, not ingested, stale, not fillable, warnings) are neutral
+    muted text, not red.
   - Text on tints and all venue colours used as text meet 4.5:1; graphic lines meet 3:1.
   - Human verifier: no teal or red outside bids, asks, card markers and errors. Hyperliquid
     has the same colour on both routes, light and dark.
