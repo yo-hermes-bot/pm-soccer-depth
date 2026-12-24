@@ -10,13 +10,23 @@ import {
 } from '../../charts/walk'
 import { compareAxisTickLabel, getCompareTimeTicks } from '../../charts/compareCharts'
 import {
+  CHART_HOVER,
   COMPARE_CHART,
   HALFTIME_SHADE,
   LABELS,
+  TABLE_CHART,
   THEME_COLORS,
   WALK_CHART,
 } from '../../shared/constants'
-import type { PhaseTimes } from '../../shared/compare'
+import { clamp, formatClock, type PhaseTimes } from '../../shared/compare'
+import {
+  clearHoverSec,
+  hoverReadoutLeftPx,
+  setHoverSec,
+  useChartHover,
+  type ChartHoverItem,
+} from '../../shared/chartHover'
+import ChartHoverReadout from '../../shared/ChartHoverReadout.vue'
 
 const props = defineProps<{
   data: WalkMetricData
@@ -26,6 +36,10 @@ const props = defineProps<{
   rangeEnd: number
   phases: PhaseTimes | null
   goalTimes: number[]
+}>()
+
+const emit = defineEmits<{
+  seek: [sec: number]
 }>()
 
 const bodyRef = ref<HTMLElement | null>(null)
@@ -47,6 +61,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  clearHoverSec(hoverSource.value)
 })
 
 const margin = WALK_CHART.margin
@@ -208,6 +223,95 @@ const headDots = computed<HeadDot[]>(() => {
   return dots
 })
 
+const hoverState = useChartHover()
+const hoverSource = computed(() => `walk-${props.data.metric.key}`)
+const isHoverSource = computed(() => hoverState.value?.source === hoverSource.value)
+
+const hoverT = computed<number | null>(() => {
+  const sec = hoverState.value?.sec
+  if (sec == null) return null
+  const [from, to] = xDomain.value
+  return sec >= from && sec <= to ? sec : null
+})
+
+const hoverX = computed(() => (hoverT.value == null ? null : xScale.value(hoverT.value)))
+
+const hoverDots = computed<HeadDot[]>(() => {
+  const t = hoverT.value
+  if (t == null) return []
+  const xs = xScale.value
+  const ys = yScale.value
+  const dots: HeadDot[] = []
+  for (const series of props.data.series) {
+    if (t >= series.values.length) continue
+    const value = series.values[t]
+    if (!Number.isFinite(value)) continue
+    dots.push({
+      slug: series.slug,
+      color: series.color,
+      dashed: series.dashed,
+      x: xs(t),
+      y: ys(value),
+      radius: series.dashed ? WALK_CHART.dotRadius + 0.5 : WALK_CHART.dotRadius,
+    })
+  }
+  return dots
+})
+
+const hoverReadoutItems = computed<ChartHoverItem[]>(() => {
+  const t = hoverT.value
+  if (t == null) return []
+  return props.data.series.map((series) => {
+    const value = t < series.values.length ? series.values[t] : Number.NaN
+    return {
+      key: series.slug,
+      label: series.label,
+      color: series.color,
+      value: Number.isFinite(value)
+        ? formatWalkValue(value, props.data.metric.unit)
+        : props.data.hasData
+          ? '✕'
+          : TABLE_CHART.missingValue,
+    }
+  })
+})
+
+const hoverTimeLabel = computed(() =>
+  hoverT.value == null ? '' : formatClock(hoverT.value, props.phases),
+)
+
+const hoverReadoutStyle = computed<Record<string, string>>((): Record<string, string> => {
+  const x = hoverX.value
+  if (x == null) return {}
+  const readoutWidth = Math.min(CHART_HOVER.walkReadoutWidthPx, bodyWidth.value)
+  const left = hoverReadoutLeftPx(margin.left + x, 0, bodyWidth.value, readoutWidth)
+  return {
+    left: `${left}px`,
+    top: `${margin.top}px`,
+    width: `${readoutWidth}px`,
+  }
+})
+
+function secAtPointer(event: PointerEvent, rect: DOMRect): number {
+  const [from, to] = xDomain.value
+  const plotX = event.clientX - rect.left - margin.left
+  return clamp(Math.round(xScale.value.invert(plotX)), from, to)
+}
+
+function onPointerMove(event: PointerEvent): void {
+  const target = event.currentTarget as HTMLElement
+  setHoverSec(secAtPointer(event, target.getBoundingClientRect()), hoverSource.value)
+}
+
+function onPointerLeave(): void {
+  clearHoverSec(hoverSource.value)
+}
+
+function onClick(event: PointerEvent): void {
+  const target = event.currentTarget as HTMLElement
+  emit('seek', secAtPointer(event, target.getBoundingClientRect()))
+}
+
 const aggregateSeries = computed(
   () => props.data.series.find((series) => series.slug === 'all') ?? null,
 )
@@ -253,7 +357,13 @@ function tickAnchor(index: number): 'start' | 'middle' | 'end' {
       </span>
     </header>
 
-    <div ref="bodyRef" class="walk-body">
+    <div
+      ref="bodyRef"
+      class="walk-body"
+      @pointermove="onPointerMove"
+      @pointerleave="onPointerLeave"
+      @click="onClick"
+    >
       <svg
         class="walk-svg"
         :width="bodyWidth"
@@ -353,6 +463,33 @@ function tickAnchor(index: number): 'start' | 'middle' | 'end' {
           />
         </g>
 
+        <line
+          v-if="hoverX != null"
+          data-chart-hover
+          class="hover-guide"
+          :x1="hoverX"
+          :x2="hoverX"
+          y1="0"
+          :y2="plotHeight"
+          :stroke="THEME_COLORS.text"
+          :stroke-width="CHART_HOVER.strokeWidth"
+          :stroke-dasharray="CHART_HOVER.dash"
+          pointer-events="none"
+        />
+
+        <g class="hover-dots" data-chart-hover pointer-events="none">
+          <circle
+            v-for="dot in hoverDots"
+            :key="`hover-${dot.slug}`"
+            :cx="dot.x"
+            :cy="dot.y"
+            :r="dot.radius"
+            :fill="dot.color"
+            :stroke="THEME_COLORS.background"
+            :stroke-width="WALK_CHART.dotStrokeWidth"
+          />
+        </g>
+
         <g class="head-dots">
           <circle
             v-for="dot in headDots"
@@ -420,6 +557,12 @@ function tickAnchor(index: number): 'start' | 'middle' | 'end' {
         </g>
       </g>
       </svg>
+      <ChartHoverReadout
+        v-if="hoverT != null && isHoverSource"
+        :time-label="hoverTimeLabel"
+        :items="hoverReadoutItems"
+        :position-style="hoverReadoutStyle"
+      />
     </div>
   </article>
 </template>
@@ -470,8 +613,10 @@ function tickAnchor(index: number): 'start' | 'middle' | 'end' {
 }
 
 .walk-body {
+  position: relative;
   min-width: 0;
   overflow: hidden;
+  cursor: crosshair;
 }
 
 .walk-svg {

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { scaleLinear } from 'd3-scale'
 import { line } from 'd3-shape'
 import {
+  CHART_HOVER,
   COMPARE_CHART,
   COMPARE_CHART_LABELS,
   HALFTIME_SHADE,
@@ -10,6 +11,14 @@ import {
   VENUE_COLORS,
 } from '../../shared/constants'
 import { clamp, formatClock, type PhaseTimes } from '../../shared/compare'
+import {
+  clearHoverSec,
+  hoverReadoutLeftPx,
+  setHoverSec,
+  useChartHover,
+  type ChartHoverItem,
+} from '../../shared/chartHover'
+import ChartHoverReadout from '../../shared/ChartHoverReadout.vue'
 import {
   compareAxisTickLabel,
   formatCompareTick,
@@ -59,6 +68,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  clearHoverSec(hoverSource.value)
 })
 
 const width = computed(() => Math.max(120, containerWidth.value))
@@ -190,6 +200,104 @@ const dots = computed(() =>
   }),
 )
 
+const hoverState = useChartHover()
+const hoverSource = computed(() => `metric-${props.rowDef.key}-${props.venueSlug}`)
+const isHoverSource = computed(() => hoverState.value?.source === hoverSource.value)
+
+const hoverT = computed<number | null>(() => {
+  const sec = hoverState.value?.sec
+  if (sec == null) return null
+  const t = Math.round(sec)
+  return t >= props.windowStart && t <= props.windowEnd ? t : null
+})
+
+const hoverX = computed(() => (hoverT.value == null ? null : xScale.value(hoverT.value)))
+
+const hoverRow = computed(() =>
+  hoverT.value == null || props.venueIndex == null
+    ? null
+    : props.rowAt(props.venueIndex, hoverT.value),
+)
+
+const hoverItems = computed<ChartHoverItem[]>(() => {
+  if (hoverT.value == null) return []
+  const row = hoverRow.value
+  return props.rowDef.series.map((series, index) => {
+    const value = series.value(row)
+    const text = series.unfillable?.(row)
+      ? COMPARE_CHART_LABELS.cantFill
+      : value == null
+        ? COMPARE_CHART_LABELS.na
+        : formatCompareValue(value, props.rowDef.format)
+    return {
+      key: series.key,
+      label: series.label,
+      color: resolvedSeries.value[index]?.lineColor ?? series.color,
+      value: text,
+    }
+  })
+})
+
+const hoverDots = computed(() => {
+  if (hoverT.value == null) return []
+  const row = hoverRow.value
+  const ys = yScale.value
+  return props.rowDef.series.flatMap((series, index) => {
+    const value = series.value(row)
+    if (value == null) return []
+    return [
+      {
+        key: series.key,
+        color: resolvedSeries.value[index]?.lineColor ?? series.color,
+        cx: hoverX.value as number,
+        cy: ys(value),
+      },
+    ]
+  })
+})
+
+const hoverTimeLabel = computed(() =>
+  hoverT.value == null
+    ? ''
+    : formatClock(hoverT.value, store.phases as PhaseTimes | null),
+)
+
+const hoverReadoutStyle = computed<Record<string, string>>((): Record<string, string> => {
+  const x = hoverX.value
+  if (x == null) return {}
+  const readoutWidth = Math.min(CHART_HOVER.compareReadoutWidthPx, plotWidth.value)
+  const left = hoverReadoutLeftPx(x, plotLeft, plotWidth.value, readoutWidth)
+  return {
+    left: `${left}px`,
+    top: `${top.value}px`,
+    width: `${readoutWidth}px`,
+  }
+})
+
+function secAtPointer(event: PointerEvent, rect: DOMRect): number {
+  return clamp(
+    Math.round(xScale.value.invert(event.clientX - rect.left)),
+    props.windowStart,
+    props.windowEnd,
+  )
+}
+
+function onPointerMove(event: PointerEvent): void {
+  const target = event.currentTarget as HTMLElement
+  setHoverSec(secAtPointer(event, target.getBoundingClientRect()), hoverSource.value)
+}
+
+function onPointerLeave(): void {
+  clearHoverSec(hoverSource.value)
+}
+
+function onClick(event: PointerEvent): void {
+  const target = event.currentTarget as HTMLElement
+  store.pause()
+  store.seek(secAtPointer(event, target.getBoundingClientRect()))
+  store.syncTimeToUrl()
+}
+
 const marks = computed(() => {
   if (!hasMarks.value) return []
   const result: Array<{ key: string; x: number; y: number; color: string }> = []
@@ -244,7 +352,13 @@ function tickLabel(sec: number): string {
       </span>
     </div>
 
-    <div ref="containerRef" class="chart-body">
+    <div
+      ref="containerRef"
+      class="chart-body"
+      @pointermove="onPointerMove"
+      @pointerleave="onPointerLeave"
+      @click="onClick"
+    >
       <svg
         :width="width"
         :height="height"
@@ -364,6 +478,31 @@ function tickLabel(sec: number): string {
           :display="dots[index].visible ? undefined : 'none'"
         />
 
+        <line
+          v-if="hoverX != null"
+          data-chart-hover
+          class="hover-line"
+          :x1="hoverX"
+          :x2="hoverX"
+          :y1="top"
+          :y2="plotBottom"
+          :stroke="THEME_COLORS.text"
+          :stroke-width="CHART_HOVER.strokeWidth"
+          :stroke-dasharray="CHART_HOVER.dash"
+          pointer-events="none"
+        />
+
+        <g data-chart-hover pointer-events="none">
+          <circle
+            v-for="dot in hoverDots"
+            :key="`hover-${dot.key}`"
+            :cx="dot.cx"
+            :cy="dot.cy"
+            :r="COMPARE_CHART.headRadius"
+            :style="{ fill: dot.color }"
+          />
+        </g>
+
         <g class="axis">
           <line
             :x1="plotLeft"
@@ -402,6 +541,12 @@ function tickLabel(sec: number): string {
           </g>
         </g>
       </svg>
+      <ChartHoverReadout
+        v-if="hoverT != null && isHoverSource"
+        :time-label="hoverTimeLabel"
+        :items="hoverItems"
+        :position-style="hoverReadoutStyle"
+      />
     </div>
   </section>
 </template>
@@ -450,8 +595,10 @@ function tickLabel(sec: number): string {
 }
 
 .chart-body {
+  position: relative;
   min-width: 0;
   overflow: hidden;
+  cursor: crosshair;
 }
 
 .chart-body svg {

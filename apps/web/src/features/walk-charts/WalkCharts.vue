@@ -84,6 +84,12 @@ const rightColumn = computed(() =>
   datasets.value.filter((dataset) => dataset.metric.column === 'right'),
 )
 
+function onSeek(sec: number): void {
+  playback.pause()
+  playback.seek(sec)
+  playback.syncTimeToUrl()
+}
+
 // Row-major order keeps buy/sell cells paired across the two-column grid.
 const gridDatasets = computed<WalkMetricData[]>(() => {
   const left = leftColumn.value
@@ -116,6 +122,7 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
         :range-end="playback.rangeEnd"
         :phases="phases"
         :goal-times="goalTimes"
+        @seek="onSeek"
       />
     </div>
   </section>

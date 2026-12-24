@@ -280,6 +280,16 @@ export const TIMELINE_SLIDER = {
   stickyZIndex: 10,
 } as const
 
+// Linked chart hover (spec 007 T6): one shared hovered second across a page.
+export const CHART_HOVER = {
+  strokeWidth: 1,
+  dash: '4 3',
+  readoutOffsetPx: 8,
+  walkReadoutWidthPx: 176,
+  compareReadoutWidthPx: 168,
+  heatmapReadoutWidthPx: 136,
+} as const
+
 // Depth controls
 export const DEPTH_DOMAINS = ['5c', '10c', '15c', '20c', 'full', 'bounded'] as const
 export type DepthDomain = (typeof DEPTH_DOMAINS)[number]
@@ -785,5 +795,5 @@ export const COMPARE_EXPORT_LABELS = {
 export const COMPARE_EXPORT_STYLE = {
   maxEmbeddedFonts: 8,
   latinUnicodeHints: ['U+0000-00FF', 'U+0000-00FF'],
-  snapshotRemoveSelector: '[data-compare-export]',
+  snapshotRemoveSelector: '[data-compare-export],[data-chart-hover]',
 } as const
