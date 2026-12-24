@@ -205,7 +205,9 @@ Match details     [ charts: shared time axis, shared crosshair ]
 
 - [ ] **T9 – Verification and docs.**
   - Check every human verifier above on both games, light and dark, 1440, 900 and 390.
-    Fix defects found.
+    Fix defects found. Known from review, all at 390px: outcome labels are not vertically
+    centred in their buttons; Depth range and Depth unit should share one row; when time
+    labels collide keep `0:00` and `HT` before `KO-30:00`.
   - Record a short real export and confirm the output file is a valid, non-empty MP4 with
     the right layout, or state exactly why the environment cannot encode it.
   - Export file name uses the selected game instead of the fixed Liverpool name.
