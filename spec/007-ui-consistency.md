@@ -137,7 +137,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     has the same colour on both routes, light and dark.
   - Issue: #60 · Commit: 46497d2
 
-- [ ] **T5 – One time axis and readable scales.**
+- [x] **T5 – One time axis and readable scales.**
   - `/` metric charts use match time ticks through the same helper as `/compare`. UTC of
     the current second is shown in match details, labelled `UTC now`.
   - Every time chart, including both heatmaps, shows goal lines and half-time shading.
@@ -152,7 +152,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - Fix the clipped last x label on the `/compare` depth charts.
   - Human verifier: slippage charts on `/` use most of their height; tick labels match
     between routes; spikes above the cap are visibly marked.
-  - Issue: #61 · Commit:
+  - Issue: #61 · Commit: 291ea8d
 
 - [ ] **T6 – Linked crosshair and click to seek.**
   - Hovering any time chart or heatmap shows a vertical crosshair at the same second in
