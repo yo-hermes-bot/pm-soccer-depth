@@ -94,7 +94,7 @@ function onHeatmapFullChange(event: Event): void {
 </script>
 
 <template>
-  <section class="compare-books" aria-label="Order books">
+  <section id="books" class="compare-books" aria-label="Order books">
     <div
       class="book-controls"
       role="group"

@@ -428,12 +428,12 @@ const caption = computed(() => {
 }
 
 .ladder-asks {
-  height: 167px;
+  height: 162px;
   justify-content: flex-end;
 }
 
 .ladder-bids {
-  height: 167px;
+  height: 162px;
 }
 
 .intensity {

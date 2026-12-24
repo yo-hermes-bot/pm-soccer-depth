@@ -90,6 +90,16 @@ function onSeek(sec: number): void {
   playback.syncTimeToUrl()
 }
 
+const labelledKeys = computed(() => {
+  const keys = new Set<string>()
+  const left = leftColumn.value.filter((dataset) => dataset.metric.key !== 'mid_c')
+  const right = rightColumn.value.filter((dataset) => dataset.metric.key !== 'mid_c')
+  if (left.length > 0) keys.add(left[left.length - 1].metric.key)
+  if (right.length > 0) keys.add(right[right.length - 1].metric.key)
+  keys.add('mid_c')
+  return keys
+})
+
 // Row-major order keeps buy/sell cells paired across the two-column grid.
 const gridDatasets = computed<WalkMetricData[]>(() => {
   const left = leftColumn.value
@@ -105,7 +115,7 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
 </script>
 
 <template>
-  <section class="walk-charts" aria-label="Walk metric charts">
+  <section id="metrics" class="walk-charts" aria-label="Walk metric charts">
     <p v-if="!gameStore.book" class="chart-empty">
       {{ gameStore.loadingBook ? LABELS.walkEmptyLoading : LABELS.walkEmptyNone }}
     </p>
@@ -122,6 +132,7 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
         :range-end="playback.rangeEnd"
         :phases="phases"
         :goal-times="goalTimes"
+        :show-time-labels="labelledKeys.has(dataset.metric.key)"
         @seek="onSeek"
       />
     </div>

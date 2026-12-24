@@ -28,15 +28,19 @@ import {
 } from '../../shared/chartHover'
 import ChartHoverReadout from '../../shared/ChartHoverReadout.vue'
 
-const props = defineProps<{
-  data: WalkMetricData
-  currentT: number
-  nSeconds: number
-  rangeStart: number
-  rangeEnd: number
-  phases: PhaseTimes | null
-  goalTimes: number[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    data: WalkMetricData
+    currentT: number
+    nSeconds: number
+    rangeStart: number
+    rangeEnd: number
+    phases: PhaseTimes | null
+    goalTimes: number[]
+    showTimeLabels?: boolean
+  }>(),
+  { showTimeLabels: true },
+)
 
 const emit = defineEmits<{
   seek: [sec: number]
@@ -66,7 +70,17 @@ onBeforeUnmount(() => {
 
 const margin = WALK_CHART.margin
 const plotWidth = computed(() => Math.max(10, bodyWidth.value - margin.left - margin.right))
-const plotHeight = WALK_CHART.height - margin.top - margin.bottom
+const chartHeight = computed(() =>
+  props.showTimeLabels
+    ? WALK_CHART.height
+    : WALK_CHART.height - (margin.bottom - WALK_CHART.noLabelMarginBottom),
+)
+const plotHeight = computed(
+  () =>
+    chartHeight.value -
+    margin.top -
+    (props.showTimeLabels ? margin.bottom : WALK_CHART.noLabelMarginBottom),
+)
 const clipId = computed(() => `walk-clip-${props.data.metric.key}`)
 
 const xDomain = computed<[number, number]>(() => {
@@ -93,7 +107,7 @@ const yDomain = computed<[number, number]>(() => {
 })
 
 const yScale = computed(() =>
-  scaleLinear().domain(yDomain.value).range([plotHeight, 0]).clamp(true),
+  scaleLinear().domain(yDomain.value).range([plotHeight.value, 0]).clamp(true),
 )
 
 const xTicks = computed(() => {
@@ -156,7 +170,7 @@ const cappedMarkers = computed<CappedMarker[]>(() => {
       const points =
         edge === 'top'
           ? `${x - size},${1 + size} ${x + size},${1 + size} ${x},1`
-          : `${x - size},${plotHeight - 1 - size} ${x + size},${plotHeight - 1 - size} ${x},${plotHeight - 1}`
+          : `${x - size},${plotHeight.value - 1 - size} ${x + size},${plotHeight.value - 1 - size} ${x},${plotHeight.value - 1}`
       markers.push({ key: `${series.slug}-${edge}-${start}`, points, color: series.color })
     }
     for (let t = Math.max(0, from); t <= end; t += 1) {
@@ -367,7 +381,7 @@ function tickAnchor(index: number): 'start' | 'middle' | 'end' {
       <svg
         class="walk-svg"
         :width="bodyWidth"
-        :height="WALK_CHART.height"
+        :height="chartHeight"
         role="img"
         :aria-label="`${data.metric.title} chart`"
       >
@@ -522,7 +536,7 @@ function tickAnchor(index: number): 'start' | 'middle' | 'end' {
             :stroke-width="WALK_CHART.axisStrokeWidth"
           />
 
-          <g v-for="(tick, tickIndex) in xTicks" :key="`xtick-${tick}`">
+          <g v-if="showTimeLabels" v-for="(tick, tickIndex) in xTicks" :key="`xtick-${tick}`">
             <line
               :x1="xScale(tick)"
               :x2="xScale(tick)"

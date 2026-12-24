@@ -141,6 +141,7 @@ body {
   top: 0;
   bottom: 0;
   left: 50%;
+  z-index: 6;
   width: var(--border-width);
   background: var(--color-hairline);
   pointer-events: none;
@@ -249,6 +250,10 @@ body {
   overflow: clip;
   border-radius: var(--radius);
   background: var(--color-panel);
+}
+
+.right-pane section[id] {
+  scroll-margin-top: var(--top-bar-height);
 }
 
 .notes-band {

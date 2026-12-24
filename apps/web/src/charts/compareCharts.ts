@@ -413,7 +413,8 @@ export function formatCompareValue(
   if (format === 'usd') {
     return `$${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
   }
-  return `${value.toFixed(2)}¢`
+  const core = value.toFixed(2)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
 }
 
 export function formatCompareTick(

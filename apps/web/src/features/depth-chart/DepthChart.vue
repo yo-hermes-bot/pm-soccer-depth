@@ -24,6 +24,7 @@ import {
   type DepthDomain,
 } from '../../shared/constants'
 import DropdownSelect from '../../shared/DropdownSelect.vue'
+import { formatClock, getPhaseTimes } from '../../shared/compare'
 import type { Outcome, VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
@@ -197,13 +198,20 @@ const midGuide = computed(() => {
   return {
     x,
     labelX,
-    label: `${DEPTH_CHART.midGuide.labelPrefix} ${mid.toFixed(1)}¢`,
+    label: `${DEPTH_CHART.midGuide.labelPrefix} ${formatMidCents(mid)}`,
   }
 })
 
+function formatMidCents(value: number): string {
+  const core = value.toFixed(1)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
+}
+
 function formatPriceTick(value: number, ticks: number[]): string {
   const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1
-  return `${value.toFixed(step < 1 ? 1 : 0)}¢`
+  if (step < 1) return formatMidCents(value)
+  const core = value.toFixed(0)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
 }
 
 function formatUsdTick(value: number): string {
@@ -350,21 +358,25 @@ function outcomeLabel(outcome: Outcome): string {
 
 const outcomeTitle = computed(() => outcomeLabel(gameStore.outcome))
 
+const matchTime = computed(() =>
+  formatClock(currentT.value, meta.value ? getPhaseTimes(meta.value) : null),
+)
+
 const midLabel = computed(() => {
   const mid = chartRows.value.aggregateRow?.mid_c
-  return mid != null && Number.isFinite(mid) ? `${mid.toFixed(1)}¢` : '—'
+  return mid != null && Number.isFinite(mid) ? formatMidCents(mid) : '—'
 })
 </script>
 
 <template>
-  <section class="depth-chart" aria-label="Order book depth chart">
+  <section id="depth" class="depth-chart" aria-label="Order book depth chart">
     <header class="chart-header">
       <div class="chart-heading">
         <h2 class="chart-title">{{ LABELS.depthTitlePrefix }} — {{ outcomeTitle }}</h2>
         <div class="chart-mid">
           <span class="chart-mid-label">{{ LABELS.depthMidLabel }}</span>
           <span class="chart-mid-value">{{ midLabel }}</span>
-          <span class="chart-meta">{{ LABELS.depthSecondPrefix }} {{ currentT }}</span>
+          <span class="chart-meta">{{ matchTime }}</span>
         </div>
         <span v-if="filters.drilledEvent" class="chart-meta">{{ LABELS.depthMedianHint }}</span>
       </div>

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted } from 'vue'
 import {
   APP_TAGLINE,
   APP_TITLE,
+  COMPARE_SECTION_LINKS,
   COMPARE_SPEEDS,
   COMPARE_TIMELINE_LABELS,
   FOOTER_NOTE,
@@ -193,6 +194,7 @@ onBeforeUnmount(() => {
       :markers="markers"
       :phase-markers="phaseMarkers"
       :score-stretches="scoreStretches"
+      :section-links="COMPARE_SECTION_LINKS"
       @game-change="onGameChange"
       @outcome-change="onOutcomeChange"
       @toggle-play="store.togglePlay()"
@@ -245,10 +247,6 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <div v-if="store.meta" class="rail-section">
-          <CompareEvents />
-        </div>
-
         <div class="rail-section">
           <MatchMeta
             :meta="store.meta"
@@ -258,6 +256,10 @@ onBeforeUnmount(() => {
             :book-row-count="store.currentFrame?.rowCount ?? null"
             :current-sec="store.currentSec"
           />
+        </div>
+
+        <div v-if="store.meta" class="rail-section">
+          <CompareEvents />
         </div>
       </aside>
 

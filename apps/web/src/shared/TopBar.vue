@@ -27,6 +27,11 @@ export interface TopBarSpeedOption {
   label: string
 }
 
+export interface TopBarSectionLink {
+  id: string
+  label: string
+}
+
 const props = withDefaults(
   defineProps<{
     page: 'depth' | 'compare'
@@ -54,6 +59,7 @@ const props = withDefaults(
     phaseMarkers?: TimelinePhaseMarker[]
     scoreStretches?: TimelineScoreStretch[]
     drillLabel?: string
+    sectionLinks?: readonly TopBarSectionLink[]
   }>(),
   {
     gameDisabled: false,
@@ -66,6 +72,7 @@ const props = withDefaults(
     phaseMarkers: () => [],
     scoreStretches: () => [],
     drillLabel: '',
+    sectionLinks: () => [],
   },
 )
 
@@ -92,9 +99,30 @@ function onOutcomeClick(item: TopBarOutcome): void {
 }
 
 const scrolled = ref(false)
+const headerRef = ref<HTMLElement | null>(null)
+const activeSection = ref<string | null>(null)
+
+function updateActiveSection(): void {
+  if (props.sectionLinks.length === 0) {
+    activeSection.value = null
+    return
+  }
+  const anchor = (headerRef.value?.offsetHeight ?? 0) + 16
+  let current: string | null = null
+  for (const link of props.sectionLinks) {
+    const target = document.getElementById(link.id)
+    if (target && target.getBoundingClientRect().top <= anchor) current = link.id
+  }
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+  if (maxScroll > 0 && window.scrollY >= maxScroll - 2) {
+    current = props.sectionLinks[props.sectionLinks.length - 1].id
+  }
+  activeSection.value = current
+}
 
 function onScroll(): void {
   scrolled.value = window.scrollY > 0
+  updateActiveSection()
 }
 
 onMounted(() => {
@@ -108,7 +136,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="top-bar" :class="{ scrolled }">
+  <header ref="headerRef" class="top-bar" :class="{ scrolled }">
     <div class="top-bar-row top-bar-row--primary">
       <nav class="page-switch" :aria-label="TOP_BAR_LABELS.pageAria">
         <a
@@ -135,6 +163,22 @@ onBeforeUnmount(() => {
         :disabled="gameDisabled || gameOptions.length === 0"
         @update:modelValue="onGameChange"
       />
+
+      <nav
+        v-if="sectionLinks.length > 0"
+        class="section-switch"
+        :aria-label="TOP_BAR_LABELS.sectionAria"
+      >
+        <a
+          v-for="link in sectionLinks"
+          :key="link.id"
+          class="page-link section-link"
+          :href="`#${link.id}`"
+          :aria-current="activeSection === link.id ? 'true' : undefined"
+        >
+          {{ link.label }}
+        </a>
+      </nav>
 
       <div class="outcome-group" role="group" :aria-label="TOP_BAR_LABELS.outcomeAria">
         <button
@@ -269,6 +313,20 @@ onBeforeUnmount(() => {
   background: var(--tint-active-row);
   color: var(--color-text-strong);
   font-weight: var(--weight-semibold);
+}
+
+.section-link[aria-current='true'] {
+  background: transparent;
+  color: var(--color-text-strong);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2xs);
+}
+
+.section-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: var(--space-xs);
 }
 
 .top-bar-game {

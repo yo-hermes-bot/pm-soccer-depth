@@ -46,7 +46,7 @@ const panels = computed<CompareHeatmapVenueData[]>(() => {
 </script>
 
 <template>
-  <section class="compare-heatmap" aria-label="Liquidity heatmaps">
+  <section id="heatmaps" class="compare-heatmap" aria-label="Liquidity heatmaps">
     <div v-if="panels.length > 0" class="heatmap-grid">
       <HeatmapPanel
         v-for="panel in panels"

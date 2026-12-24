@@ -105,8 +105,6 @@ const items = computed<TimelineItem[]>(() => {
 .event-list {
   display: flex;
   flex-direction: column;
-  max-height: var(--timeline-max-height);
-  overflow-y: auto;
 }
 
 .event-row {

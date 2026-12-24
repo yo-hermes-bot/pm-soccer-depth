@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { COMPARE_CHART_LABELS } from '../../shared/constants'
+import { COMPARE_CHART_LABELS, THEME_COLORS, VENUE_COLORS } from '../../shared/constants'
 import { getBookIndex } from '../../data/bookIndex'
 import {
   computeCompareChartDomain,
@@ -98,6 +98,21 @@ const groups = computed<{ rowAt: CompareRowAt; groups: ChartGroup[] } | null>(()
   return { rowAt, groups: built }
 })
 
+const venueHeadings = computed(() => [
+  {
+    key: 'a' as const,
+    letter: 'A',
+    slug: store.venueA,
+    label: store.venues.find((item) => item.slug === store.venueA)?.label ?? store.venueA,
+  },
+  {
+    key: 'b' as const,
+    letter: 'B',
+    slug: store.venueB,
+    label: store.venues.find((item) => item.slug === store.venueB)?.label ?? store.venueB,
+  },
+])
+
 const goalTimes = computed(() =>
   (store.meta?.events ?? [])
     .filter((event) => event.type === 'GOAL')
@@ -106,10 +121,19 @@ const goalTimes = computed(() =>
 </script>
 
 <template>
-  <section class="compare-charts" :aria-label="COMPARE_CHART_LABELS.sectionAria">
+  <section id="metrics" class="compare-charts" :aria-label="COMPARE_CHART_LABELS.sectionAria">
     <template v-if="groups">
+      <div class="venue-heading-row">
+        <div v-for="venue in venueHeadings" :key="venue.key" class="venue-heading">
+          <h2 class="venue-heading-name">
+            <span :style="{ color: VENUE_COLORS[venue.slug] ?? THEME_COLORS.muted }"
+              >{{ venue.letter }} {{ venue.label }}</span
+            >
+          </h2>
+        </div>
+      </div>
       <div
-        v-for="group in groups.groups"
+        v-for="(group, groupIndex) in groups.groups"
         :key="group.rowDef.key"
         class="chart-row"
       >
@@ -127,6 +151,7 @@ const goalTimes = computed(() =>
           :window-end="store.windowEnd"
           :goal-times="goalTimes"
           :ref-value="venue.refValue"
+          :show-time-labels="groupIndex === groups.groups.length - 1"
         />
       </div>
       <div class="ab-divider" aria-hidden="true" />
@@ -144,10 +169,32 @@ const goalTimes = computed(() =>
   background: var(--color-panel);
 }
 
+.venue-heading-row {
+  position: sticky;
+  top: var(--top-bar-height);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2xl);
+  background: var(--color-panel);
+}
+
+.venue-heading {
+  padding: var(--space-sm) var(--space-lg) var(--space-3xs);
+}
+
+.venue-heading-name {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+
 .chart-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
+  gap: var(--space-2xl);
   background: var(--color-panel);
 }
 
@@ -160,6 +207,10 @@ const goalTimes = computed(() =>
 }
 
 @media (max-width: 767px) {
+  .venue-heading-row {
+    display: none;
+  }
+
   .chart-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;

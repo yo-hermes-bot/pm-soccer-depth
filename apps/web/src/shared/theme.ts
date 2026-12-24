@@ -172,7 +172,6 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--top-bar-outcome-max-width': TOP_BAR.outcomeButtonMaxWidth,
     '--top-bar-drill-lane-height': TOP_BAR.drillLaneHeight,
 
-    '--timeline-max-height': TIMELINE_LAYOUT.maxHeight,
     '--timeline-minute-width': TIMELINE_LAYOUT.minuteWidth,
     '--timeline-tick-size': TIMELINE_LAYOUT.tickSize,
     '--timeline-tick-radius': TIMELINE_LAYOUT.tickRadius,

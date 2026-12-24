@@ -221,7 +221,20 @@ export const TOP_BAR_LABELS = {
   pageAria: 'Page',
   gameAria: 'Game',
   outcomeAria: 'Outcome',
+  sectionAria: 'Page sections',
 } as const
+
+export const DEPTH_SECTION_LINKS = [
+  { id: 'depth', label: 'Depth' },
+  { id: 'metrics', label: 'Metrics' },
+  { id: 'table', label: 'Table' },
+] as const
+
+export const COMPARE_SECTION_LINKS = [
+  { id: 'books', label: 'Books' },
+  { id: 'heatmaps', label: 'Heatmaps' },
+  { id: 'metrics', label: 'Metrics' },
+] as const
 
 // Playback
 export const SPEEDS = [10, 50, 100, 300, 1000]
@@ -363,6 +376,7 @@ export const DEPTH_CHART = {
 export const WALK_CHART = {
   height: 158,
   margin: { top: 10, right: 14, bottom: 26, left: 56 },
+  noLabelMarginBottom: 10,
   xTicks: 5,
   yTicks: 3,
   contextStrokeWidth: 1.1,
@@ -403,7 +417,7 @@ export const TABLE_CHART = {
   swatchBorderWidth: '1.5px',
   swatchMarginRight: SPACING.sm,
   missingValue: '—',
-  notFillable: 'not fillable',
+  notFillable: 'can’t fill',
   notFillableColor: THEME_COLORS.warning,
   ageSuffix: 's',
   ageFreshThresholdSec: 5,
@@ -474,7 +488,6 @@ export const LAYOUT = {
 } as const
 
 export const TIMELINE_LAYOUT = {
-  maxHeight: '300px',
   minuteWidth: '2.35rem',
   tickSize: '7px',
   tickRadius: LAYOUT.radiusPill,
@@ -527,7 +540,6 @@ export const LABELS = {
   reset: 'Reset',
   depthTitlePrefix: 'Market depth',
   depthMidLabel: 'Mid',
-  depthSecondPrefix: 'second',
   depthMedianHint: 'dotted = pre-event median',
   depthXAxis: 'Price (cents)',
   depthYAxis: 'Cumulative notional (USD)',
@@ -537,7 +549,7 @@ export const LABELS = {
   depthLegendMedian: 'Pre-event median',
   walkEmptyLoading: 'Loading order book…',
   walkEmptyNone: 'No order book data',
-  tableTitlePrefix: 'Metrics at second',
+  tableTitlePrefix: 'Metrics at',
   tableVenuesSuffix: 'venues',
   tableEmptyLoading: 'Loading order book…',
   tableEmptyNone: 'No order book data',
@@ -703,8 +715,9 @@ export const COMPARE_HEATMAP_LABELS = {
 
 // Comparison metric charts (T6)
 export const COMPARE_CHART = {
-  height: 200,
+  height: 140,
   margin: { left: 52, right: 6, top: 8, bottom: 22 },
+  noLabelMarginBottom: 10,
   marksTop: 34,
   pathSampleLimit: 1200,
   domainSampleLimit: 600,
@@ -728,11 +741,11 @@ export const COMPARE_CHART = {
   },
 } as const
 export const COMPARE_CHART_LABELS = {
-  priceTitle: 'best ask / mid / best bid (¢)',
-  spreadTitle: 'spread (¢)',
-  liquidityTitle: 'liquidity within 5¢ of mid ($)',
-  buySlippageTitle: 'buy slippage from mid (¢), ✕ can’t fill',
-  sellSlippageTitle: 'sell slippage from mid (¢), ✕ can’t fill',
+  priceTitle: 'Best ask / mid / best bid (¢)',
+  spreadTitle: 'Spread (¢)',
+  liquidityTitle: 'Liquidity within 5¢ of mid ($)',
+  buySlippageTitle: 'Buy slippage from mid (¢), ✕ can’t fill',
+  sellSlippageTitle: 'Sell slippage from mid (¢), ✕ can’t fill',
   ask: 'Ask',
   mid: 'Mid',
   bid: 'Bid',

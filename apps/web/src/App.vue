@@ -4,6 +4,7 @@ import {
   APP_TAGLINE,
   APP_TITLE,
   DEFAULT_OUTCOME,
+  DEPTH_SECTION_LINKS,
   FOOTER_NOTE,
   LABELS,
   PLAYBACK_COLORS,
@@ -248,6 +249,7 @@ onBeforeUnmount(() => {
       :phase-markers="phaseMarkers"
       :score-stretches="scoreStretches"
       :drill-label="drillLabel"
+      :section-links="DEPTH_SECTION_LINKS"
       @game-change="onGameChange"
       @outcome-change="onOutcomeChange"
       @toggle-play="playback.toggle()"
@@ -271,9 +273,6 @@ onBeforeUnmount(() => {
           <VenueList />
         </div>
         <div class="rail-section">
-          <Timeline />
-        </div>
-        <div class="rail-section">
           <MatchMeta
             :meta="store.meta"
             :loading-meta="store.loadingMeta"
@@ -287,6 +286,9 @@ onBeforeUnmount(() => {
           <button type="button" class="reset-button" :disabled="!store.meta" @click="resetAll">
             {{ LABELS.reset }}
           </button>
+        </div>
+        <div class="rail-section">
+          <Timeline />
         </div>
       </aside>
       <section class="right-pane">

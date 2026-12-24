@@ -295,7 +295,7 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-sm);
-  margin: 0 0 var(--space-2xs);
+  margin: 0 0 var(--space-3xs);
   font-family: var(--font-family);
   font-size: var(--font-md);
   font-weight: var(--weight-semibold);

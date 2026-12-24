@@ -287,17 +287,22 @@ function formatUsd(value: number, compact: boolean): string {
   return `$${value.toFixed(compact ? 2 : 2)}`
 }
 
+function cents(value: number, digits: number): string {
+  const core = value.toFixed(digits)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
+}
+
 function formatCents(value: number, compact: boolean): string {
   const abs = Math.abs(value)
   if (abs === 0) return '0¢'
   if (compact) {
-    if (abs >= 10) return `${value.toFixed(1)}¢`
-    if (abs >= 1) return `${value.toFixed(2)}¢`
-    return `${value.toFixed(3)}¢`
+    if (abs >= 10) return cents(value, 1)
+    if (abs >= 1) return cents(value, 2)
+    return cents(value, 3)
   }
-  if (abs >= 10) return `${value.toFixed(1)}¢`
-  if (abs >= 1) return `${value.toFixed(2)}¢`
-  return `${value.toFixed(3)}¢`
+  if (abs >= 10) return cents(value, 1)
+  if (abs >= 1) return cents(value, 2)
+  return cents(value, 3)
 }
 
 export function formatWalkValue(value: number, unit: WalkMetricUnit, compact = false): string {
@@ -308,6 +313,5 @@ export function formatWalkTick(value: number, unit: WalkMetricUnit, ticks: numbe
   if (unit === 'usd') return formatUsd(value, true)
   const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1
   const digits = step >= 10 ? 0 : step >= 1 ? 1 : step >= 0.1 ? 2 : 3
-  if (value === 0) return '0¢'
-  return `${value.toFixed(digits)}¢`
+  return cents(value, digits)
 }

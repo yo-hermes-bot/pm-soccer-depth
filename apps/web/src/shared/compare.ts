@@ -64,7 +64,9 @@ export function outcomeLabel(meta: GameMeta, outcome: Outcome): string {
 }
 
 export function formatMid(mid: number | null | undefined): string {
-  return mid == null ? 'n/a' : `${mid.toFixed(1)}¢`
+  if (mid == null) return 'n/a'
+  const core = mid.toFixed(1)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
 }
 
 export function eventTeamAbbreviation(teamName: string | null): string {

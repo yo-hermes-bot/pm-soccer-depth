@@ -72,13 +72,6 @@ function onMinorChange(event: Event): void {
   padding: var(--space-xs) 0;
 }
 
-.event-list {
-  max-height: 65vh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
-}
-
 .event-row {
   display: grid;
   grid-template-columns: var(--timeline-minute-width) var(--space-xl) minmax(0, 1fr);
@@ -133,9 +126,4 @@ function onMinorChange(event: Event): void {
   color: var(--color-text);
 }
 
-@media (max-width: 767px) {
-  .event-list {
-    max-height: 40vh;
-  }
-}
 </style>

@@ -31,19 +31,23 @@ import {
 } from '../../charts/compareCharts'
 import { useCompareStore } from '../../stores/compare'
 
-const props = defineProps<{
-  rowDef: CompareChartRow
-  venueSlug: string
-  panelLabel: string
-  venueIndex: number | null
-  rowAt: CompareRowAt
-  samples: CompareChartSample[]
-  domain: [number, number]
-  windowStart: number
-  windowEnd: number
-  goalTimes: number[]
-  refValue: number | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    rowDef: CompareChartRow
+    venueSlug: string
+    panelLabel: string
+    venueIndex: number | null
+    rowAt: CompareRowAt
+    samples: CompareChartSample[]
+    domain: [number, number]
+    windowStart: number
+    windowEnd: number
+    goalTimes: number[]
+    refValue: number | null
+    showTimeLabels?: boolean
+  }>(),
+  { showTimeLabels: true },
+)
 
 const store = useCompareStore()
 const containerRef = ref<HTMLElement | null>(null)
@@ -72,11 +76,16 @@ onBeforeUnmount(() => {
 })
 
 const width = computed(() => Math.max(120, containerWidth.value))
-const height = COMPARE_CHART.height
 const margin = COMPARE_CHART.margin
+const bottomMargin = computed(() =>
+  props.showTimeLabels ? margin.bottom : COMPARE_CHART.noLabelMarginBottom,
+)
+const height = computed(
+  () => COMPARE_CHART.height - (margin.bottom - bottomMargin.value),
+)
 const hasMarks = computed(() => props.rowDef.series.some((s) => s.unfillable))
 const top = computed(() => (hasMarks.value ? COMPARE_CHART.marksTop : margin.top))
-const plotBottom = height - margin.bottom
+const plotBottom = computed(() => height.value - bottomMargin.value)
 const plotLeft = margin.left
 const plotWidth = computed(() => Math.max(1, width.value - margin.right - plotLeft))
 
@@ -89,7 +98,7 @@ const xScale = computed(() =>
 const yScale = computed(() =>
   scaleLinear()
     .domain(props.domain)
-    .range([plotBottom, top.value])
+    .range([plotBottom.value, top.value])
     .clamp(true),
 )
 
@@ -170,21 +179,26 @@ const readouts = computed(() =>
   props.rowDef.series.map((series, index) => {
     const row = currentRow.value
     const value = series.value(row)
-    const text =
-      series.unfillable?.(row)
-        ? COMPARE_CHART_LABELS.cantFill
-        : value == null
-          ? COMPARE_CHART_LABELS.na
-          : formatCompareValue(value, props.rowDef.format)
+    const unfillable = series.unfillable?.(row) ?? false
+    const text = unfillable
+      ? '✕'
+      : value == null
+        ? COMPARE_CHART_LABELS.na
+        : formatCompareValue(value, props.rowDef.format)
     return {
       key: series.key,
       label: series.label,
       color: resolvedSeries.value[index]?.textColor ?? series.color,
       lineColor: resolvedSeries.value[index]?.lineColor ?? series.color,
       text,
+      unfillable,
       value: insideWindow.value ? value : null,
     }
   }),
+)
+
+const stackedHead = computed(() =>
+  ['price', 'liquidity', 'buySlippage', 'sellSlippage'].includes(props.rowDef.key),
 )
 
 const dots = computed(() =>
@@ -337,19 +351,23 @@ function tickLabel(sec: number): string {
 
 <template>
   <section class="metric-chart">
-    <h2 class="chart-title">
-      <span :style="{ color: venueColor }">{{ panelLabel }}</span
-      >, {{ rowDef.title }}
-    </h2>
-    <div class="readouts">
-      <span
-        v-for="item in readouts"
-        :key="item.key"
-        :style="{ color: item.color }"
-      >
-        <span class="readout-key" :style="{ background: item.lineColor }" aria-hidden="true" />
-        {{ item.label }} <span class="readout-value">{{ item.text }}</span>
-      </span>
+    <div class="chart-head" :class="{ 'chart-head--stacked': stackedHead }">
+      <h3 class="chart-title">
+        <span class="chart-venue" :style="{ color: venueColor }">{{ panelLabel }}, </span
+        ><span class="chart-title-text">{{ rowDef.title }}</span>
+      </h3>
+      <div class="readouts">
+        <span
+          v-for="item in readouts"
+          :key="item.key"
+          :style="{ color: item.color }"
+          :title="item.unfillable ? COMPARE_CHART_LABELS.cantFill : undefined"
+        >
+          <span class="readout-key" :style="{ background: item.lineColor }" aria-hidden="true" />
+          {{ item.label }} <span class="readout-value">{{ item.text }}</span
+          ><span v-if="item.unfillable" class="sr-only"> can’t fill</span>
+        </span>
+      </div>
     </div>
 
     <div
@@ -511,7 +529,7 @@ function tickLabel(sec: number): string {
             :y2="plotBottom"
             class="axis-line"
           />
-          <g v-for="(tick, tickIndex) in xTicks" :key="`xt-${tick}`">
+          <g v-if="showTimeLabels" v-for="(tick, tickIndex) in xTicks" :key="`xt-${tick}`">
             <line
               :x1="xScale(tick)"
               :x2="xScale(tick)"
@@ -555,10 +573,36 @@ function tickLabel(sec: number): string {
 .metric-chart {
   display: flex;
   flex-direction: column;
-  gap: var(--walk-body-gap);
+  gap: var(--space-2xs);
   min-width: 0;
-  padding: var(--space-sm) var(--space-lg);
+  padding: var(--space-sm) var(--space-lg) var(--space-2xs);
   background: var(--color-panel);
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-xs);
+}
+
+@media (max-width: 1100px) {
+  .chart-head--stacked {
+    min-height: calc(var(--font-md) * var(--leading-snug) * 2 + var(--space-2xs));
+  }
+
+  .chart-head--stacked .chart-title {
+    flex: 1 1 100%;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: var(--sr-only-size);
+  height: var(--sr-only-size);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .chart-title {
@@ -570,15 +614,28 @@ function tickLabel(sec: number): string {
   color: var(--color-text);
 }
 
+.chart-venue {
+  display: none;
+}
+
 .readouts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-sm);
-  min-height: var(--space-lg);
+  gap: 0 var(--space-2xs);
   font-size: var(--font-xs);
   font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-snug);
+}
+
+@media (max-width: 767px) {
+  .chart-venue {
+    display: inline;
+  }
+
+  .chart-title-text {
+    text-transform: lowercase;
+  }
 }
 
 .readout-value {
@@ -587,9 +644,9 @@ function tickLabel(sec: number): string {
 
 .readout-key {
   display: inline-block;
-  width: 14px;
+  width: 10px;
   height: 3px;
-  margin-right: var(--space-2xs);
+  margin-right: var(--space-3xs);
   border-radius: var(--radius-xs);
   vertical-align: middle;
 }
