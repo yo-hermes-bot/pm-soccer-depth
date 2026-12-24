@@ -4,6 +4,7 @@ import {
   COMPARE_EXPORT,
   COMPARE_EXPORT_LABELS,
 } from '../../shared/constants'
+import DropdownSelect from '../../shared/DropdownSelect.vue'
 import { useCompareStore } from '../../stores/compare'
 import {
   downloadExportBlob,
@@ -18,8 +19,15 @@ const status = ref('')
 const readyBlob = ref<Blob | null>(null)
 let cancelFlag = false
 
-function onLengthChange(event: Event): void {
-  exportLength.value = Number((event.target as HTMLSelectElement).value)
+const lengthOptions: Array<{ value: number; label: string }> = COMPARE_EXPORT.lengths.map(
+  (length) => ({
+    value: length,
+    label: `${length} ${COMPARE_EXPORT_LABELS.secondsSuffix}`,
+  }),
+)
+
+function onLengthChange(value: number): void {
+  exportLength.value = value
 }
 
 async function onExportClick(): Promise<void> {
@@ -84,20 +92,13 @@ function onSaveClick(): void {
     :aria-label="COMPARE_EXPORT_LABELS.exports"
   >
     <span class="export-message" role="status" aria-live="polite">{{ status }}</span>
-    <select
-      :value="exportLength"
-      :aria-label="COMPARE_EXPORT_LABELS.lengthAria"
+    <DropdownSelect
+      :modelValue="exportLength"
+      :options="lengthOptions"
+      :ariaLabel="COMPARE_EXPORT_LABELS.lengthAria"
       :disabled="busy"
-      @change="onLengthChange"
-    >
-      <option
-        v-for="length in COMPARE_EXPORT.lengths"
-        :key="length"
-        :value="length"
-      >
-        {{ length }} {{ COMPARE_EXPORT_LABELS.secondsSuffix }}
-      </option>
-    </select>
+      @update:modelValue="onLengthChange"
+    />
     <button
       type="button"
       class="export-button"
@@ -132,13 +133,12 @@ function onSaveClick(): void {
   color: var(--color-muted);
 }
 
-.compare-export select,
 .export-button {
   height: var(--control-height);
   padding: 0 var(--space-sm);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-panel-inset);
+  background: var(--color-panel-raised);
   color: var(--color-text);
   font-family: var(--font-mono);
   font-size: var(--font-sm);
@@ -149,22 +149,9 @@ function onSaveClick(): void {
     background-color var(--motion-fast) ease;
 }
 
-.export-button {
-  background: var(--color-panel-raised);
-}
-
-.compare-export select:hover:not(:disabled),
 .export-button:hover {
   border-color: var(--color-accent);
-}
-
-.export-button:hover {
   background: var(--tint-active-row);
-}
-
-.compare-export select:disabled {
-  opacity: var(--disabled-opacity);
-  cursor: not-allowed;
 }
 
 @media (max-width: 767px) {

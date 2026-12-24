@@ -21,7 +21,9 @@ import {
   LABELS,
   THEME_COLORS,
   VENUE_COLORS,
+  type DepthDomain,
 } from '../../shared/constants'
+import DropdownSelect from '../../shared/DropdownSelect.vue'
 import type { Outcome, VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
@@ -30,6 +32,10 @@ import { usePlaybackStore } from '../../stores/playback'
 const gameStore = useGameStore()
 const playback = usePlaybackStore()
 const filters = useFiltersStore()
+
+const domainOptions: Array<{ value: DepthDomain; label: string }> = DEPTH_DOMAINS.map(
+  (value) => ({ value, label: DEPTH_DOMAIN_LABELS[value] }),
+)
 
 const containerRef = ref<HTMLElement | null>(null)
 const containerWidth = ref(900)
@@ -372,14 +378,15 @@ const midLabel = computed(() => {
             />
             <span>{{ DEPTH_CONTROLS.logLabel }}</span>
           </label>
-          <label class="control">
+          <div class="control">
             <span>{{ DEPTH_CONTROLS.domainLabel }}</span>
-            <select v-model="filters.depthDomain" :aria-label="DEPTH_CONTROLS.domainAria">
-              <option v-for="option in DEPTH_DOMAINS" :key="option" :value="option">
-                {{ DEPTH_DOMAIN_LABELS[option] }}
-              </option>
-            </select>
-          </label>
+            <DropdownSelect
+              v-model="filters.depthDomain"
+              :options="domainOptions"
+              :ariaLabel="DEPTH_CONTROLS.domainAria"
+              size="sm"
+            />
+          </div>
         </div>
         <ul class="legend" aria-label="Venue legend">
           <li v-for="item in legendItems" :key="item.key" class="legend-item">
@@ -688,17 +695,6 @@ const midLabel = computed(() => {
 .control input[type='checkbox'] {
   margin: 0;
   accent-color: var(--color-bid);
-  cursor: pointer;
-}
-
-.control select {
-  padding: var(--space-3xs) var(--space-xs);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-panel-inset);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--font-xs);
   cursor: pointer;
 }
 

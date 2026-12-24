@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import {
   APP_TAGLINE,
   COMPARE_TIMELINE_LABELS,
@@ -7,6 +7,7 @@ import {
   FOOTER_NOTE,
 } from '../shared/constants'
 import { formatMid } from '../shared/compare'
+import DropdownSelect from '../shared/DropdownSelect.vue'
 import { useCompareStore } from '../stores/compare'
 import CompareGameSelect from '../features/compare-game-select/CompareGameSelect.vue'
 import CompareTopbar from '../features/compare-topbar/CompareTopbar.vue'
@@ -18,9 +19,12 @@ import CompareCharts from '../features/compare-charts/CompareCharts.vue'
 
 const store = useCompareStore()
 
-function onVenueChange(side: 'a' | 'b', event: Event): void {
-  const target = event.target as HTMLSelectElement
-  store.setVenue(side, target.value)
+const venueOptions = computed<Array<{ value: string; label: string }>>(() =>
+  store.venues.map((venue) => ({ value: venue.slug, label: venue.label })),
+)
+
+function onVenueChange(side: 'a' | 'b', slug: string): void {
+  store.setVenue(side, slug)
 }
 
 onMounted(() => {
@@ -74,38 +78,26 @@ onBeforeUnmount(() => {
       <div class="rail-section">
         <h2 class="section-title">Venues</h2>
         <div class="venue-controls">
-          <label class="venue-select">
+          <div class="venue-select">
             <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.a }">A</span>
-            <select
-              :value="store.venueA"
-              :aria-label="COMPARE_TIMELINE_LABELS.venueA"
-              @change="onVenueChange('a', $event)"
-            >
-              <option
-                v-for="venue in store.venues"
-                :key="`a-${venue.slug}`"
-                :value="venue.slug"
-              >
-                {{ venue.label }}
-              </option>
-            </select>
-          </label>
-          <label class="venue-select">
+            <DropdownSelect
+              class="venue-dropdown"
+              :modelValue="store.venueA"
+              :options="venueOptions"
+              :ariaLabel="COMPARE_TIMELINE_LABELS.venueA"
+              @update:modelValue="onVenueChange('a', $event)"
+            />
+          </div>
+          <div class="venue-select">
             <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.b }">B</span>
-            <select
-              :value="store.venueB"
-              :aria-label="COMPARE_TIMELINE_LABELS.venueB"
-              @change="onVenueChange('b', $event)"
-            >
-              <option
-                v-for="venue in store.venues"
-                :key="`b-${venue.slug}`"
-                :value="venue.slug"
-              >
-                {{ venue.label }}
-              </option>
-            </select>
-          </label>
+            <DropdownSelect
+              class="venue-dropdown"
+              :modelValue="store.venueB"
+              :options="venueOptions"
+              :ariaLabel="COMPARE_TIMELINE_LABELS.venueB"
+              @update:modelValue="onVenueChange('b', $event)"
+            />
+          </div>
         </div>
       </div>
 
@@ -241,23 +233,9 @@ onBeforeUnmount(() => {
   font-weight: var(--weight-bold);
 }
 
-.venue-select select {
+.venue-dropdown {
   flex: 1;
   min-width: 0;
-  height: var(--control-height);
-  padding: 0 var(--space-xs);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-panel-inset);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--font-sm);
-  cursor: pointer;
-  transition: border-color var(--motion-fast) ease;
-}
-
-.venue-select select:hover {
-  border-color: var(--color-text);
 }
 
 .compare-loading {

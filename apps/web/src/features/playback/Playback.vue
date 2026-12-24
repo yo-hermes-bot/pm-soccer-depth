@@ -14,6 +14,7 @@ import type {
   TimelinePhaseMarker,
 } from '../../shared/timeline'
 import type { MatchEvent } from '../../shared/types'
+import DropdownSelect from '../../shared/DropdownSelect.vue'
 import TimelineSlider from '../../shared/TimelineSlider.vue'
 import { useGameStore } from '../../stores/game'
 import { matchEventKey, useFiltersStore } from '../../stores/filters'
@@ -24,6 +25,8 @@ import OutcomeToggle from '../outcome-toggle/OutcomeToggle.vue'
 const gameStore = useGameStore()
 const playback = usePlaybackStore()
 const filters = useFiltersStore()
+
+const speedOptions = SPEEDS.map((value) => ({ value, label: `${value}×` }))
 
 const meta = computed(() => gameStore.meta)
 const phases = computed(() => getPhaseTimes(meta.value))
@@ -221,12 +224,14 @@ onBeforeUnmount(() => {
       {{ playback.playing ? '⏸' : '▶' }}
     </button>
 
-    <label class="speed-control">
-      <span class="sr-only">{{ LABELS.speedAria }}</span>
-      <select v-model.number="playback.speed" class="speed-select" :title="LABELS.speedTitle">
-        <option v-for="value in SPEEDS" :key="value" :value="value">{{ value }}×</option>
-      </select>
-    </label>
+    <div class="speed-control">
+      <DropdownSelect
+        v-model="playback.speed"
+        :options="speedOptions"
+        :ariaLabel="LABELS.speedAria"
+        :title="LABELS.speedTitle"
+      />
+    </div>
 
     <TimelineSlider
       class="playback-slider"
@@ -313,19 +318,6 @@ onBeforeUnmount(() => {
 
 .speed-control {
   display: inline-flex;
-}
-
-.speed-select {
-  height: var(--control-height);
-  padding: var(--playback-speed-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-panel-inset);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--font-sm);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
 }
 
 .playback-slider {

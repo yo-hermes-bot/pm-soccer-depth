@@ -241,7 +241,6 @@ export const PLAYBACK_LAYOUT = {
   clockMinWidth: '5.25rem',
   clockGap: SPACING['2xs'],
   drillChipMaxWidth: '15rem',
-  speedSelectPadding: `0 ${SPACING.xs}`,
 } as const
 
 // Shared TimelineSlider lanes / behavior (spec 005)

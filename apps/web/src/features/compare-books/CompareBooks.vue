@@ -11,6 +11,7 @@ import {
   type CompareDepthUnit,
 } from '../../shared/constants'
 import { clamp } from '../../shared/compare'
+import DropdownSelect from '../../shared/DropdownSelect.vue'
 import {
   bookLevels,
   compareDepthDomain,
@@ -23,6 +24,13 @@ import { useCompareStore } from '../../stores/compare'
 import OrderBookPanel from './OrderBookPanel.vue'
 
 const store = useCompareStore()
+
+const rangeOptions: Array<{ value: CompareDepthRange; label: string }> = COMPARE_DEPTH_RANGES.map(
+  (value) => ({ value, label: COMPARE_DEPTH_RANGE_LABELS[value] }),
+)
+const unitOptions: Array<{ value: CompareDepthUnit; label: string }> = COMPARE_DEPTH_UNITS.map(
+  (value) => ({ value, label: COMPARE_DEPTH_UNIT_LABELS[value] }),
+)
 
 function sideLevels(row: Parameters<typeof bookLevels>[0], side: CompareBookSide): CompareBookLevel[] {
   return bookLevels(row, side)
@@ -79,14 +87,6 @@ function onLadderChange(event: Event): void {
   store.showLadder = (event.target as HTMLInputElement).checked
 }
 
-function onRangeChange(event: Event): void {
-  store.depthRange = (event.target as HTMLSelectElement).value as CompareDepthRange
-}
-
-function onDepthUnitChange(event: Event): void {
-  store.depthUnit = (event.target as HTMLSelectElement).value as CompareDepthUnit
-}
-
 function onHeatmapFullChange(event: Event): void {
   store.heatmapFullRange = (event.target as HTMLInputElement).checked
 }
@@ -107,38 +107,26 @@ function onHeatmapFullChange(event: Event): void {
         />
         <span>{{ COMPARE_BOOKS_LABELS.ladderToggle }}</span>
       </label>
-      <label class="book-control">
+      <div class="book-control">
         <span>{{ COMPARE_BOOKS_LABELS.depthRange }}</span>
-        <select
-          :value="store.depthRange"
-          :aria-label="COMPARE_BOOKS_LABELS.depthRangeAria"
-          @change="onRangeChange"
-        >
-          <option
-            v-for="option in COMPARE_DEPTH_RANGES"
-            :key="option"
-            :value="option"
-          >
-            {{ COMPARE_DEPTH_RANGE_LABELS[option] }}
-          </option>
-        </select>
-      </label>
-      <label class="book-control">
+        <DropdownSelect
+          :modelValue="store.depthRange"
+          :options="rangeOptions"
+          :ariaLabel="COMPARE_BOOKS_LABELS.depthRangeAria"
+          size="sm"
+          @update:modelValue="store.depthRange = $event"
+        />
+      </div>
+      <div class="book-control">
         <span>{{ COMPARE_BOOKS_LABELS.depthUnit }}</span>
-        <select
-          :value="store.depthUnit"
-          :aria-label="COMPARE_BOOKS_LABELS.depthUnitAria"
-          @change="onDepthUnitChange"
-        >
-          <option
-            v-for="option in COMPARE_DEPTH_UNITS"
-            :key="option"
-            :value="option"
-          >
-            {{ COMPARE_DEPTH_UNIT_LABELS[option] }}
-          </option>
-        </select>
-      </label>
+        <DropdownSelect
+          :modelValue="store.depthUnit"
+          :options="unitOptions"
+          :ariaLabel="COMPARE_BOOKS_LABELS.depthUnitAria"
+          size="sm"
+          @update:modelValue="store.depthUnit = $event"
+        />
+      </div>
       <label class="book-control">
         <input
           type="checkbox"
@@ -191,22 +179,6 @@ function onHeatmapFullChange(event: Event): void {
   margin: 0;
   accent-color: var(--color-bid);
   cursor: pointer;
-}
-
-.book-control select {
-  padding: var(--space-3xs) var(--space-xs);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-panel-inset);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--font-xs);
-  cursor: pointer;
-  transition: border-color var(--motion-fast) ease;
-}
-
-.book-control select:hover {
-  border-color: var(--color-text);
 }
 
 .book-grid {

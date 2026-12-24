@@ -5,6 +5,7 @@ import {
   COMPARE_TIMELINE_LABELS,
   COMPARE_ZOOM_OPTIONS,
 } from '../../shared/constants'
+import DropdownSelect from '../../shared/DropdownSelect.vue'
 import { useCompareStore } from '../../stores/compare'
 import CompareExport from '../compare-export/CompareExport.vue'
 
@@ -13,19 +14,17 @@ const store = useCompareStore()
 const zoomLabel = (value: number): string =>
   value >= 60 && value % 60 === 0 ? `±${value / 60} min` : `±${value} s`
 
+const speedOptions: Array<{ value: number; label: string }> = COMPARE_SPEEDS.map((value) => ({
+  value,
+  label: `${value}×`,
+}))
+const zoomOptions: Array<{ value: number; label: string }> = COMPARE_ZOOM_OPTIONS.map(
+  (value) => ({ value, label: zoomLabel(value) }),
+)
+
 const playDisabled = computed(
   () => !store.meta || store.windowEnd <= store.windowStart,
 )
-
-function onSpeedChange(event: Event): void {
-  const target = event.target as HTMLSelectElement
-  store.setSpeed(Number(target.value))
-}
-
-function onZoomChange(event: Event): void {
-  const target = event.target as HTMLSelectElement
-  store.zoomSec = Number(target.value)
-}
 </script>
 
 <template>
@@ -43,27 +42,19 @@ function onZoomChange(event: Event): void {
           {{ store.playing ? '⏸' : '▶' }}
         </button>
 
-        <select
-          class="control-select"
-          :value="store.speed"
-          :aria-label="COMPARE_TIMELINE_LABELS.speedAria"
-          @change="onSpeedChange"
-        >
-          <option v-for="value in COMPARE_SPEEDS" :key="value" :value="value">
-            {{ value }}×
-          </option>
-        </select>
+        <DropdownSelect
+          :modelValue="store.speed"
+          :options="speedOptions"
+          :ariaLabel="COMPARE_TIMELINE_LABELS.speedAria"
+          @update:modelValue="store.setSpeed"
+        />
 
-        <select
-          class="control-select"
-          :value="store.zoomSec"
-          :aria-label="COMPARE_TIMELINE_LABELS.zoomAria"
-          @change="onZoomChange"
-        >
-          <option v-for="value in COMPARE_ZOOM_OPTIONS" :key="value" :value="value">
-            {{ zoomLabel(value) }}
-          </option>
-        </select>
+        <DropdownSelect
+          :modelValue="store.zoomSec"
+          :options="zoomOptions"
+          :ariaLabel="COMPARE_TIMELINE_LABELS.zoomAria"
+          @update:modelValue="store.zoomSec = $event"
+        />
 
         <button type="button" class="full-button" @click="store.fullMatch()">
           {{ COMPARE_TIMELINE_LABELS.fullMatch }}
@@ -98,24 +89,6 @@ function onZoomChange(event: Event): void {
   align-items: center;
   gap: var(--space-xs);
   min-width: 0;
-}
-
-.control-select {
-  height: var(--control-height);
-  padding: var(--playback-speed-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-panel-inset);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: var(--font-sm);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: border-color var(--motion-fast) ease;
-}
-
-.control-select:hover {
-  border-color: var(--color-text);
 }
 
 .play-button {
