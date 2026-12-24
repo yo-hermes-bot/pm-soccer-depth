@@ -180,7 +180,9 @@ Match details     [ charts: shared time axis, shared crosshair ]
     used only for the $10 / $100 / $1,000 columns when a book exists. Table time in the
     heading is match time, not a raw second.
   - Table numbers and their headers are right-aligned. Display values that round to zero
-    show as `0¢`, never `-0.000¢` (display only, in the table and all readouts).
+    show as `0¢`, never `-0.000¢` or `0.000¢` (display only, table and all readouts).
+  - On `/compare` book, heatmap and metric titles share one left edge per column (the right
+    column is about 4px off today).
   - The rail has one scroll area, not a scrolling list inside a scrolling rail, and match
     details are reachable without scrolling through every event.
   - Human verifier: at 1440px `/compare` is at least 20% shorter than the 2605px baseline,
