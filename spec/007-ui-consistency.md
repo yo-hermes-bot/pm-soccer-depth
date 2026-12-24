@@ -154,7 +154,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     between routes; spikes above the cap are visibly marked.
   - Issue: #61 · Commit: 291ea8d
 
-- [ ] **T6 – Linked crosshair and click to seek.**
+- [x] **T6 – Linked crosshair and click to seek.**
   - Hovering any time chart or heatmap shows a vertical crosshair at the same second in
     all time charts on that page, and a small readout with match time and each series value
     in the hovered chart (`/`: every visible venue; `/compare`: every series).
@@ -165,7 +165,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - Existing keyboard control of the timeline remains the accessible equivalent.
   - Human verifier: hover one chart and see the line in all others; click and the playhead,
     book and table move to that second.
-  - Issue: #62 · Commit:
+  - Issue: #62 · Commit: 0a0c14a
 
 - [ ] **T7 – Same data, less scrolling.**
   - `/compare`: metric charts sit in two venue columns under one heading row with the venue
