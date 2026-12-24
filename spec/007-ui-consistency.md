@@ -183,8 +183,8 @@ Match details     [ charts: shared time axis, shared crosshair ]
     show as `0¢`, never `-0.000¢` or `0.000¢` (display only, table and all readouts).
   - On `/compare` book, heatmap and metric titles share one left edge per column (the right
     column is about 4px off today).
-  - The rail has one scroll area, not a scrolling list inside a scrolling rail, and match
-    details are reachable without scrolling through every event.
+  - The rail is one scroll area ordered venues, match details, events. Match
+    details are reachable without scrolling through every event, at any window height.
   - Human verifier: at 1440px `/compare` is at least 20% shorter than the 2605px baseline,
     with the same five metrics, two books and two heatmaps.
   - Issue: #63 · Commit:
