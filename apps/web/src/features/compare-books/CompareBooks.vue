@@ -4,8 +4,11 @@ import {
   COMPARE_BOOKS_LABELS,
   COMPARE_DEPTH_RANGE_LABELS,
   COMPARE_DEPTH_RANGES,
+  COMPARE_DEPTH_UNITS,
+  COMPARE_DEPTH_UNIT_LABELS,
   COMPARE_VENUE_COLORS,
   type CompareDepthRange,
+  type CompareDepthUnit,
 } from '../../shared/constants'
 import { clamp } from '../../shared/compare'
 import {
@@ -80,6 +83,10 @@ function onRangeChange(event: Event): void {
   store.depthRange = (event.target as HTMLSelectElement).value as CompareDepthRange
 }
 
+function onDepthUnitChange(event: Event): void {
+  store.depthUnit = (event.target as HTMLSelectElement).value as CompareDepthUnit
+}
+
 function onHeatmapFullChange(event: Event): void {
   store.heatmapFullRange = (event.target as HTMLInputElement).checked
 }
@@ -117,6 +124,22 @@ function onHeatmapFullChange(event: Event): void {
         </select>
       </label>
       <label class="book-control">
+        <span>{{ COMPARE_BOOKS_LABELS.depthUnit }}</span>
+        <select
+          :value="store.depthUnit"
+          :aria-label="COMPARE_BOOKS_LABELS.depthUnitAria"
+          @change="onDepthUnitChange"
+        >
+          <option
+            v-for="option in COMPARE_DEPTH_UNITS"
+            :key="option"
+            :value="option"
+          >
+            {{ COMPARE_DEPTH_UNIT_LABELS[option] }}
+          </option>
+        </select>
+      </label>
+      <label class="book-control">
         <input
           type="checkbox"
           :checked="store.heatmapFullRange"
@@ -133,6 +156,7 @@ function onHeatmapFullChange(event: Event): void {
         :panel="panel"
         :domain="domain"
         :show-ladder="store.showLadder"
+        :depth-unit="store.depthUnit"
         :has-ref="store.refSec != null"
       />
     </div>

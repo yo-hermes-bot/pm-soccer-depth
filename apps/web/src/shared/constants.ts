@@ -648,17 +648,29 @@ export const COMPARE_DEPTH_RANGE_LABELS: Record<CompareDepthRange, string> = {
   '5-95': '5–95¢',
   '10-90': '10–90¢',
 }
+export const COMPARE_DEPTH_UNITS = ['shares', 'usd'] as const
+export type CompareDepthUnit = (typeof COMPARE_DEPTH_UNITS)[number]
+export const COMPARE_DEFAULT_DEPTH_UNIT: CompareDepthUnit = 'shares'
+export const COMPARE_DEPTH_UNIT_LABELS: Record<CompareDepthUnit, string> = {
+  shares: 'Shares',
+  usd: 'USD',
+}
 export const COMPARE_BOOKS_LABELS = {
   controlsAria: 'Order book display controls',
   ladderToggle: 'Order book ladder',
   depthRange: 'Depth range',
   depthRangeAria: 'Depth chart range',
+  depthUnit: 'Depth unit',
+  depthUnitAria: 'Depth chart unit',
   heatmapFull: 'Heatmap 0–100¢',
   depthCaption: 'cumulative shares',
+  depthCaptionUsd: 'cumulative USD',
   refCaption: 'dotted: 1 min before event',
   priceColumn: 'Price (¢)',
   sharesColumn: 'Shares',
   totalColumn: 'Total sh',
+  usdColumn: 'USD',
+  cumulativeUsdColumn: 'Cum USD',
   midSuffix: 'mid',
   noBook: 'No two-sided book',
   bidPctPrefix: 'Bids',

@@ -4,19 +4,27 @@ import { scaleLinear } from 'd3-scale'
 import { area, curveStepAfter, line } from 'd3-shape'
 import {
   buildCompareLadder,
+  cumulativeForUnit,
   formatCents,
+  formatDepthValue,
   formatPriceTick,
   formatShares,
+  formatUsd,
   type CompareBookLevel,
   type CompareBookSide,
   type CompareBookVenueData,
 } from '../../charts/compareBook'
-import { COMPARE_BOOKS, COMPARE_BOOKS_LABELS } from '../../shared/constants'
+import {
+  COMPARE_BOOKS,
+  COMPARE_BOOKS_LABELS,
+  type CompareDepthUnit,
+} from '../../shared/constants'
 
 const props = defineProps<{
   panel: CompareBookVenueData
   domain: [number, number]
   showLadder: boolean
+  depthUnit: CompareDepthUnit
   hasRef: boolean
 }>()
 
@@ -61,14 +69,18 @@ const refSides = computed(() => ({
   ask: props.panel.refAsk,
 }))
 
+function cum(level: CompareBookLevel): number {
+  return cumulativeForUnit(level, props.depthUnit)
+}
+
 const yMax = computed(() => {
   let max = 0
   for (const side of ['bid', 'ask'] as const) {
     for (const level of withinDomain(currentSides.value[side])) {
-      if (level.cumulative > max) max = level.cumulative
+      if (cum(level) > max) max = cum(level)
     }
     for (const level of withinDomain(refSides.value[side])) {
-      if (level.cumulative > max) max = level.cumulative
+      if (cum(level) > max) max = cum(level)
     }
   }
   return Math.max(1, max) * COMPARE_BOOKS.yMaxPadding
@@ -95,10 +107,13 @@ function buildAreaPath(levels: CompareBookLevel[], side: CompareBookSide): strin
   const points = pts.slice()
   if (pts.length < levels.length) {
     const edge = side === 'bid' ? props.domain[0] : props.domain[1]
+    const last = pts[pts.length - 1]
     points.push({
       price: edge,
       shares: 0,
-      cumulative: pts[pts.length - 1].cumulative,
+      cumulative: last.cumulative,
+      usd: 0,
+      cumulativeUsd: last.cumulativeUsd,
     })
   }
   const xs = xScale.value
@@ -107,7 +122,7 @@ function buildAreaPath(levels: CompareBookLevel[], side: CompareBookSide): strin
     area<CompareBookLevel>()
       .x((level) => xs(level.price))
       .y0(plotBottom)
-      .y1((level) => ys(level.cumulative))
+      .y1((level) => ys(cum(level)))
       .curve(curveStepAfter)(points) ?? ''
   )
 }
@@ -120,7 +135,7 @@ function buildRefPath(levels: CompareBookLevel[]): string {
   return (
     line<CompareBookLevel>()
       .x((level) => xs(level.price))
-      .y((level) => ys(level.cumulative))
+      .y((level) => ys(cum(level)))
       .curve(curveStepAfter)(pts) ?? ''
   )
 }
@@ -136,10 +151,15 @@ const paths = computed(() => {
   }
 })
 
-const ladder = computed(() => buildCompareLadder(props.panel.bid, props.panel.ask))
+const ladder = computed(() =>
+  buildCompareLadder(props.panel.bid, props.panel.ask, props.depthUnit),
+)
 
 const caption = computed(() => {
-  const base = COMPARE_BOOKS_LABELS.depthCaption
+  const base =
+    props.depthUnit === 'usd'
+      ? COMPARE_BOOKS_LABELS.depthCaptionUsd
+      : COMPARE_BOOKS_LABELS.depthCaption
   return props.hasRef ? `${base} · ${COMPARE_BOOKS_LABELS.refCaption}` : base
 })
 </script>
@@ -241,7 +261,7 @@ const caption = computed(() => {
               dy="0.32em"
               text-anchor="end"
             >
-              {{ formatShares(tick) }}
+              {{ formatDepthValue(tick, depthUnit, true) }}
             </text>
           </g>
         </g>
@@ -253,17 +273,21 @@ const caption = computed(() => {
         <span>{{ COMPARE_BOOKS_LABELS.priceColumn }}</span>
         <span>{{ COMPARE_BOOKS_LABELS.sharesColumn }}</span>
         <span>{{ COMPARE_BOOKS_LABELS.totalColumn }}</span>
+        <span>{{ COMPARE_BOOKS_LABELS.usdColumn }}</span>
+        <span>{{ COMPARE_BOOKS_LABELS.cumulativeUsdColumn }}</span>
       </div>
 
       <div class="ladder-side ladder-asks">
         <div v-for="level in ladder.asks" :key="`ask-${level.price}`" class="ladder-row">
           <i
             class="intensity intensity-ask"
-            :style="{ width: `${Math.min(100, (level.cumulative / ladder.maxCumulative) * 100)}%` }"
+            :style="{ width: `${Math.min(100, (cum(level) / ladder.maxCumulative) * 100)}%` }"
           />
           <span class="price-ask">{{ formatCents(level.price) }}</span>
           <span>{{ formatShares(level.shares) }}</span>
           <span>{{ formatShares(level.cumulative) }}</span>
+          <span>{{ formatUsd(level.usd) }}</span>
+          <span>{{ formatUsd(level.cumulativeUsd) }}</span>
         </div>
       </div>
 
@@ -279,11 +303,13 @@ const caption = computed(() => {
         <div v-for="level in ladder.bids" :key="`bid-${level.price}`" class="ladder-row">
           <i
             class="intensity intensity-bid"
-            :style="{ width: `${Math.min(100, (level.cumulative / ladder.maxCumulative) * 100)}%` }"
+            :style="{ width: `${Math.min(100, (cum(level) / ladder.maxCumulative) * 100)}%` }"
           />
           <span class="price-bid">{{ formatCents(level.price) }}</span>
           <span>{{ formatShares(level.shares) }}</span>
           <span>{{ formatShares(level.cumulative) }}</span>
+          <span>{{ formatUsd(level.usd) }}</span>
+          <span>{{ formatUsd(level.cumulativeUsd) }}</span>
         </div>
       </div>
     </div>
@@ -388,7 +414,7 @@ const caption = computed(() => {
 .ladder-row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.375rem 4.375rem;
+  grid-template-columns: minmax(0, 1fr) repeat(4, minmax(3.25rem, 4.375rem));
   height: 18px;
   line-height: 18px;
   padding: 0 var(--space-3xs);
