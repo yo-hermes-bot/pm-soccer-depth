@@ -109,8 +109,14 @@ function onSliderInput(sec: number): void {
   store.seek(sec)
 }
 
+function onSliderSeekEnd(sec: number): void {
+  store.seek(sec)
+  if (!store.playing) store.syncTimeToUrl()
+}
+
 function onPhaseSeek(sec: number): void {
   store.seek(sec)
+  if (!store.playing) store.syncTimeToUrl()
 }
 </script>
 
@@ -130,6 +136,7 @@ function onPhaseSeek(sec: number): void {
       :phase-markers="phaseMarkers"
       :score-stretches="scoreStretches"
       @input="onSliderInput"
+      @seek-end="onSliderSeekEnd"
       @phase-seek="onPhaseSeek"
     />
   </div>

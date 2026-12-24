@@ -7,6 +7,7 @@ import {
   FOOTER_NOTE,
 } from '../shared/constants'
 import { formatMid } from '../shared/compare'
+import { routeHref } from '../shared/urlState'
 import DropdownSelect from '../shared/DropdownSelect.vue'
 import { useCompareStore } from '../stores/compare'
 import CompareGameSelect from '../features/compare-game-select/CompareGameSelect.vue'
@@ -21,6 +22,14 @@ const store = useCompareStore()
 
 const venueOptions = computed<Array<{ value: string; label: string }>>(() =>
   store.venues.map((venue) => ({ value: venue.slug, label: venue.label })),
+)
+
+const depthHref = computed(() =>
+  routeHref('/', {
+    game: store.selectedSlug ?? undefined,
+    outcome: store.outcome,
+    t: Math.round(store.currentSec),
+  }),
 )
 
 function onVenueChange(side: 'a' | 'b', slug: string): void {
@@ -43,7 +52,7 @@ onBeforeUnmount(() => {
         <span class="brand-kicker">Comparison</span>
         <h1 class="app-title">{{ store.title || 'Comparison replay' }}</h1>
         <p class="tagline">{{ APP_TAGLINE }}</p>
-        <a href="/" class="compare-link">← Match depth</a>
+        <a :href="depthHref" class="compare-link">← Match depth</a>
       </header>
 
       <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>

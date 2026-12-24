@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import {
   COMPARE_SPEEDS,
   COMPARE_TIMELINE_LABELS,
   COMPARE_ZOOM_OPTIONS,
 } from '../../shared/constants'
 import DropdownSelect from '../../shared/DropdownSelect.vue'
+import { handlePlaybackSpaceKeydown } from '../../shared/playbackKeys'
 import { useCompareStore } from '../../stores/compare'
 import CompareExport from '../compare-export/CompareExport.vue'
 
@@ -25,6 +26,18 @@ const zoomOptions: Array<{ value: number; label: string }> = COMPARE_ZOOM_OPTION
 const playDisabled = computed(
   () => !store.meta || store.windowEnd <= store.windowStart,
 )
+
+function onKeydown(event: KeyboardEvent): void {
+  handlePlaybackSpaceKeydown(event, () => store.togglePlay())
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <template>

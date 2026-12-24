@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { DEFAULT_SPEED } from '../shared/constants'
+import { writeRouteState } from '../shared/urlState'
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
@@ -28,6 +29,11 @@ export const usePlaybackStore = defineStore('playback', () => {
     lastFrameMs = null
   }
 
+  function syncTimeToUrl(): void {
+    if (duration.value <= 0) return
+    writeRouteState({ t: Math.round(currentSec.value) })
+  }
+
   function tick(frameMs: number): void {
     if (!playing.value) return
     if (lastFrameMs !== null) {
@@ -35,8 +41,7 @@ export const usePlaybackStore = defineStore('playback', () => {
       const next = currentSec.value + dt * speed.value
       if (next >= rangeEnd.value) {
         currentSec.value = rangeEnd.value
-        playing.value = false
-        stopLoop()
+        pause()
         return
       }
       currentSec.value = next
@@ -56,8 +61,10 @@ export const usePlaybackStore = defineStore('playback', () => {
   }
 
   function pause(): void {
+    const wasPlaying = playing.value
     playing.value = false
     stopLoop()
+    if (wasPlaying) syncTimeToUrl()
   }
 
   function toggle(): void {
@@ -105,11 +112,12 @@ export const usePlaybackStore = defineStore('playback', () => {
     currentSec.value = clamp(currentSec.value, rangeStart.value, rangeEnd.value)
   }
 
-  function reset(nSeconds = 0): void {
+  function reset(nSeconds = 0, startSec = 0): void {
     pause()
     speed.value = DEFAULT_SPEED
-    currentSec.value = 0
+    currentSec.value = startSec
     setDuration(nSeconds)
+    syncTimeToUrl()
   }
 
   return {
@@ -126,6 +134,7 @@ export const usePlaybackStore = defineStore('playback', () => {
     toggle,
     seek,
     scrub,
+    syncTimeToUrl,
     setDuration,
     setViewRange,
     clearViewRange,

@@ -72,6 +72,7 @@ export const useFiltersStore = defineStore('filters', () => {
     playback.pause()
     playback.setViewRange(range.start, range.endExclusive - 1)
     playback.seek(event.t_sec)
+    playback.syncTimeToUrl()
   }
 
   function exitDrill(): void {

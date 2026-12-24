@@ -44,6 +44,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   input: [value: number]
+  'seek-end': [value: number]
   'scrub-start': []
   'marker-click': [marker: TimelineMarker]
   'phase-seek': [second: number]
@@ -88,6 +89,14 @@ function onRangeInput(event: Event): void {
   const value = Number(target.value)
   if (!Number.isFinite(value)) return
   emit('input', clampTimelineValue(value, props.min, props.max))
+}
+
+function onRangeChange(event: Event): void {
+  const target = event.target as HTMLInputElement | null
+  if (!target) return
+  const value = Number(target.value)
+  if (!Number.isFinite(value)) return
+  emit('seek-end', clampTimelineValue(value, props.min, props.max))
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -179,6 +188,7 @@ function onPhaseMarkerClick(marker: TimelinePhaseMarker, event: MouseEvent): voi
         :aria-valuetext="ariaValueText || clockText"
         @pointerdown="onPointerDown"
         @input="onRangeInput"
+        @change="onRangeChange"
         @keydown="onKeydown"
       />
     </div>

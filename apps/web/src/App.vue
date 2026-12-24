@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { APP_TAGLINE, APP_TITLE, DEFAULT_OUTCOME, FOOTER_NOTE, LABELS } from './shared/constants'
+import { kickoffSec, routeHref } from './shared/urlState'
 import { subscribeSystemTheme } from './shared/theme'
 import { useGameStore } from './stores/game'
 import { useFiltersStore } from './stores/filters'
@@ -29,11 +30,19 @@ onBeforeUnmount(() => {
   unsubscribeTheme?.()
 })
 
+const compareHref = computed(() =>
+  routeHref('/compare', {
+    game: store.selectedSlug ?? undefined,
+    outcome: store.outcome,
+    t: Math.round(playback.currentSec),
+  }),
+)
+
 function resetAll(): void {
   filters.exitDrill()
   filters.resetVenues()
   filters.resetDepthControls()
-  playback.reset(store.meta?.n_seconds ?? 0)
+  playback.reset(store.meta?.n_seconds ?? 0, kickoffSec(store.meta))
   if (store.meta && store.outcome !== DEFAULT_OUTCOME) {
     void store.loadOutcome(DEFAULT_OUTCOME)
   }
@@ -47,7 +56,7 @@ function resetAll(): void {
       <header class="brand">
         <h1 class="app-title">{{ APP_TITLE }}</h1>
         <p class="tagline">{{ APP_TAGLINE }}</p>
-        <a href="/compare" class="compare-link">Compare venues →</a>
+        <a :href="compareHref" class="compare-link">Compare venues →</a>
       </header>
       <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
       <div class="rail-section">

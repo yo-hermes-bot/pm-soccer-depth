@@ -8,6 +8,7 @@ import {
   SPEEDS,
 } from '../../shared/constants'
 import { formatClock, getPhaseTimes as getSharedPhaseTimes } from '../../shared/compare'
+import { handlePlaybackSpaceKeydown } from '../../shared/playbackKeys'
 import type {
   TimelineMarker,
   TimelinePhaseBand,
@@ -35,7 +36,7 @@ const sharedPhases = computed(() => (meta.value ? getSharedPhaseTimes(meta.value
 watch(
   () => gameStore.meta?.game ?? null,
   () => {
-    playback.reset(gameStore.meta?.n_seconds ?? 0)
+    playback.reset(gameStore.meta?.n_seconds ?? 0, gameStore.startSec)
   },
   { immediate: true },
 )
@@ -168,6 +169,7 @@ const phaseMarkers = computed<TimelinePhaseMarker[]>(() => {
 function seekTo(tSec: number): void {
   playback.pause()
   playback.seek(tSec)
+  playback.syncTimeToUrl()
 }
 
 function onMarkerClick(marker: TimelineMarker): void {
@@ -187,18 +189,13 @@ function onSliderInput(sec: number): void {
   playback.scrub(sec)
 }
 
+function onSliderSeekEnd(sec: number): void {
+  playback.seek(sec)
+  playback.syncTimeToUrl()
+}
+
 function onKeydown(event: KeyboardEvent): void {
-  if (event.code !== 'Space' && event.key !== ' ') return
-  const target = event.target
-  if (target instanceof HTMLElement) {
-    if (target.isContentEditable) return
-    const tag = target.tagName
-    if (tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return
-    if (tag === 'INPUT' && (target as HTMLInputElement).type !== 'range') return
-  }
-  event.preventDefault()
-  if (event.repeat) return
-  playback.toggle()
+  handlePlaybackSpaceKeydown(event, () => playback.toggle())
 }
 
 onMounted(() => {
@@ -247,6 +244,7 @@ onBeforeUnmount(() => {
       :markers="markers"
       :phase-markers="phaseMarkers"
       @input="onSliderInput"
+      @seek-end="onSliderSeekEnd"
       @scrub-start="playback.pause()"
       @marker-click="onMarkerClick"
       @phase-seek="seekTo"

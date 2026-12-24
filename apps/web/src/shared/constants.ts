@@ -379,6 +379,9 @@ export const TABLE_CHART = {
 // Filters / defaults
 export const LOW_DATA_MIN_ACTIVE_SECONDS = 300
 export const DEFAULT_OUTCOME: Outcome = 'home'
+export const GAME_QUERY_PARAM = 'game'
+export const OUTCOME_QUERY_PARAM = 'outcome'
+export const TIME_QUERY_PARAM = 't'
 export const DRILL_HALF_WINDOW_MIN = 10
 export const DRILL_MEDIAN_BIN_CENTS = 1
 export const DRILL_COLORS = {
@@ -574,7 +577,6 @@ export const TABLE_COLUMN_TITLES = {
 
 // Comparison page defaults (spec 002)
 export const COMPARE_DEFAULT_GAME = 'liverpool-vs-tottenham'
-export const COMPARE_GAME_QUERY_PARAM = 'game'
 export const COMPARE_GAME_SELECT_LABELS = {
   heading: 'Game',
   listAria: 'Comparison games',
@@ -584,7 +586,6 @@ export const COMPARE_GAME_SELECT_LABELS = {
 export const COMPARE_DEFAULT_VENUE_A = 'polymarket'
 export const COMPARE_DEFAULT_VENUE_B = 'hyperliquid'
 export const COMPARE_OUTCOMES = ['home', 'draw', 'away'] as const
-export const COMPARE_START_SEC = 1800
 export const COMPARE_SPEEDS = [10, 50, 100, 300, 1000] as const
 export const COMPARE_DEFAULT_SPEED = 100
 export const COMPARE_ZOOM_OPTIONS = [600, 120, 30] as const
