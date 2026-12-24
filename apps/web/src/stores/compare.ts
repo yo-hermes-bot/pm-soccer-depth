@@ -14,7 +14,7 @@ import {
   type CompareDepthRange,
   type CompareDepthUnit,
 } from '../shared/constants'
-import { clamp, formatClock, getPhaseTimes, matchTitle, outcomeLabel } from '../shared/compare'
+import { clamp, formatClock, getPhaseTimes, outcomeLabel } from '../shared/compare'
 import {
   readRouteState,
   resolveRouteGame,
@@ -82,7 +82,6 @@ export const useCompareStore = defineStore('compare', () => {
   )
 
   const phases = computed(() => (meta.value ? getPhaseTimes(meta.value) : null))
-  const title = computed(() => (meta.value ? matchTitle(meta.value) : ''))
   const maxSec = computed(() => Math.max(0, (meta.value?.n_seconds ?? 1) - 1))
   const clockText = computed(() => formatClock(Math.round(currentSec.value), phases.value))
   const windowLabel = computed(
@@ -393,7 +392,6 @@ export const useCompareStore = defineStore('compare', () => {
     maxSec,
     clockText,
     windowLabel,
-    title,
     phases,
     venueMids,
     outcomeMids,

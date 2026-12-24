@@ -220,7 +220,7 @@ function onPhaseMarkerClick(marker: TimelinePhaseMarker, event: MouseEvent): voi
       </span>
     </div>
 
-    <div v-if="clippedStretches.length" class="score-lane">
+    <div class="score-lane">
       <div
         v-for="stretch in clippedStretches"
         :key="stretch.key"

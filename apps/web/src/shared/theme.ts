@@ -9,6 +9,7 @@ import {
   TIMELINE_LAYOUT,
   TIMELINE_PHASE_COLORS,
   TIMELINE_SLIDER,
+  TOP_BAR,
   TYPOGRAPHY,
   VENUE_LIST,
   WALK_CHART,
@@ -176,6 +177,14 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--timeline-slider-band-label-lane-height': TIMELINE_SLIDER.bandLabelLaneHeight,
     '--timeline-slider-score-lane-height': TIMELINE_SLIDER.scoreLaneHeight,
     '--timeline-slider-sticky-z-index': String(TIMELINE_SLIDER.stickyZIndex),
+
+    '--top-bar-height': TOP_BAR.height,
+    '--top-bar-padding-x': TOP_BAR.paddingX,
+    '--top-bar-padding-y': TOP_BAR.paddingY,
+    '--top-bar-gap': TOP_BAR.gap,
+    '--top-bar-game-max-width': TOP_BAR.gameMaxWidth,
+    '--top-bar-outcome-max-width': TOP_BAR.outcomeButtonMaxWidth,
+    '--top-bar-drill-lane-height': TOP_BAR.drillLaneHeight,
 
     '--timeline-max-height': TIMELINE_LAYOUT.maxHeight,
     '--timeline-minute-width': TIMELINE_LAYOUT.minuteWidth,

@@ -1,11 +1,25 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { LABELS } from '../../shared/constants'
-import { useGameStore } from '../../stores/game'
+import { LABELS } from './constants'
+import type { GameMeta, Outcome } from './types'
 
-const store = useGameStore()
+const props = withDefaults(
+  defineProps<{
+    meta: GameMeta | null
+    loadingMeta?: boolean
+    outcome?: Outcome
+    loadingBook?: boolean
+    bookRowCount?: number | null
+  }>(),
+  {
+    loadingMeta: false,
+    outcome: undefined,
+    loadingBook: false,
+    bookRowCount: null,
+  },
+)
 
-const meta = computed(() => store.meta)
+const meta = computed(() => props.meta)
 
 function formatUtcTime(iso: string): string {
   return `${new Date(iso).toISOString().slice(11, 19)} UTC`
@@ -18,7 +32,7 @@ function formatNumber(value: number): string {
 
 <template>
   <section class="match-meta">
-    <p v-if="store.loadingMeta" class="muted">{{ LABELS.matchMetaLoading }}</p>
+    <p v-if="loadingMeta" class="muted">{{ LABELS.matchMetaLoading }}</p>
     <p v-else-if="!meta" class="muted">{{ LABELS.matchMetaEmpty }}</p>
     <template v-else>
       <div class="teams">
@@ -44,11 +58,11 @@ function formatNumber(value: number): string {
           <dd>{{ meta.match_id }}</dd>
         </div>
       </dl>
-      <p v-if="store.loadingBook" class="book-status">
-        {{ LABELS.bookLoadingPrefix }} {{ store.outcome }} {{ LABELS.bookLoadingSuffix }}
+      <p v-if="outcome && loadingBook" class="book-status">
+        {{ LABELS.bookLoadingPrefix }} {{ outcome }} {{ LABELS.bookLoadingSuffix }}
       </p>
-      <p v-else-if="store.book" class="book-status">
-        {{ store.outcome }} {{ LABELS.bookLoadedSuffix }} · {{ formatNumber(store.book.rowCount) }}
+      <p v-else-if="outcome && bookRowCount != null" class="book-status">
+        {{ outcome }} {{ LABELS.bookLoadedSuffix }} · {{ formatNumber(bookRowCount) }}
         {{ LABELS.rowsSuffix }}
       </p>
     </template>

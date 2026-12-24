@@ -120,7 +120,7 @@ export function buildSnapshotSvg(
     .querySelectorAll(`script,${COMPARE_EXPORT_STYLE.snapshotRemoveSelector}`)
     .forEach((node) => node.remove())
 
-  const overrides = `:root{${snapshotThemeCss()}}body{margin:0;width:${width}px;height:${height}px}.compare-controls,.compare-events{position:static!important}.event-list{max-height:none!important}`
+  const overrides = `:root{${snapshotThemeCss()}}body{margin:0;width:${width}px;height:${height}px}.top-bar,.compare-events,.left-pane{position:static!important}.left-pane{max-height:none!important;overflow:visible!important}.event-list{max-height:none!important}`
   const serializer = new XMLSerializer()
   const style = document.createElement('style')
   style.textContent = `${css}\n${overrides}`

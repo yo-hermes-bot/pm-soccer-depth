@@ -11,7 +11,7 @@ import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
-import { getPhaseTimes } from '../playback/clock'
+import { getPartialPhaseTimes } from '../../shared/matchTimeline'
 import WalkChart from './WalkChart.vue'
 
 const gameStore = useGameStore()
@@ -77,7 +77,7 @@ const datasets = computed<WalkMetricData[]>(() => {
 })
 
 const halfTime = computed<{ start: number; end: number } | null>(() => {
-  const phases = getPhaseTimes(meta.value)
+  const phases = getPartialPhaseTimes(meta.value)
   if (
     phases.firstHalfEnd === null ||
     phases.secondHalfStart === null ||

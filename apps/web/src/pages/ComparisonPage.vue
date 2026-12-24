@@ -2,17 +2,31 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import {
   APP_TAGLINE,
+  APP_TITLE,
+  COMPARE_SPEEDS,
   COMPARE_TIMELINE_LABELS,
   COMPARE_VENUE_COLORS,
   FOOTER_NOTE,
+  LABELS,
+  PLAYBACK_COLORS,
 } from '../shared/constants'
-import { formatMid } from '../shared/compare'
-import { routeHref } from '../shared/urlState'
+import { formatClock, formatMid, getCompareEvents } from '../shared/compare'
+import {
+  buildMatchClock,
+  buildPhaseBands,
+  buildPhaseMarkers,
+  buildScoreStretches,
+  getGameOptions,
+  getRouteHrefs,
+} from '../shared/matchTimeline'
+import { handlePlaybackSpaceKeydown } from '../shared/playbackKeys'
+import type { TimelineMarker } from '../shared/timeline'
+import type { Outcome } from '../shared/types'
 import DropdownSelect from '../shared/DropdownSelect.vue'
+import MatchMeta from '../shared/MatchMeta.vue'
+import TopBar from '../shared/TopBar.vue'
 import { useCompareStore } from '../stores/compare'
-import CompareGameSelect from '../features/compare-game-select/CompareGameSelect.vue'
-import CompareTopbar from '../features/compare-topbar/CompareTopbar.vue'
-import CompareTimeline from '../features/compare-timeline/CompareTimeline.vue'
+import CompareTools from '../features/compare-tools/CompareTools.vue'
 import CompareEvents from '../features/compare-events/CompareEvents.vue'
 import CompareBooks from '../features/compare-books/CompareBooks.vue'
 import CompareHeatmap from '../features/compare-heatmap/CompareHeatmap.vue'
@@ -24,114 +38,238 @@ const venueOptions = computed<Array<{ value: string; label: string }>>(() =>
   store.venues.map((venue) => ({ value: venue.slug, label: venue.label })),
 )
 
-const depthHref = computed(() =>
-  routeHref('/', {
-    game: store.selectedSlug ?? undefined,
+const gameOptions = computed(() => getGameOptions(store.games))
+
+const hrefs = computed(() =>
+  getRouteHrefs({
+    game: store.selectedSlug,
     outcome: store.outcome,
-    t: Math.round(store.currentSec),
+    t: store.currentSec,
   }),
 )
+
+const outcomes = computed(() =>
+  store.outcomeMids.map((item) => ({
+    outcome: item.outcome,
+    label: item.label,
+    midText: store.loadingByOutcome[item.outcome]
+      ? 'Loading…'
+      : formatMid(item.mid),
+  })),
+)
+
+const speedOptions: Array<{ value: number; label: string }> = COMPARE_SPEEDS.map((value) => ({
+  value,
+  label: `${value}×`,
+}))
+
+const clockPeriod = computed(
+  () => buildMatchClock(store.meta, Math.round(store.currentSec)).period,
+)
+
+const bands = computed(() => buildPhaseBands(store.meta, store.maxSec))
+
+function isRedCard(type: string): boolean {
+  return /RED|SECOND_YELLOW/.test(type)
+}
+
+const markers = computed<TimelineMarker[]>(() => {
+  const meta = store.meta
+  if (!meta) return []
+  return getCompareEvents(meta, store.minorEvents).flatMap<TimelineMarker>((item) => {
+    if (item.icon === '•') return []
+    const t = item.event.t_sec
+    const type = item.event.type
+    const title = `${item.label} ${formatClock(Math.round(t), store.phases)}`
+    const key = `${item.index}-${type}`
+    if (type === 'GOAL') {
+      return [
+        {
+          key,
+          tSec: t,
+          shape: 'goal',
+          color: PLAYBACK_COLORS.goalMarker,
+          title,
+          ariaLabel: title,
+        },
+      ]
+    }
+    if (type === 'YELLOW_CARD' || isRedCard(type)) {
+      return [
+        {
+          key,
+          tSec: t,
+          shape: 'card',
+          color: isRedCard(type)
+            ? PLAYBACK_COLORS.redCardMarker
+            : PLAYBACK_COLORS.yellowCardMarker,
+          title,
+          ariaLabel: title,
+        },
+      ]
+    }
+    return [
+      {
+        key,
+        tSec: t,
+        shape: 'icon',
+        icon: item.icon,
+        title,
+        ariaLabel: title,
+      },
+    ]
+  })
+})
+
+const phaseMarkers = computed(() => buildPhaseMarkers(store.meta))
+
+const scoreStretches = computed(() => buildScoreStretches(store.meta))
+
+const playDisabled = computed(() => !store.meta || store.windowEnd <= store.windowStart)
 
 function onVenueChange(side: 'a' | 'b', slug: string): void {
   store.setVenue(side, slug)
 }
 
+function onGameChange(slug: string): void {
+  void store.selectGame(slug)
+}
+
+function onOutcomeChange(next: Outcome): void {
+  store.setOutcome(next)
+}
+
+function onSliderInput(sec: number): void {
+  store.seek(sec)
+}
+
+function onSliderSeekEnd(sec: number): void {
+  store.seek(sec)
+  if (!store.playing) store.syncTimeToUrl()
+}
+
+function onPhaseSeek(sec: number): void {
+  store.seek(sec)
+  if (!store.playing) store.syncTimeToUrl()
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  handlePlaybackSpaceKeydown(event, () => store.togglePlay())
+}
+
 onMounted(() => {
   void store.load()
+  window.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
   store.pause()
 })
 </script>
 
 <template>
   <main class="app-shell compare-shell">
-    <aside class="left-pane">
-      <header class="brand">
-        <span class="brand-kicker">Comparison</span>
-        <h1 class="app-title">{{ store.title || 'Comparison replay' }}</h1>
-        <p class="tagline">{{ APP_TAGLINE }}</p>
-        <a :href="depthHref" class="compare-link">← Match depth</a>
-      </header>
+    <TopBar
+      page="compare"
+      :depth-href="hrefs.depthHref"
+      :compare-href="hrefs.compareHref"
+      :game-options="gameOptions"
+      :game-value="store.selectedSlug"
+      :game-disabled="store.loadingIndex || store.loadingMeta"
+      :outcomes="outcomes"
+      :outcome="store.outcome"
+      :outcome-disabled="!store.meta"
+      :playing="store.playing"
+      :play-disabled="playDisabled"
+      :speed="store.speed"
+      :speed-options="speedOptions"
+      :clock-primary="store.clockText"
+      :clock-period="clockPeriod"
+      :slider-value="store.currentSec"
+      :slider-min="store.windowStart"
+      :slider-max="store.windowEnd"
+      :slider-disabled="playDisabled"
+      :slider-aria-label="LABELS.sliderAria"
+      :phase-bands="bands"
+      :markers="markers"
+      :phase-markers="phaseMarkers"
+      :score-stretches="scoreStretches"
+      @game-change="onGameChange"
+      @outcome-change="onOutcomeChange"
+      @toggle-play="store.togglePlay()"
+      @speed-change="store.setSpeed"
+      @slider-input="onSliderInput"
+      @slider-seek-end="onSliderSeekEnd"
+      @phase-seek="onPhaseSeek"
+    />
 
-      <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
+    <div class="shell-body">
+      <aside class="left-pane">
+        <header class="brand">
+          <h1 class="app-title">{{ APP_TITLE }}</h1>
+          <p class="tagline">{{ APP_TAGLINE }}</p>
+        </header>
 
-      <div class="rail-section">
-        <CompareGameSelect />
-      </div>
+        <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
 
-      <div class="rail-section">
-        <h2 class="section-title">Outcome</h2>
-        <div class="outcome-controls" role="group" aria-label="Outcome">
-          <button
-            v-for="item in store.outcomeMids"
-            :key="item.outcome"
-            type="button"
-            class="outcome-button"
-            :class="{ active: store.outcome === item.outcome }"
-            :data-outcome="item.outcome"
-            :aria-pressed="store.outcome === item.outcome"
-            @click="store.setOutcome(item.outcome)"
-          >
-            <span class="outcome-label">{{ item.label }}</span>
-            <span class="outcome-mid">
-              {{
-                store.loadingByOutcome[item.outcome] ? 'Loading…' : formatMid(item.mid)
-              }}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <div class="rail-section">
-        <h2 class="section-title">Venues</h2>
-        <div class="venue-controls">
-          <div class="venue-select">
-            <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.a }">A</span>
-            <DropdownSelect
-              class="venue-dropdown"
-              :modelValue="store.venueA"
-              :options="venueOptions"
-              :ariaLabel="COMPARE_TIMELINE_LABELS.venueA"
-              @update:modelValue="onVenueChange('a', $event)"
-            />
+        <div class="rail-section">
+          <h2 class="section-title">Venues</h2>
+          <div class="venue-controls">
+            <div class="venue-select">
+              <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.a }">A</span>
+              <DropdownSelect
+                class="venue-dropdown"
+                :modelValue="store.venueA"
+                :options="venueOptions"
+                :ariaLabel="COMPARE_TIMELINE_LABELS.venueA"
+                @update:modelValue="onVenueChange('a', $event)"
+              />
+            </div>
+            <div class="venue-select">
+              <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.b }">B</span>
+              <DropdownSelect
+                class="venue-dropdown"
+                :modelValue="store.venueB"
+                :options="venueOptions"
+                :ariaLabel="COMPARE_TIMELINE_LABELS.venueB"
+                @update:modelValue="onVenueChange('b', $event)"
+              />
+            </div>
           </div>
-          <div class="venue-select">
-            <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.b }">B</span>
-            <DropdownSelect
-              class="venue-dropdown"
-              :modelValue="store.venueB"
-              :options="venueOptions"
-              :ariaLabel="COMPARE_TIMELINE_LABELS.venueB"
-              @update:modelValue="onVenueChange('b', $event)"
-            />
-          </div>
         </div>
-      </div>
 
-      <div v-if="store.meta" class="rail-section">
-        <CompareEvents />
-      </div>
-    </aside>
+        <div v-if="store.meta" class="rail-section">
+          <CompareEvents />
+        </div>
 
-    <section class="right-pane">
-      <CompareTopbar />
+        <div class="rail-section">
+          <MatchMeta
+            :meta="store.meta"
+            :loading-meta="store.loadingMeta"
+            :outcome="store.outcome"
+            :loading-book="store.loadingByOutcome[store.outcome]"
+            :book-row-count="store.currentFrame?.rowCount ?? null"
+          />
+        </div>
+      </aside>
 
-      <section
-        v-if="store.loadingIndex || store.loadingMeta || store.loadingOutcomes"
-        class="compare-loading"
-      >
-        <p>Loading match data…</p>
+      <section class="right-pane">
+        <section
+          v-if="store.loadingIndex || store.loadingMeta || store.loadingOutcomes"
+          class="compare-loading"
+        >
+          <p>Loading match data…</p>
+        </section>
+
+        <template v-else-if="store.meta">
+          <CompareTools />
+          <CompareBooks />
+          <CompareHeatmap />
+          <CompareCharts />
+        </template>
       </section>
-
-      <template v-else-if="store.meta">
-        <CompareTimeline />
-        <CompareBooks />
-        <CompareHeatmap />
-        <CompareCharts />
-      </template>
-    </section>
+    </div>
 
     <footer class="notes-band">
       <span class="notes-static">{{ FOOTER_NOTE }}</span>
@@ -147,78 +285,12 @@ onBeforeUnmount(() => {
   --timeline-phase-second-half: var(--color-ask);
 }
 
-.brand-kicker {
-  font-family: var(--font-mono);
-  font-size: var(--font-xs);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
 .section-title {
   margin: 0 0 var(--space-sm);
   font-family: var(--font-family);
   font-size: var(--font-md);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-normal);
-  color: var(--color-text);
-}
-
-.outcome-controls {
-  display: flex;
-  flex-direction: column;
-  border-top: var(--border-width) solid var(--color-hairline);
-}
-
-.outcome-button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  width: 100%;
-  padding: var(--space-sm);
-  border: none;
-  border-bottom: var(--border-width) solid var(--color-hairline);
-  border-left: var(--accent-bar-width) solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text);
-  font-family: var(--font-family);
-  font-size: var(--font-base);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-fast) ease,
-    border-color var(--motion-fast) ease;
-}
-
-.outcome-button:last-child {
-  border-bottom: none;
-}
-
-.outcome-button:hover {
-  background: var(--tint-row-hover);
-}
-
-.outcome-button.active {
-  border-left-color: var(--color-accent);
-  background: var(--tint-active-row);
-}
-
-.outcome-label {
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-snug);
-}
-
-.outcome-mid {
-  font-family: var(--font-mono);
-  font-size: var(--font-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
-
-.outcome-button.active .outcome-mid {
   color: var(--color-text);
 }
 

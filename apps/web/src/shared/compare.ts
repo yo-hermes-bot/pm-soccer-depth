@@ -57,10 +57,6 @@ export function formatClock(sec: number, phases: PhaseTimes | null): string {
   return `FT+${formatMinuteSeconds(sec - fullTime)}`
 }
 
-export function matchTitle(meta: GameMeta): string {
-  return `${meta.home_team} ${meta.final_score.home}–${meta.final_score.away} ${meta.away_team}`
-}
-
 export function outcomeLabel(meta: GameMeta, outcome: Outcome): string {
   if (outcome === 'home') return meta.home_team
   if (outcome === 'away') return meta.away_team

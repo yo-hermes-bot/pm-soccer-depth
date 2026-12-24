@@ -198,6 +198,26 @@ export const MOTION = {
   reduced: '0.01ms',
 } as const
 
+// Shared top bar (spec 007 T2). Height = row 1 (padding + control) + row 2
+// (padding + slider lanes 18+16+20+14+15) + bottom border, at desktop widths.
+export const TOP_BAR = {
+  height: '148px',
+  paddingX: SPACING.lg,
+  paddingY: SPACING.sm,
+  gap: SPACING.md,
+  gameMaxWidth: '20rem',
+  outcomeButtonMaxWidth: '12rem',
+  drillLaneHeight: '1.375rem',
+} as const
+
+export const TOP_BAR_LABELS = {
+  depthPage: 'Match depth',
+  comparePage: 'Compare',
+  pageAria: 'Page',
+  gameAria: 'Game',
+  outcomeAria: 'Outcome',
+} as const
+
 // Playback
 export const SPEEDS = [10, 50, 100, 300, 1000]
 export const DEFAULT_SPEED = 100
@@ -389,19 +409,6 @@ export const DRILL_COLORS = {
   chipBackground: 'var(--tint-chip)',
 } as const
 
-// Outcome toggle
-export const OUTCOME_TOGGLE = {
-  activeBorder: DRILL_COLORS.chipBorder,
-  activeBackground: DRILL_COLORS.chipBackground,
-  activeTextColor: THEME_COLORS.textStrong,
-  containerBorder: THEME_COLORS.border,
-  containerBackground: THEME_COLORS.background,
-  dividerColor: THEME_COLORS.border,
-  buttonMaxWidth: '9rem',
-  disabledOpacity: 0.4,
-  loadingLabel: 'Loading…',
-} as const
-
 // Warnings
 export const WARNINGS = {
   heading: 'Warnings',
@@ -495,9 +502,6 @@ export const VENUE_LIST = {
 
 // Shared UI labels (sentence case)
 export const LABELS = {
-  gamesHeading: 'Games',
-  gamesLoading: 'Loading games…',
-  gamesEmpty: 'No processed games found.',
   matchMetaLoading: 'Loading match metadata…',
   matchMetaEmpty: 'Select a game to view match details.',
   matchDate: 'Date',
@@ -577,12 +581,6 @@ export const TABLE_COLUMN_TITLES = {
 
 // Comparison page defaults (spec 002)
 export const COMPARE_DEFAULT_GAME = 'liverpool-vs-tottenham'
-export const COMPARE_GAME_SELECT_LABELS = {
-  heading: 'Game',
-  listAria: 'Comparison games',
-  loading: 'Loading games…',
-  empty: 'No processed games found.',
-} as const
 export const COMPARE_DEFAULT_VENUE_A = 'polymarket'
 export const COMPARE_DEFAULT_VENUE_B = 'hyperliquid'
 export const COMPARE_OUTCOMES = ['home', 'draw', 'away'] as const
@@ -614,9 +612,6 @@ export const COMPARE_TIMELINE_COLORS = {
 
 export const COMPARE_TIMELINE_LABELS = {
   window: 'Window',
-  playAria: 'Play',
-  pauseAria: 'Pause',
-  speedAria: 'Speed',
   venueA: 'Venue A',
   venueB: 'Venue B',
   zoomAria: 'Event zoom',
