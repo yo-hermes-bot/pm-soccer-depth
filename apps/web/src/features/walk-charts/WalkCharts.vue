@@ -11,7 +11,7 @@ import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
-import { getPartialPhaseTimes } from '../../shared/matchTimeline'
+import { getPhaseTimes } from '../../shared/compare'
 import WalkChart from './WalkChart.vue'
 
 const gameStore = useGameStore()
@@ -41,12 +41,13 @@ const currentT = computed(() => {
   return Math.min(Math.max(0, playback.sliderValue), total - 1)
 })
 
-const windowStartMs = computed<number | null>(() => {
-  const start = meta.value?.window_start
-  if (!start) return null
-  const parsed = Date.parse(start)
-  return Number.isFinite(parsed) ? parsed : null
-})
+const phases = computed(() => (meta.value ? getPhaseTimes(meta.value) : null))
+
+const goalTimes = computed(() =>
+  (meta.value?.events ?? [])
+    .filter((event) => event.type === 'GOAL')
+    .map((event) => event.t_sec),
+)
 
 const venueRefs = computed<WalkVenueRef[]>(() => {
   const refs: WalkVenueRef[] = visibleVenues.value.map((venue) => ({
@@ -74,18 +75,6 @@ const datasets = computed<WalkMetricData[]>(() => {
   const total = nSeconds.value
   if (!index || total <= 0) return []
   return buildWalkDatasets(total, venueRefs.value, (venueIndex, t) => index.rowAt(venueIndex, t))
-})
-
-const halfTime = computed<{ start: number; end: number } | null>(() => {
-  const phases = getPartialPhaseTimes(meta.value)
-  if (
-    phases.firstHalfEnd === null ||
-    phases.secondHalfStart === null ||
-    phases.secondHalfStart <= phases.firstHalfEnd
-  ) {
-    return null
-  }
-  return { start: phases.firstHalfEnd, end: phases.secondHalfStart }
 })
 
 const leftColumn = computed(() =>
@@ -125,8 +114,8 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
         :n-seconds="nSeconds"
         :range-start="playback.rangeStart"
         :range-end="playback.rangeEnd"
-        :window-start-ms="windowStartMs"
-        :half-time="halfTime"
+        :phases="phases"
+        :goal-times="goalTimes"
       />
     </div>
   </section>

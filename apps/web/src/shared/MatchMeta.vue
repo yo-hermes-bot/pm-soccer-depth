@@ -10,12 +10,14 @@ const props = withDefaults(
     outcome?: Outcome
     loadingBook?: boolean
     bookRowCount?: number | null
+    currentSec?: number | null
   }>(),
   {
     loadingMeta: false,
     outcome: undefined,
     loadingBook: false,
     bookRowCount: null,
+    currentSec: null,
   },
 )
 
@@ -28,6 +30,15 @@ function formatUtcTime(iso: string): string {
 function formatNumber(value: number): string {
   return value.toLocaleString('en-US')
 }
+
+const utcNow = computed<string | null>(() => {
+  const current = props.currentSec
+  const start = meta.value?.window_start
+  if (current == null || !start) return null
+  const ms = Date.parse(start)
+  if (!Number.isFinite(ms)) return null
+  return formatUtcTime(new Date(ms + Math.round(current) * 1000).toISOString())
+})
 </script>
 
 <template>
@@ -52,6 +63,10 @@ function formatNumber(value: number): string {
         <div>
           <dt>{{ LABELS.matchFullTime }}</dt>
           <dd>{{ formatUtcTime(meta.fulltime) }}</dd>
+        </div>
+        <div v-if="utcNow">
+          <dt>{{ LABELS.matchUtcNow }}</dt>
+          <dd>{{ utcNow }}</dd>
         </div>
         <div>
           <dt>{{ LABELS.matchId }}</dt>

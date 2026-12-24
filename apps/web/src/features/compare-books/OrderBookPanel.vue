@@ -226,7 +226,7 @@ const caption = computed(() => {
             :y2="plotBottom"
             class="axis-line"
           />
-          <g v-for="tick in xTicks" :key="`xt-${tick}`">
+          <g v-for="(tick, tickIndex) in xTicks" :key="`xt-${tick}`">
             <line
               :x1="xScale(tick)"
               :x2="xScale(tick)"
@@ -237,7 +237,9 @@ const caption = computed(() => {
             <text
               :x="xScale(tick)"
               :y="plotBottom + 14"
-              text-anchor="middle"
+              :text-anchor="
+                tickIndex === 0 ? 'start' : tickIndex === xTicks.length - 1 ? 'end' : 'middle'
+              "
             >
               {{ formatPriceTick(tick) }}
             </text>

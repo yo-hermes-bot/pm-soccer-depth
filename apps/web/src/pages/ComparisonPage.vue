@@ -256,6 +256,7 @@ onBeforeUnmount(() => {
             :outcome="store.outcome"
             :loading-book="store.loadingByOutcome[store.outcome]"
             :book-row-count="store.currentFrame?.rowCount ?? null"
+            :current-sec="store.currentSec"
           />
         </div>
       </aside>

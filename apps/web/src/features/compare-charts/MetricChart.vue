@@ -5,6 +5,7 @@ import { line } from 'd3-shape'
 import {
   COMPARE_CHART,
   COMPARE_CHART_LABELS,
+  HALFTIME_SHADE,
   THEME_COLORS,
   VENUE_COLORS,
 } from '../../shared/constants'
@@ -120,6 +121,22 @@ const goalLines = computed(() =>
     .filter((t) => t >= props.windowStart && t <= props.windowEnd)
     .map((t) => ({ t, x: xScale.value(t) })),
 )
+
+const halfTimeRect = computed(() => {
+  const phases = store.phases as PhaseTimes | null
+  if (!phases) return null
+  const start = Math.max(props.windowStart, phases.halfTime)
+  const end = Math.min(props.windowEnd, phases.secondHalf)
+  if (end <= start) return null
+  const x = xScale.value(start)
+  return { x, width: Math.max(0, xScale.value(end) - x) }
+})
+
+const drawOrder = computed(() => {
+  const indices = props.rowDef.series.map((_, index) => index)
+  const isSlip = props.rowDef.key === 'buySlippage' || props.rowDef.key === 'sellSlippage'
+  return isSlip ? [...indices].reverse() : indices
+})
 
 const currentSec = computed(() => store.currentSec)
 const insideWindow = computed(
@@ -245,6 +262,17 @@ function tickLabel(sec: number): string {
           </clipPath>
         </defs>
 
+        <rect
+          v-if="halfTimeRect"
+          :x="halfTimeRect.x"
+          :y="top"
+          :width="halfTimeRect.width"
+          :height="plotBottom - top"
+          :fill="HALFTIME_SHADE.color"
+          :fill-opacity="HALFTIME_SHADE.opacity"
+          pointer-events="none"
+        />
+
         <g class="grid">
           <line
             v-for="tick in yTicks"
@@ -268,18 +296,18 @@ function tickLabel(sec: number): string {
         />
 
         <path
-          v-for="(path, index) in paths"
+          v-for="index in drawOrder"
           :key="`ctx-${index}`"
-          :d="path"
+          :d="paths[index]"
           fill="none"
           stroke="var(--color-muted)"
           :stroke-opacity="COMPARE_CHART.contextOpacity"
         />
 
         <path
-          v-for="(path, index) in paths"
+          v-for="index in drawOrder"
           :key="`line-${index}`"
-          :d="path"
+          :d="paths[index]"
           fill="none"
           :stroke="resolvedSeries[index]?.lineColor"
           :stroke-width="resolvedSeries[index]?.strokeWidth ?? COMPARE_CHART.lineWidth"
@@ -327,13 +355,13 @@ function tickLabel(sec: number): string {
         />
 
         <circle
-          v-for="dot in dots"
-          :key="`dot-${dot.key}`"
-          :cx="dot.cx"
-          :cy="dot.cy"
+          v-for="index in drawOrder"
+          :key="`dot-${dots[index].key}`"
+          :cx="dots[index].cx"
+          :cy="dots[index].cy"
           :r="COMPARE_CHART.headRadius"
-          :style="{ fill: dot.color }"
-          :display="dot.visible ? undefined : 'none'"
+          :style="{ fill: dots[index].color }"
+          :display="dots[index].visible ? undefined : 'none'"
         />
 
         <g class="axis">
@@ -344,7 +372,7 @@ function tickLabel(sec: number): string {
             :y2="plotBottom"
             class="axis-line"
           />
-          <g v-for="tick in xTicks" :key="`xt-${tick}`">
+          <g v-for="(tick, tickIndex) in xTicks" :key="`xt-${tick}`">
             <line
               :x1="xScale(tick)"
               :x2="xScale(tick)"
@@ -355,7 +383,9 @@ function tickLabel(sec: number): string {
             <text
               :x="xScale(tick)"
               :y="plotBottom + 14"
-              text-anchor="middle"
+              :text-anchor="
+                tickIndex === 0 ? 'start' : tickIndex === xTicks.length - 1 ? 'end' : 'middle'
+              "
             >
               {{ tickLabel(tick) }}
             </text>

@@ -12,6 +12,12 @@ import HeatmapPanel from './HeatmapPanel.vue'
 
 const store = useCompareStore()
 
+const goalTimes = computed(() =>
+  (store.meta?.events ?? [])
+    .filter((event) => event.type === 'GOAL')
+    .map((event) => event.t_sec),
+)
+
 const panels = computed<CompareHeatmapVenueData[]>(() => {
   const frame = store.currentFrame
   if (!frame) return []
@@ -42,7 +48,12 @@ const panels = computed<CompareHeatmapVenueData[]>(() => {
 <template>
   <section class="compare-heatmap" aria-label="Liquidity heatmaps">
     <div v-if="panels.length > 0" class="heatmap-grid">
-      <HeatmapPanel v-for="panel in panels" :key="panel.key" :panel="panel" />
+      <HeatmapPanel
+        v-for="panel in panels"
+        :key="panel.key"
+        :panel="panel"
+        :goal-times="goalTimes"
+      />
       <div class="ab-divider" aria-hidden="true" />
     </div>
     <p v-else class="heatmap-empty">{{ COMPARE_HEATMAP_LABELS.empty }}</p>

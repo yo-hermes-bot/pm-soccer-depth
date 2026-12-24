@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { COMPARE_HEATMAP, COMPARE_HEATMAP_LABELS, THEME_PALETTES } from '../../shared/constants'
+import {
+  COMPARE_HEATMAP,
+  COMPARE_HEATMAP_LABELS,
+  HALFTIME_SHADE,
+  THEME_PALETTES,
+} from '../../shared/constants'
 import { clamp } from '../../shared/compare'
 import {
   compareHeatmapLabels,
@@ -10,6 +15,7 @@ import { useCompareStore } from '../../stores/compare'
 
 const props = defineProps<{
   panel: CompareHeatmapVenueData
+  goalTimes: number[]
 }>()
 
 const store = useCompareStore()
@@ -26,6 +32,28 @@ const currentPct = computed(() => {
 })
 const currentInside = computed(
   () => store.currentSec >= store.windowStart && store.currentSec <= store.windowEnd,
+)
+
+function pctAt(t: number): number {
+  const span = store.windowEnd - store.windowStart
+  if (span <= 0) return 0
+  return clamp(((t - store.windowStart) / span) * 100, 0, 100)
+}
+
+const halfTimeSpan = computed<{ left: number; width: number } | null>(() => {
+  const phases = store.phases
+  if (!phases) return null
+  const start = Math.max(store.windowStart, phases.halfTime)
+  const end = Math.min(store.windowEnd, phases.secondHalf)
+  if (end <= start) return null
+  const left = pctAt(start)
+  return { left, width: Math.max(0, pctAt(end) - left) }
+})
+
+const goalPcts = computed(() =>
+  props.goalTimes
+    .filter((t) => t >= store.windowStart && t <= store.windowEnd)
+    .map((t) => ({ t, pct: pctAt(t) })),
 )
 
 function cssColor(canvas: HTMLCanvasElement, name: string, fallback: string): string {
@@ -115,6 +143,22 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
           :aria-label="`${panel.label} ${COMPARE_HEATMAP_LABELS.canvasAria}`"
         />
         <div
+          v-if="halfTimeSpan"
+          class="heatmap-halftime"
+          :style="{
+            left: `${halfTimeSpan.left}%`,
+            width: `${halfTimeSpan.width}%`,
+            background: HALFTIME_SHADE.color,
+            opacity: HALFTIME_SHADE.opacity,
+          }"
+        />
+        <div
+          v-for="goal in goalPcts"
+          :key="`goal-${goal.t}`"
+          class="heatmap-goal"
+          :style="{ left: `${goal.pct}%` }"
+        />
+        <div
           class="heatmap-current"
           :style="{ left: `${currentPct}%` }"
           :hidden="!currentInside"
@@ -180,6 +224,26 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
   display: block;
   width: 100%;
   height: v-bind('`${COMPARE_HEATMAP.height}px`');
+}
+
+.heatmap-halftime {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.heatmap-goal {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--hairline-width);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-muted) 0 2px,
+    transparent 2px 5px
+  );
+  pointer-events: none;
 }
 
 .heatmap-current {

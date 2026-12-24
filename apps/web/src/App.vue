@@ -280,6 +280,7 @@ onBeforeUnmount(() => {
             :outcome="store.outcome"
             :loading-book="store.loadingBook"
             :book-row-count="store.book?.rowCount ?? null"
+            :current-sec="playback.currentSec"
           />
         </div>
         <div class="rail-section rail-actions">
