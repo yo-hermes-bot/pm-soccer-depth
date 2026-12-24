@@ -116,7 +116,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - Human verifier: compare before/after screenshots; every number and chart is still there.
   - Issue: #59 · Commit: 711a24f
 
-- [ ] **T4 – One colour, one meaning.**
+- [x] **T4 – One colour, one meaning.**
   - Teal and red mean bid and ask only. See the colour table below.
   - Accent (focus ring, play hover, selected, clock bubble, slider fill, checkbox) becomes
     neutral, based on the text colour.
@@ -135,7 +135,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - Text on tints and all venue colours used as text meet 4.5:1; graphic lines meet 3:1.
   - Human verifier: no teal or red outside bids, asks, card markers and errors. Hyperliquid
     has the same colour on both routes, light and dark.
-  - Issue: #60 · Commit:
+  - Issue: #60 · Commit: 46497d2
 
 - [ ] **T5 – One time axis and readable scales.**
   - `/` metric charts use match time ticks through the same helper as `/compare`. UTC of
