@@ -189,7 +189,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     with the same five metrics, two books and two heatmaps.
   - Issue: #63 · Commit: 05ce630
 
-- [ ] **T8 – Mobile.**
+- [x] **T8 – Mobile.**
   - At 900px and below the rail is a drawer opened by a `Venues and events` button. Closed
     by default. Native `dialog` behaviour: focus moves in, Escape closes, focus returns.
     There is one instance of the rail content, not a duplicate.
@@ -201,7 +201,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     columns left about 75px per plot.) Time labels never overlap and no readout is cut off.
   - Human verifier: at 390×844 the first chart starts within the first screen on both
     routes; the drawer works by touch and keyboard.
-  - Issue: #64 · Commit:
+  - Issue: #64 · Commit: cd7494a
 
 - [ ] **T9 – Verification and docs.**
   - Check every human verifier above on both games, light and dark, 1440, 900 and 390.
