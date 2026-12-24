@@ -74,7 +74,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     link to `/compare`: same game, outcome and time. Reload keeps them. Space works on both.
   - Issue: #57 · Commit: 036df8f
 
-- [ ] **T2 – One shared sticky top bar.**
+- [x] **T2 – One shared sticky top bar.**
   - New shared component used by both routes. It is presentational: props in, events out;
     each page wires its own store.
   - Row 1: page switch (`Match depth`, `Compare`, current page marked with `aria-current`),
@@ -94,7 +94,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     snapshot overrides if they target removed classes.
   - Human verifier: switching pages leaves the bar in the same place with the same game,
     outcome and time. Scroll to the bottom of either page: play and scrub still reachable.
-  - Issue: #58 · Commit:
+  - Issue: #58 · Commit: 317fcff
 
 - [ ] **T3 – Fewer lines, quieter chrome.**
   - Remove: borders between rail sections; borders between rows in game, venue and event
