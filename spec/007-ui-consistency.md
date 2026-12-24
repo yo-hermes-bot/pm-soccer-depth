@@ -1,6 +1,6 @@
 # 007 – UI consistency and calmer layout
 
-- Status: in progress – 2026-12-24 (branch `spec/007-ui-consistency`, stacked on `spec/001-soccer-depth-visualizer-v2`)
+- Status: complete, awaiting human review – 2026-12-24 (branch `spec/007-ui-consistency`, stacked on `spec/001-soccer-depth-visualizer-v2`)
 - Owner: human
 - Executor: orchestrator (`venice/claude-opus-5-6`) with one fresh subagent per task (`openrouter/meta/muse-ember-1.1`)
 - Zero code in this spec – pseudo code only.
@@ -203,7 +203,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     routes; the drawer works by touch and keyboard.
   - Issue: #64 · Commit: cd7494a
 
-- [ ] **T9 – Verification and docs.**
+- [x] **T9 – Verification and docs.**
   - Check every human verifier above on both games, light and dark, 1440, 900 and 390.
     Fix defects found. Known from review, all at 390px: outcome labels are not vertically
     centred in their buttons; Depth range and Depth unit should share one row; when time
@@ -214,7 +214,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - Update README (routes, query params, shortcuts, spec and ADR links) and the ADR
     verification section with measured results.
   - Human verifier: README is accurate; ADR lists evidence.
-  - Issue: #65 · Commit:
+  - Issue: #65 · Commit: a92946b
 
 ## Key constants
 
