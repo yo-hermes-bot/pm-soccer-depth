@@ -58,7 +58,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
 
 ## TODO list
 
-- [ ] **T1 – Shared state in the URL, kick-off start, keyboard.** Function only, no restyle.
+- [x] **T1 – Shared state in the URL, kick-off start, keyboard.** Function only, no restyle.
   - Both routes read and write the query params `game`, `outcome`, `t` (whole second).
     Invalid values fall back to defaults. Other params are preserved.
   - `game` and `outcome` update immediately. `t` updates when paused, on seek end and
@@ -72,7 +72,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     rules (ignored in text fields, selects, buttons; ignored on key repeat).
   - Human verifier: open `/?game=liverpool-vs-tottenham&outcome=away&t=4000`, follow the
     link to `/compare`: same game, outcome and time. Reload keeps them. Space works on both.
-  - Issue: #57 · Commit:
+  - Issue: #57 · Commit: 036df8f
 
 - [ ] **T2 – One shared sticky top bar.**
   - New shared component used by both routes. It is presentational: props in, events out;
