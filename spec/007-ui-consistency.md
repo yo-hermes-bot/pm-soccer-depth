@@ -196,8 +196,9 @@ Match details     [ charts: shared time axis, shared crosshair ]
   - The sticky part on mobile is play, clock and timeline only, 130px or less. Page switch,
     game and outcome scroll away above it.
   - Touch targets are 40px or more for play, drawer, outcome and dropdown controls.
-  - `/compare` below 767px keeps venue A and B charts of one metric next to each other in
-    order, each labelled with its venue.
+  - Below 767px metric charts on both routes are one full-width column. `/compare` orders
+    them A then B per metric, each labelled with its venue. (Clarified in review: two
+    columns left about 75px per plot.) Time labels never overlap and no readout is cut off.
   - Human verifier: at 390×844 the first chart starts within the first screen on both
     routes; the drawer works by touch and keyboard.
   - Issue: #64 · Commit:
