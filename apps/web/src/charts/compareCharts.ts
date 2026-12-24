@@ -397,28 +397,52 @@ export function getCompareTimeTicks(
   add(secondHalf, fullTime, secondHalf - 2700)
   add(fullTime, lastSecond + 1, fullTime)
   const x = (s: number) => plotLeft + ((s - start) / span) * plotWidth
-  let last = -99
-  const spaced = ticks.filter((s) => {
-    if (s < start || s > end) return false
-    if (x(s) - last <= COMPARE_CHART.tickMinGap) return false
-    last = x(s)
-    return true
-  })
+  // Kick-off (`0:00`) and half-time (`HT`) win collisions over neighbouring
+  // ticks such as `KO−30:00`, even when they come later in time.
+  const priority = (s: number): number => {
+    const label = compareAxisTickLabel(s, phases)
+    if (label === '0:00') return 0
+    if (label === 'HT') return 1
+    return 2
+  }
+  const byPriority = ticks
+    .filter((s) => s >= start && s <= end)
+    .sort((a, b) => priority(a) - priority(b) || a - b)
+  const spacedByPriority: number[] = []
+  for (const s of byPriority) {
+    if (
+      spacedByPriority.every(
+        (kept) => Math.abs(x(s) - x(kept)) > COMPARE_CHART.tickMinGap,
+      )
+    ) {
+      spacedByPriority.push(s)
+    }
+  }
+  const spaced = [...spacedByPriority].sort((a, b) => a - b)
   // Drop labels whose rendered text would collide. Renderers anchor the
   // first tick `start`, the last `end` and the rest `middle`.
-  let keptEnd = -Infinity
-  let keptCount = 0
-  return spaced.filter((s, index) => {
+  const interval = (s: number): { left: number; right: number } => {
     const width = compareAxisTickLabel(s, phases).length * COMPARE_CHART.tickLabelCharPx
     const cx = x(s)
-    const isLast = index === spaced.length - 1
-    const left = keptCount === 0 ? cx : isLast ? cx - width : cx - width / 2
-    const right = keptCount === 0 ? cx + width : isLast ? cx : cx + width / 2
-    if (left < keptEnd + COMPARE_CHART.tickLabelGapPx) return false
-    keptEnd = right
-    keptCount += 1
-    return true
-  })
+    if (s === spaced[0]) return { left: cx, right: cx + width }
+    if (s === spaced[spaced.length - 1]) return { left: cx - width, right: cx }
+    return { left: cx - width / 2, right: cx + width / 2 }
+  }
+  const kept: Array<{ left: number; right: number }> = []
+  const keptTicks: number[] = []
+  for (const s of byPriority) {
+    if (!spaced.includes(s)) continue
+    const { left, right } = interval(s)
+    const collides = kept.some(
+      (other) =>
+        left < other.right + COMPARE_CHART.tickLabelGapPx &&
+        right > other.left - COMPARE_CHART.tickLabelGapPx,
+    )
+    if (collides) continue
+    kept.push({ left, right })
+    keptTicks.push(s)
+  }
+  return keptTicks.sort((a, b) => a - b)
 }
 
 export function formatCompareValue(

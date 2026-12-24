@@ -795,7 +795,7 @@ export const COMPARE_EXPORT = {
   bitrate: 6_000_000,
   codec: 'avc1.640033',
   keyFrameInterval: 30,
-  filenameBase: 'liverpool-spurs-replay',
+  filenameBase: 'compare-replay',
   mimeType: 'video/mp4',
 } as const
 export const COMPARE_EXPORT_LABELS = {

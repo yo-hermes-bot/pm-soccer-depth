@@ -108,7 +108,7 @@ function onHeatmapFullChange(event: Event): void {
         />
         <span>{{ COMPARE_BOOKS_LABELS.ladderToggle }}</span>
       </label>
-      <div class="book-control">
+      <div class="book-control depth-control">
         <span>{{ COMPARE_BOOKS_LABELS.depthRange }}</span>
         <DropdownSelect
           :modelValue="store.depthRange"
@@ -118,7 +118,7 @@ function onHeatmapFullChange(event: Event): void {
           @update:modelValue="store.depthRange = $event"
         />
       </div>
-      <div class="book-control">
+      <div class="book-control depth-control">
         <span>{{ COMPARE_BOOKS_LABELS.depthUnit }}</span>
         <DropdownSelect
           :modelValue="store.depthUnit"
@@ -197,6 +197,15 @@ function onHeatmapFullChange(event: Event): void {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-2xs);
+  }
+
+  .depth-control {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .depth-control :deep(.dropdown) {
+    width: 100%;
   }
 
   .book-grid {

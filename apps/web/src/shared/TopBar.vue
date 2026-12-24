@@ -535,6 +535,7 @@ onBeforeUnmount(() => {
 
   .outcome-button {
     flex: 1 1 0;
+    align-items: center;
     justify-content: center;
     min-height: var(--touch-target-size);
   }
