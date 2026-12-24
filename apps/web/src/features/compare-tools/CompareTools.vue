@@ -74,7 +74,11 @@ const zoomOptions: Array<{ value: number; label: string }> = COMPARE_ZOOM_OPTION
 
 @media (max-width: 767px) {
   .compare-tools {
-    gap: var(--space-xs);
+    gap: var(--space-sm);
+  }
+
+  .compare-window {
+    flex-basis: 100%;
   }
 }
 </style>

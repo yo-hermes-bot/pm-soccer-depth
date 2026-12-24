@@ -533,4 +533,18 @@ onBeforeUnmount(() => {
 .dropdown-menu--up.dropdown-menu-leave-to {
   transform: translateY(3px) scale(0.98);
 }
+
+@media (max-width: 900px) {
+  .dropdown-trigger {
+    height: var(--touch-target-size);
+  }
+
+  .dropdown--sm .dropdown-trigger {
+    height: var(--touch-target-size);
+  }
+
+  .dropdown-option {
+    min-height: var(--touch-target-size);
+  }
+}
 </style>

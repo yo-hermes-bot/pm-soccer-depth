@@ -42,19 +42,6 @@ body {
   flex: 1;
 }
 
-.left-pane {
-  position: sticky;
-  top: var(--top-bar-height);
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - var(--top-bar-height));
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
-  background: var(--color-rail);
-}
-
 .brand {
   display: flex;
   flex-direction: column;
@@ -278,10 +265,8 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .left-pane {
-    position: static;
-    max-height: none;
-    overflow: visible;
+  .right-pane section[id] {
+    scroll-margin-top: var(--top-bar-mobile-sticky-height);
   }
 
   .notes-static {

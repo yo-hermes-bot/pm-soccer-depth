@@ -132,6 +132,10 @@ function onSaveClick(): void {
   color: var(--color-muted);
 }
 
+.export-message:empty {
+  display: none;
+}
+
 .export-button {
   height: var(--control-height);
   padding: 0 var(--space-sm);

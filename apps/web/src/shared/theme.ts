@@ -132,6 +132,7 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--border-width': LAYOUT.borderWidth,
     '--hairline-width': LAYOUT.hairlineWidth,
     '--control-height': LAYOUT.controlHeight,
+    '--touch-target-size': LAYOUT.touchTargetSize,
     '--play-button-size': LAYOUT.playButtonSize,
     '--swatch-size': LAYOUT.swatchSize,
     '--swatch-border-width': LAYOUT.swatchBorderWidth,
@@ -165,6 +166,7 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--timeline-slider-sticky-z-index': String(TIMELINE_SLIDER.stickyZIndex),
 
     '--top-bar-height': TOP_BAR.height,
+    '--top-bar-mobile-sticky-height': TOP_BAR.mobileStickyHeight,
     '--top-bar-padding-x': TOP_BAR.paddingX,
     '--top-bar-padding-y': TOP_BAR.paddingY,
     '--top-bar-gap': TOP_BAR.gap,

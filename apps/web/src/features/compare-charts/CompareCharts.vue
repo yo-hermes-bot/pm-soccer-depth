@@ -11,10 +11,12 @@ import {
   type CompareChartSample,
   type CompareRowAt,
 } from '../../charts/compareCharts'
+import { useMediaQuery } from '../../shared/useMediaQuery'
 import { useCompareStore } from '../../stores/compare'
 import MetricChart from './MetricChart.vue'
 
 const store = useCompareStore()
+const stacked = useMediaQuery('(max-width: 767px)')
 
 interface VenueChartData {
   key: 'a' | 'b'
@@ -151,7 +153,9 @@ const goalTimes = computed(() =>
           :window-end="store.windowEnd"
           :goal-times="goalTimes"
           :ref-value="venue.refValue"
-          :show-time-labels="groupIndex === groups.groups.length - 1"
+          :show-time-labels="
+            groupIndex === groups.groups.length - 1 || (stacked && venue.key === 'b')
+          "
         />
       </div>
       <div class="ab-divider" aria-hidden="true" />
@@ -204,6 +208,12 @@ const goalTimes = computed(() =>
   background: var(--color-panel);
   color: var(--color-muted);
   font-size: var(--font-sm);
+}
+
+@media (max-width: 900px) {
+  .venue-heading-row {
+    top: var(--top-bar-mobile-sticky-height);
+  }
 }
 
 @media (max-width: 767px) {

@@ -26,6 +26,7 @@ import type { TimelineMarker } from '../shared/timeline'
 import type { Outcome } from '../shared/types'
 import DropdownSelect from '../shared/DropdownSelect.vue'
 import MatchMeta from '../shared/MatchMeta.vue'
+import RailDrawer from '../shared/RailDrawer.vue'
 import TopBar from '../shared/TopBar.vue'
 import { useCompareStore } from '../stores/compare'
 import CompareTools from '../features/compare-tools/CompareTools.vue'
@@ -205,7 +206,7 @@ onBeforeUnmount(() => {
     />
 
     <div class="shell-body">
-      <aside class="left-pane">
+      <RailDrawer>
         <header class="brand">
           <h1 class="app-title">{{ APP_TITLE }}</h1>
           <p class="tagline">{{ APP_TAGLINE }}</p>
@@ -261,7 +262,7 @@ onBeforeUnmount(() => {
         <div v-if="store.meta" class="rail-section">
           <CompareEvents />
         </div>
-      </aside>
+      </RailDrawer>
 
       <section class="right-pane">
         <section

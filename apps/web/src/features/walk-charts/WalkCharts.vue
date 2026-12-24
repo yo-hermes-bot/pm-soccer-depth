@@ -12,11 +12,13 @@ import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
 import { getPhaseTimes } from '../../shared/compare'
+import { useMediaQuery } from '../../shared/useMediaQuery'
 import WalkChart from './WalkChart.vue'
 
 const gameStore = useGameStore()
 const filters = useFiltersStore()
 const playback = usePlaybackStore()
+const stacked = useMediaQuery('(max-width: 767px)')
 
 const meta = computed(() => gameStore.meta)
 const bookIndex = computed(() => (gameStore.book ? getBookIndex(gameStore.book) : null))
@@ -132,7 +134,7 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
         :range-end="playback.rangeEnd"
         :phases="phases"
         :goal-times="goalTimes"
-        :show-time-labels="labelledKeys.has(dataset.metric.key)"
+        :show-time-labels="stacked || labelledKeys.has(dataset.metric.key)"
         @seek="onSeek"
       />
     </div>
@@ -158,6 +160,12 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
 
 .walk-cell-wide {
   grid-column: 1 / -1;
+}
+
+@media (max-width: 767px) {
+  .walk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .chart-empty {

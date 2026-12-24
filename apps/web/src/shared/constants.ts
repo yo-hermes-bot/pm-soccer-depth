@@ -207,12 +207,19 @@ export const MOTION = {
 // (padding + slider lanes 18+16+20+14+15) + bottom border, at desktop widths.
 export const TOP_BAR = {
   height: '148px',
+  // Mobile sticky playback row only: padding 6+6 + row 44 + gap 6 + slider 61 + border 1.
+  mobileStickyHeight: '124px',
   paddingX: SPACING.lg,
   paddingY: SPACING.sm,
   gap: SPACING.md,
   gameMaxWidth: '20rem',
   outcomeButtonMaxWidth: '12rem',
   drillLaneHeight: '1.375rem',
+} as const
+
+export const RAIL_DRAWER_LABELS = {
+  button: 'Venues and events',
+  close: 'Close',
 } as const
 
 export const TOP_BAR_LABELS = {
@@ -478,6 +485,7 @@ export const LAYOUT = {
   borderWidth: '1px',
   hairlineWidth: '1px',
   controlHeight: '2rem',
+  touchTargetSize: '2.5rem',
   playButtonSize: '2.75rem',
   swatchSize: '9px',
   swatchBorderWidth: '1.5px',
@@ -723,6 +731,8 @@ export const COMPARE_CHART = {
   domainSampleLimit: 600,
   tickPixels: 80,
   tickMinGap: 52,
+  tickLabelCharPx: 7,
+  tickLabelGapPx: 4,
   markCellPixels: 7,
   markRowHeight: 10,
   headRadius: 3.5,

@@ -642,4 +642,10 @@ function tickAnchor(index: number): 'start' | 'middle' | 'end' {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+@media (max-width: 767px) {
+  .walk-title {
+    white-space: nowrap;
+  }
+}
 </style>

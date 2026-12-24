@@ -398,10 +398,25 @@ export function getCompareTimeTicks(
   add(fullTime, lastSecond + 1, fullTime)
   const x = (s: number) => plotLeft + ((s - start) / span) * plotWidth
   let last = -99
-  return ticks.filter((s) => {
+  const spaced = ticks.filter((s) => {
     if (s < start || s > end) return false
     if (x(s) - last <= COMPARE_CHART.tickMinGap) return false
     last = x(s)
+    return true
+  })
+  // Drop labels whose rendered text would collide. Renderers anchor the
+  // first tick `start`, the last `end` and the rest `middle`.
+  let keptEnd = -Infinity
+  let keptCount = 0
+  return spaced.filter((s, index) => {
+    const width = compareAxisTickLabel(s, phases).length * COMPARE_CHART.tickLabelCharPx
+    const cx = x(s)
+    const isLast = index === spaced.length - 1
+    const left = keptCount === 0 ? cx : isLast ? cx - width : cx - width / 2
+    const right = keptCount === 0 ? cx + width : isLast ? cx : cx + width / 2
+    if (left < keptEnd + COMPARE_CHART.tickLabelGapPx) return false
+    keptEnd = right
+    keptCount += 1
     return true
   })
 }

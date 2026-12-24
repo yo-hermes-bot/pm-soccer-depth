@@ -467,4 +467,14 @@ button.event-marker:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+@media (max-width: 900px) {
+  .bubble-lane {
+    display: none;
+  }
+
+  .marker-lane {
+    height: calc(var(--playback-marker-lane-height) - var(--space-2xs));
+  }
+}
 </style>

@@ -26,6 +26,7 @@ import type { TimelineMarker } from './shared/timeline'
 import type { MatchEvent, Outcome } from './shared/types'
 import { kickoffSec } from './shared/urlState'
 import MatchMeta from './shared/MatchMeta.vue'
+import RailDrawer from './shared/RailDrawer.vue'
 import TopBar from './shared/TopBar.vue'
 import { useGameStore } from './stores/game'
 import { matchEventKey, useFiltersStore } from './stores/filters'
@@ -263,7 +264,7 @@ onBeforeUnmount(() => {
     />
 
     <div class="shell-body">
-      <aside class="left-pane">
+      <RailDrawer>
         <header class="brand">
           <h1 class="app-title">{{ APP_TITLE }}</h1>
           <p class="tagline">{{ APP_TAGLINE }}</p>
@@ -290,7 +291,7 @@ onBeforeUnmount(() => {
         <div class="rail-section">
           <Timeline />
         </div>
-      </aside>
+      </RailDrawer>
       <section class="right-pane">
         <DepthChart />
         <WalkCharts />

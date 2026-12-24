@@ -185,6 +185,20 @@ function onHeatmapFullChange(event: Event): void {
 }
 
 @media (max-width: 767px) {
+  .book-controls {
+    gap: var(--space-sm);
+  }
+
+  .book-control {
+    flex: 1 1 100%;
+  }
+
+  div.book-control {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+  }
+
   .book-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;

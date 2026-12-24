@@ -100,6 +100,7 @@ function onOutcomeClick(item: TopBarOutcome): void {
 
 const scrolled = ref(false)
 const headerRef = ref<HTMLElement | null>(null)
+const playbackRef = ref<HTMLElement | null>(null)
 const activeSection = ref<string | null>(null)
 
 function updateActiveSection(): void {
@@ -107,7 +108,11 @@ function updateActiveSection(): void {
     activeSection.value = null
     return
   }
-  const anchor = (headerRef.value?.offsetHeight ?? 0) + 16
+  const stickyHeight =
+    window.innerWidth <= 900
+      ? (playbackRef.value?.offsetHeight ?? 0)
+      : (headerRef.value?.offsetHeight ?? 0)
+  const anchor = stickyHeight + 16
   let current: string | null = null
   for (const link of props.sectionLinks) {
     const target = document.getElementById(link.id)
@@ -198,7 +203,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="top-bar-row top-bar-row--playback">
+    <div ref="playbackRef" class="top-bar-row top-bar-row--playback">
       <button
         type="button"
         class="play-button"
@@ -260,16 +265,21 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .top-bar {
-  position: sticky;
-  top: 0;
-  z-index: var(--timeline-slider-sticky-z-index);
   background: var(--color-panel);
   border-bottom: var(--border-width) solid transparent;
   font-variant-numeric: tabular-nums;
 }
 
-.top-bar.scrolled {
-  border-bottom-color: var(--color-hairline);
+@media (min-width: 901px) {
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--timeline-slider-sticky-z-index);
+  }
+
+  .top-bar.scrolled {
+    border-bottom-color: var(--color-hairline);
+  }
 }
 
 .top-bar-row {
@@ -508,9 +518,14 @@ onBeforeUnmount(() => {
   color: var(--color-muted);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 900px) {
+  .top-bar {
+    display: contents;
+  }
+
   .top-bar-row--primary {
     flex-wrap: wrap;
+    background: var(--color-panel);
   }
 
   .outcome-group {
@@ -521,14 +536,25 @@ onBeforeUnmount(() => {
   .outcome-button {
     flex: 1 1 0;
     justify-content: center;
+    min-height: var(--touch-target-size);
   }
 
   .top-bar-row--playback {
+    position: sticky;
+    top: 0;
+    z-index: var(--timeline-slider-sticky-z-index);
     grid-template-columns: auto auto minmax(0, 1fr);
     grid-template-areas:
       'play speed clock'
       'slider slider slider';
-    gap: var(--space-sm);
+    gap: var(--space-xs) var(--top-bar-gap);
+    padding: var(--space-xs) var(--top-bar-padding-x);
+    background: var(--color-panel);
+    border-bottom: var(--border-width) solid transparent;
+  }
+
+  .top-bar.scrolled .top-bar-row--playback {
+    border-bottom-color: var(--color-hairline);
   }
 
   .play-button {
@@ -545,6 +571,24 @@ onBeforeUnmount(() => {
 
   .match-clock {
     grid-area: clock;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-xs);
+    min-width: 0;
+  }
+
+  .drill-lane {
+    flex-basis: 100%;
+    min-height: 0;
+  }
+
+  .drill-lane:not(:has(.drill-chip)) {
+    display: none;
+  }
+
+  .clock-primary {
+    font-size: var(--font-title);
   }
 }
 </style>
