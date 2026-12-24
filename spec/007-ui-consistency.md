@@ -167,7 +167,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     book and table move to that second.
   - Issue: #62 · Commit: 0a0c14a
 
-- [ ] **T7 – Same data, less scrolling.**
+- [x] **T7 – Same data, less scrolling.**
   - `/compare`: metric charts sit in two venue columns under one heading row with the venue
     name, which sticks below the top bar. Chart titles drop the venue name. Only the last
     chart of a column shows time labels; the others keep the baseline. Chart height 140px.
@@ -187,7 +187,7 @@ Match details     [ charts: shared time axis, shared crosshair ]
     details are reachable without scrolling through every event, at any window height.
   - Human verifier: at 1440px `/compare` is at least 20% shorter than the 2605px baseline,
     with the same five metrics, two books and two heatmaps.
-  - Issue: #63 · Commit:
+  - Issue: #63 · Commit: 05ce630
 
 - [ ] **T8 – Mobile.**
   - At 900px and below the rail is a drawer opened by a `Venues and events` button. Closed
