@@ -377,7 +377,7 @@ function formatTimeLabel(t: number): string {
 }
 
 .walk-readout.missing {
-  color: var(--color-ask);
+  color: var(--color-muted);
 }
 
 .walk-body {

@@ -5,6 +5,8 @@ import { line } from 'd3-shape'
 import {
   COMPARE_CHART,
   COMPARE_CHART_LABELS,
+  THEME_COLORS,
+  VENUE_COLORS,
 } from '../../shared/constants'
 import { clamp, formatClock, type PhaseTimes } from '../../shared/compare'
 import {
@@ -12,6 +14,7 @@ import {
   formatCompareTick,
   formatCompareValue,
   getCompareTimeTicks,
+  resolveCompareSeries,
   type CompareChartRow,
   type CompareRowAt,
   type CompareChartSample,
@@ -20,6 +23,7 @@ import { useCompareStore } from '../../stores/compare'
 
 const props = defineProps<{
   rowDef: CompareChartRow
+  venueSlug: string
   panelLabel: string
   venueIndex: number | null
   rowAt: CompareRowAt
@@ -91,6 +95,9 @@ const xTicks = computed(() => {
 
 const yTicks = computed(() => yScale.value.ticks(5))
 
+const resolvedSeries = computed(() => resolveCompareSeries(props.rowDef, props.venueSlug))
+const venueColor = computed(() => VENUE_COLORS[props.venueSlug] ?? THEME_COLORS.muted)
+
 const paths = computed(() => {
   const xs = xScale.value
   const ys = yScale.value
@@ -133,7 +140,7 @@ const currentRow = computed(() =>
 )
 
 const readouts = computed(() =>
-  props.rowDef.series.map((series) => {
+  props.rowDef.series.map((series, index) => {
     const row = currentRow.value
     const value = series.value(row)
     const text =
@@ -145,7 +152,8 @@ const readouts = computed(() =>
     return {
       key: series.key,
       label: series.label,
-      color: series.color,
+      color: resolvedSeries.value[index]?.textColor ?? series.color,
+      lineColor: resolvedSeries.value[index]?.lineColor ?? series.color,
       text,
       value: insideWindow.value ? value : null,
     }
@@ -153,11 +161,11 @@ const readouts = computed(() =>
 )
 
 const dots = computed(() =>
-  props.rowDef.series.map((series) => {
+  props.rowDef.series.map((series, index) => {
     const value = series.value(currentRow.value)
     return {
       key: series.key,
-      color: series.color,
+      color: resolvedSeries.value[index]?.lineColor ?? series.color,
       cx: currentX.value,
       cy: value == null ? 0 : yScale.value(value),
       visible: value != null && insideWindow.value,
@@ -185,7 +193,7 @@ const marks = computed(() => {
         key: `${series.key}-${bin}`,
         x: plotLeft + 3.5 + bin * COMPARE_CHART.markCellPixels,
         y: 10 + seriesIndex * COMPARE_CHART.markRowHeight,
-        color: series.color,
+        color: resolvedSeries.value[seriesIndex]?.lineColor ?? series.color,
       })
     })
   })
@@ -204,13 +212,17 @@ function tickLabel(sec: number): string {
 
 <template>
   <section class="metric-chart">
-    <h2 class="chart-title">{{ panelLabel }}, {{ rowDef.title }}</h2>
+    <h2 class="chart-title">
+      <span :style="{ color: venueColor }">{{ panelLabel }}</span
+      >, {{ rowDef.title }}
+    </h2>
     <div class="readouts">
       <span
         v-for="item in readouts"
         :key="item.key"
         :style="{ color: item.color }"
       >
+        <span class="readout-key" :style="{ background: item.lineColor }" aria-hidden="true" />
         {{ item.label }} <span class="readout-value">{{ item.text }}</span>
       </span>
     </div>
@@ -269,8 +281,8 @@ function tickLabel(sec: number): string {
           :key="`line-${index}`"
           :d="path"
           fill="none"
-          :stroke="rowDef.series[index].color"
-          :stroke-width="COMPARE_CHART.lineWidth"
+          :stroke="resolvedSeries[index]?.lineColor"
+          :stroke-width="resolvedSeries[index]?.strokeWidth ?? COMPARE_CHART.lineWidth"
           :clip-path="`url(#${clipId})`"
         />
 
@@ -396,6 +408,15 @@ function tickLabel(sec: number): string {
 
 .readout-value {
   font-family: var(--font-mono);
+}
+
+.readout-key {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: var(--space-2xs);
+  border-radius: var(--radius-xs);
+  vertical-align: middle;
 }
 
 .chart-body {

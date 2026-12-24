@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { COMPARE_HEATMAP_LABELS } from '../../shared/constants'
+import {
+  COMPARE_HEATMAP_LABELS,
+  THEME_COLORS,
+  VENUE_COLORS,
+} from '../../shared/constants'
 import { buildCompareHeatmap, type CompareHeatmapVenueData } from '../../charts/compareHeatmap'
 import { getBookIndex } from '../../data/bookIndex'
 import { useCompareStore } from '../../stores/compare'
@@ -22,6 +26,7 @@ const panels = computed<CompareHeatmapVenueData[]>(() => {
       key: def.key,
       slug: def.slug,
       label: venue?.label ?? def.slug,
+      color: VENUE_COLORS[def.slug] ?? THEME_COLORS.muted,
       grid: buildCompareHeatmap(
         index,
         def.venueIndex,

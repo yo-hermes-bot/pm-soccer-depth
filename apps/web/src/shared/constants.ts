@@ -11,7 +11,7 @@ export const processedMetaUrl = (slug: string) => `${DATA_BASE_PATH}/${slug}/met
 export const processedOutcomeUrl = (slug: string, outcome: Outcome) =>
   `${DATA_BASE_PATH}/${slug}/${outcome}.parquet`
 
-// Shared theme — canonical light/dark palette (comparison / claude.html)
+// Shared theme — canonical light/dark palette (spec 007 T4: one colour, one meaning)
 export const THEME_PALETTES = {
   light: {
     bg: '#fafafa',
@@ -20,16 +20,27 @@ export const THEME_PALETTES = {
     mut: '#52525b',
     line: '#e4e4e7',
     grid: '#e5e7eb',
-    acc: '#0f766e',
-    onacc: '#ffffff',
-    a: '#0284c7',
-    b: '#d97706',
     bid: '#0d9488',
     ask: '#e11d48',
-    s1: '#7c3aed',
-    s2: '#65a30d',
-    s3: '#ea580c',
-    scoreText: '#ffffff',
+    bidText: '#0f766e',
+    askText: '#be123c',
+    onAccent: '#ffffff',
+    polymarket: '#2563eb',
+    hyperliquid: '#b45309',
+    pascal: '#7c3aed',
+    magicmarkets: '#a21caf',
+    predictfun: '#4d7c0f',
+    sxbet: '#475569',
+    limitless: '#78350f',
+    pred: '#71717a',
+    phasePrePost: '#d4d4d8',
+    phaseHalf: '#a1a1aa',
+    scoreDraw: '#71717a',
+    scoreLead: '#3f3f46',
+    scoreDrawText: '#ffffff',
+    scoreLeadText: '#ffffff',
+    track: '#e4e4e7',
+    markerYellow: '#eab308',
   },
   dark: {
     bg: '#18181b',
@@ -38,16 +49,27 @@ export const THEME_PALETTES = {
     mut: '#a1a1aa',
     line: '#3f3f46',
     grid: '#3f3f46',
-    acc: '#2dd4bf',
-    onacc: '#0f172a',
-    a: '#7dd3fc',
-    b: '#fbbf24',
     bid: '#2dd4bf',
     ask: '#fb7185',
-    s1: '#c4b5fd',
-    s2: '#a3e635',
-    s3: '#fdba74',
-    scoreText: '#ffffff',
+    bidText: '#2dd4bf',
+    askText: '#fb7185',
+    onAccent: '#18181b',
+    polymarket: '#60a5fa',
+    hyperliquid: '#fbbf24',
+    pascal: '#a78bfa',
+    magicmarkets: '#f0abfc',
+    predictfun: '#a3e635',
+    sxbet: '#94a3b8',
+    limitless: '#d6a77a',
+    pred: '#a1a1aa',
+    phasePrePost: '#3f3f46',
+    phaseHalf: '#71717a',
+    scoreDraw: '#52525b',
+    scoreLead: '#a1a1aa',
+    scoreDrawText: '#ffffff',
+    scoreLeadText: '#18181b',
+    track: '#3f3f46',
+    markerYellow: '#eab308',
   },
 } as const
 export type ThemeMode = keyof typeof THEME_PALETTES
@@ -58,26 +80,25 @@ export const THEME_MUTED_DIM = '#71717a'
 
 export function themeTints(palette: ThemePalette) {
   return {
-    selection: `color-mix(in srgb, ${palette.acc} 35%, transparent)`,
-    activeVenue: `color-mix(in srgb, ${palette.bid} 14%, transparent)`,
+    selection: `color-mix(in srgb, ${palette.fg} 25%, transparent)`,
     rowHover: `color-mix(in srgb, ${palette.fg} 4%, transparent)`,
-    activeRow: `color-mix(in srgb, ${palette.acc} 11%, transparent)`,
-    warningRow: `color-mix(in srgb, ${palette.s3} 9%, transparent)`,
-    chip: `color-mix(in srgb, ${palette.acc} 14%, transparent)`,
+    activeRow: `color-mix(in srgb, ${palette.fg} 11%, transparent)`,
+    warningRow: `color-mix(in srgb, ${palette.mut} 9%, transparent)`,
+    chip: `color-mix(in srgb, ${palette.fg} 14%, transparent)`,
   }
 }
 export type ThemeTints = ReturnType<typeof themeTints>
 
 // Venue color mapping (palette-derived; aggregate = text-strong)
 export const VENUE_COLOR_TOKENS = {
-  polymarket: 'a',
-  hyperliquid: 'bid',
-  pascal: 'b',
-  magicmarkets: 'ask',
-  predictfun: 's1',
-  sxbet: 's2',
-  limitless: 's3',
-  pred: 'mut',
+  polymarket: 'polymarket',
+  hyperliquid: 'hyperliquid',
+  pascal: 'pascal',
+  magicmarkets: 'magicmarkets',
+  predictfun: 'predictfun',
+  sxbet: 'sxbet',
+  limitless: 'limitless',
+  pred: 'pred',
   all: 'fg',
 } as const satisfies Record<string, ThemePaletteKey>
 export type VenueSlug = keyof typeof VENUE_COLOR_TOKENS
@@ -89,23 +110,6 @@ export function themeVenueColors(palette: ThemePalette): Record<VenueSlug, strin
   }
   return colors
 }
-
-// Shared timeline phases and markers (comparison palette-derived tokens)
-export const TIMELINE_PHASE_COLORS = {
-  pre: '#71717a',
-  firstHalf: '#22c55e',
-  halfTime: '#eab308',
-  secondHalf: '#ef4444',
-  post: '#71717a',
-  score: {
-    draw: '#64748b',
-    home: '#0d9488',
-    away: '#7c3aed',
-  },
-  trackLight: '#e4e4e7',
-  trackDark: '#3f3f46',
-  markerYellow: '#eab308',
-} as const
 
 // Legacy aliases resolve through the active theme CSS variables.
 export const THEME_COLORS = {
@@ -123,13 +127,14 @@ export const THEME_COLORS = {
   hairline: 'var(--color-hairline)',
   bid: 'var(--color-bid)',
   ask: 'var(--color-ask)',
+  bidText: 'var(--color-bid-text)',
+  askText: 'var(--color-ask-text)',
   accent: 'var(--color-accent)',
-  warning: 'var(--color-warning)',
+  warning: 'var(--color-muted)',
 } as const
 
 export const THEME_TINTS = {
   selection: 'var(--tint-selection)',
-  activeVenue: 'var(--tint-active-venue)',
   rowHover: 'var(--tint-row-hover)',
   activeRow: 'var(--tint-active-row)',
   warningRow: 'var(--tint-warning-row)',
@@ -426,8 +431,6 @@ export const TIMELINE_COLORS = {
   activeBackground: DRILL_COLORS.chipBackground,
   futureOpacity: 0.55,
   goal: PLAYBACK_COLORS.goalMarker,
-  card: PLAYBACK_COLORS.yellowCardMarker,
-  var: PLAYBACK_COLORS.redCardMarker,
 } as const
 // Layout
 export const LAYOUT = {
@@ -579,11 +582,6 @@ export const COMPARE_ZOOM_OPTIONS = [600, 120, 30] as const
 export const COMPARE_DEFAULT_ZOOM = 600
 export const COMPARE_MIN_WINDOW_SPAN = 30
 
-export const COMPARE_VENUE_COLORS = {
-  a: 'var(--color-a)',
-  b: 'var(--color-b)',
-} as const
-
 export const COMPARE_TIMELINE_COLORS = {
   pre: 'var(--timeline-phase-pre)',
   firstHalf: 'var(--timeline-phase-first-half)',
@@ -592,8 +590,9 @@ export const COMPARE_TIMELINE_COLORS = {
   post: 'var(--timeline-phase-post)',
   score: {
     draw: 'var(--timeline-score-draw)',
-    home: 'var(--timeline-score-home)',
-    away: 'var(--timeline-score-away)',
+    lead: 'var(--timeline-score-lead)',
+    drawText: 'var(--timeline-score-draw-text)',
+    leadText: 'var(--timeline-score-lead-text)',
   },
   track: 'var(--timeline-track)',
   fill: 'var(--timeline-fill)',
@@ -702,6 +701,7 @@ export const COMPARE_CHART = {
   headRadius: 3.5,
   axisSteps: [10, 15, 30, 60, 120, 300, 600, 900, 1800],
   lineWidth: 1.5,
+  slipWidths: [1, 1.5, 2.25],
   contextOpacity: 0.4,
   currentOpacity: 0.5,
   domain: {

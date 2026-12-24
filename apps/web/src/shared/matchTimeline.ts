@@ -163,6 +163,7 @@ export function buildScoreStretches(meta: GameMeta | null): TimelineScoreStretch
     from: stretch.from,
     to: stretch.to,
     color: stretch.color,
+    textColor: stretch.textColor,
     label: stretch.label,
   }))
 }

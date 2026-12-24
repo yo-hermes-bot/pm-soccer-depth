@@ -32,6 +32,7 @@ export interface TimelineScoreStretch {
   from: number
   to: number
   color: string
+  textColor?: string
   label: string
   showLabel?: boolean
 }

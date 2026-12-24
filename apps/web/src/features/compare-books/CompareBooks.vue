@@ -6,7 +6,8 @@ import {
   COMPARE_DEPTH_RANGES,
   COMPARE_DEPTH_UNITS,
   COMPARE_DEPTH_UNIT_LABELS,
-  COMPARE_VENUE_COLORS,
+  THEME_COLORS,
+  VENUE_COLORS,
   type CompareDepthRange,
   type CompareDepthUnit,
 } from '../../shared/constants'
@@ -48,13 +49,13 @@ const panels = computed<CompareBookVenueData[]>(() => {
       key: 'a',
       slug: store.venueA,
       venueIndex: store.venueAIndex,
-      color: COMPARE_VENUE_COLORS.a,
+      color: VENUE_COLORS[store.venueA] ?? THEME_COLORS.muted,
     },
     {
       key: 'b',
       slug: store.venueB,
       venueIndex: store.venueBIndex,
-      color: COMPARE_VENUE_COLORS.b,
+      color: VENUE_COLORS[store.venueB] ?? THEME_COLORS.muted,
     },
   ]
   return defs.map((def) => {

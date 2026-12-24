@@ -225,6 +225,7 @@ function onPhaseMarkerClick(marker: TimelinePhaseMarker, event: MouseEvent): voi
           left: `${stretch.leftPct}%`,
           width: `${stretch.widthPct}%`,
           backgroundColor: stretch.item.color,
+          color: stretch.item.textColor,
         }"
         :title="`Score ${stretch.item.label}`"
       >
@@ -459,7 +460,6 @@ button.event-marker:focus-visible {
   height: var(--timeline-slider-score-lane-height);
   overflow: hidden;
   border-radius: var(--radius-xs);
-  color: var(--color-score-text);
   font-family: var(--font-mono);
   font-size: var(--font-xs);
   line-height: var(--timeline-slider-score-lane-height);

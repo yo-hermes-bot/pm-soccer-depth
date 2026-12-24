@@ -1,6 +1,8 @@
 import {
   COMPARE_CHART,
   COMPARE_CHART_LABELS,
+  THEME_COLORS,
+  VENUE_COLORS,
 } from '../shared/constants'
 import type { BookRow } from '../shared/types'
 
@@ -86,17 +88,81 @@ function makeSlipSeries(side: CompareSlipSide): CompareChartSeries[] {
     COMPARE_CHART_LABELS.size100,
     COMPARE_CHART_LABELS.size1000,
   ]
-  const colors = [
-    'var(--color-chart-bid)',
-    'var(--color-chart-mid)',
-    'var(--color-chart-ask)',
-  ]
   return sizes.map((size, index) => ({
     key: `${side}-${size}`,
     label: labels[index],
-    color: colors[index],
+    color: 'var(--color-chart-mid)',
     value: (row) => slipFromMid(row, side, size),
     unfillable: (row) => isSlipUnfillable(row, side, size),
+  }))
+}
+
+export interface ResolvedCompareSeries {
+  key: string
+  label: string
+  lineColor: string
+  textColor: string
+  strokeWidth: number
+}
+
+/** Per-venue line/text colours and widths for one chart row (spec 007 T4). */
+export function resolveCompareSeries(
+  rowDef: CompareChartRow,
+  venueSlug: string,
+): ResolvedCompareSeries[] {
+  const venue = VENUE_COLORS[venueSlug]
+  if (rowDef.key === 'price') {
+    return rowDef.series.map((series) => {
+      if (series.key === 'ask') {
+        return {
+          key: series.key,
+          label: series.label,
+          lineColor: series.color,
+          textColor: 'var(--color-ask-text)',
+          strokeWidth: COMPARE_CHART.lineWidth,
+        }
+      }
+      if (series.key === 'bid') {
+        return {
+          key: series.key,
+          label: series.label,
+          lineColor: series.color,
+          textColor: 'var(--color-bid-text)',
+          strokeWidth: COMPARE_CHART.lineWidth,
+        }
+      }
+      return {
+        key: series.key,
+        label: series.label,
+        lineColor: series.color,
+        textColor: series.color,
+        strokeWidth: COMPARE_CHART.lineWidth,
+      }
+    })
+  }
+  if (rowDef.key === 'spread' || rowDef.key === 'liquidity') {
+    const color = venue ?? THEME_COLORS.muted
+    return rowDef.series.map((series) => ({
+      key: series.key,
+      label: series.label,
+      lineColor: color,
+      textColor: color,
+      strokeWidth: COMPARE_CHART.lineWidth,
+    }))
+  }
+  const lines = venue
+    ? [
+        `var(--venue-${venueSlug}-slip-light)`,
+        venue,
+        `var(--venue-${venueSlug}-slip-strong)`,
+      ]
+    : [THEME_COLORS.muted, THEME_COLORS.muted, THEME_COLORS.muted]
+  return rowDef.series.map((series, index) => ({
+    key: series.key,
+    label: series.label,
+    lineColor: lines[index] ?? THEME_COLORS.muted,
+    textColor: THEME_COLORS.text,
+    strokeWidth: COMPARE_CHART.slipWidths[index] ?? COMPARE_CHART.lineWidth,
   }))
 }
 

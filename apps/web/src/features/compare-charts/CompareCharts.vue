@@ -18,6 +18,7 @@ const store = useCompareStore()
 
 interface VenueChartData {
   key: 'a' | 'b'
+  slug: string
   panelLabel: string
   venueIndex: number | null
   samples: CompareChartSample[]
@@ -42,17 +43,20 @@ const groups = computed<{ rowAt: CompareRowAt; groups: ChartGroup[] } | null>(()
   const refT = store.refSec == null ? null : Math.round(store.refSec)
   const venues: Array<{
     key: 'a' | 'b'
+    slug: string
     panelLabel: string
     venueIndex: number | null
   }> = [
     {
       key: 'a',
+      slug: store.venueA,
       panelLabel:
         store.venues.find((item) => item.slug === store.venueA)?.label ?? store.venueA,
       venueIndex: store.venueAIndex,
     },
     {
       key: 'b',
+      slug: store.venueB,
       panelLabel:
         store.venues.find((item) => item.slug === store.venueB)?.label ?? store.venueB,
       venueIndex: store.venueBIndex,
@@ -81,6 +85,7 @@ const groups = computed<{ rowAt: CompareRowAt; groups: ChartGroup[] } | null>(()
             : null
         return {
           key: venue.key,
+          slug: venue.slug,
           panelLabel: venue.panelLabel,
           venueIndex: venue.venueIndex,
           samples: sampleCompareChart(rowDef.series, rowAt, venue.venueIndex, times),
@@ -112,6 +117,7 @@ const goalTimes = computed(() =>
           v-for="venue in group.venues"
           :key="venue.key"
           :row-def="group.rowDef"
+          :venue-slug="venue.slug"
           :panel-label="venue.panelLabel"
           :venue-index="venue.venueIndex"
           :row-at="groups.rowAt"

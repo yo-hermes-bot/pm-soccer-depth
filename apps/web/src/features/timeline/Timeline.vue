@@ -155,15 +155,6 @@ const items = computed<TimelineItem[]>(() => {
   font-weight: var(--weight-semibold);
 }
 
-.shape-card-yellow .event-label {
-  color: v-bind('TIMELINE_COLORS.card');
-}
-
-.shape-card-red .event-label,
-.shape-var .event-label {
-  color: v-bind('TIMELINE_COLORS.var');
-}
-
 .shape-phase .event-label {
   color: var(--color-muted);
 }

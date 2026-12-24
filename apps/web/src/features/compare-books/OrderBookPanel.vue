@@ -167,7 +167,9 @@ const caption = computed(() => {
 <template>
   <section class="book-panel">
     <div class="book-head">
-      <h2 class="book-title">{{ panel.label }} order book</h2>
+      <h2 class="book-title">
+        <span :style="{ color: panel.color }">{{ panel.label }}</span> order book
+      </h2>
       <span class="book-caption">{{ caption }}</span>
     </div>
 
@@ -437,7 +439,7 @@ const caption = computed(() => {
   top: 1px;
   right: 0;
   bottom: 1px;
-  opacity: 0.18;
+  opacity: 0.12;
 }
 
 .intensity-ask {
@@ -449,11 +451,11 @@ const caption = computed(() => {
 }
 
 .price-ask {
-  color: var(--color-ask);
+  color: var(--color-ask-text);
 }
 
 .price-bid {
-  color: var(--color-bid);
+  color: var(--color-bid-text);
 }
 
 .ladder-mid {

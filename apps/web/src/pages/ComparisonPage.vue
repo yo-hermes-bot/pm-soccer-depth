@@ -5,10 +5,11 @@ import {
   APP_TITLE,
   COMPARE_SPEEDS,
   COMPARE_TIMELINE_LABELS,
-  COMPARE_VENUE_COLORS,
   FOOTER_NOTE,
   LABELS,
   PLAYBACK_COLORS,
+  THEME_COLORS,
+  VENUE_COLORS,
 } from '../shared/constants'
 import { formatClock, formatMid, getCompareEvents } from '../shared/compare'
 import {
@@ -110,10 +111,7 @@ const markers = computed<TimelineMarker[]>(() => {
         key,
         tSec: t,
         shape: 'tick',
-        color:
-          item.shape === 'var'
-            ? PLAYBACK_COLORS.redCardMarker
-            : PLAYBACK_COLORS.otherMarker,
+        color: PLAYBACK_COLORS.otherMarker,
         title,
         ariaLabel: title,
       },
@@ -217,7 +215,11 @@ onBeforeUnmount(() => {
           <h2 class="section-heading">Venues</h2>
           <div class="venue-controls">
             <div class="venue-select">
-              <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.a }">A</span>
+              <span
+                class="venue-tag"
+                :style="{ color: VENUE_COLORS[store.venueA] ?? THEME_COLORS.muted }"
+                >A</span
+              >
               <DropdownSelect
                 class="venue-dropdown"
                 :modelValue="store.venueA"
@@ -227,7 +229,11 @@ onBeforeUnmount(() => {
               />
             </div>
             <div class="venue-select">
-              <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.b }">B</span>
+              <span
+                class="venue-tag"
+                :style="{ color: VENUE_COLORS[store.venueB] ?? THEME_COLORS.muted }"
+                >B</span
+              >
               <DropdownSelect
                 class="venue-dropdown"
                 :modelValue="store.venueB"
@@ -280,9 +286,6 @@ onBeforeUnmount(() => {
 <style scoped>
 .compare-shell {
   font-variant-numeric: tabular-nums;
-  --timeline-phase-first-half: #14b8a6;
-  --timeline-phase-half-time: var(--color-chart-mid);
-  --timeline-phase-second-half: var(--color-ask);
 }
 
 .venue-controls {
