@@ -370,7 +370,7 @@ const midLabel = computed(() => {
       </div>
       <div class="chart-toolbar">
         <div class="depth-controls">
-          <label class="control">
+          <label class="checkbox-row control">
             <input
               v-model="filters.depthLog"
               type="checkbox"
@@ -422,16 +422,6 @@ const midLabel = computed(() => {
               :x2="plotWidth"
               :y1="yScale(tick)"
               :y2="yScale(tick)"
-              :stroke="THEME_COLORS.grid"
-              :stroke-width="DEPTH_CHART.gridStrokeWidth"
-            />
-            <line
-              v-for="tick in xTicks"
-              :key="`xgrid-${tick}`"
-              :x1="xScale(tick)"
-              :x2="xScale(tick)"
-              :y1="0"
-              :y2="plotHeight"
               :stroke="THEME_COLORS.grid"
               :stroke-width="DEPTH_CHART.gridStrokeWidth"
             />
@@ -530,14 +520,6 @@ const midLabel = computed(() => {
               :stroke="THEME_COLORS.muted"
               :stroke-width="DEPTH_CHART.axisStrokeWidth"
             />
-            <line
-              :x1="0"
-              :x2="0"
-              :y1="0"
-              :y2="plotHeight"
-              :stroke="THEME_COLORS.muted"
-              :stroke-width="DEPTH_CHART.axisStrokeWidth"
-            />
 
             <g v-for="tick in xTicks" :key="`xtick-${tick}`">
               <line
@@ -549,6 +531,7 @@ const midLabel = computed(() => {
                 :stroke-width="DEPTH_CHART.axisStrokeWidth"
               />
               <text
+                class="axis-tick"
                 :x="xScale(tick)"
                 :y="plotHeight + DEPTH_CHART.xTickLabelOffset"
                 text-anchor="middle"
@@ -569,15 +552,8 @@ const midLabel = computed(() => {
             </text>
 
             <g v-for="tick in yTicks" :key="`ytick-${tick}`">
-              <line
-                :x1="-DEPTH_CHART.tickLength"
-                :x2="0"
-                :y1="yScale(tick)"
-                :y2="yScale(tick)"
-                :stroke="THEME_COLORS.muted"
-                :stroke-width="DEPTH_CHART.axisStrokeWidth"
-              />
               <text
+                class="axis-tick"
                 :x="DEPTH_CHART.yTickLabelOffset"
                 :y="yScale(tick)"
                 dy="0.32em"
@@ -609,7 +585,6 @@ const midLabel = computed(() => {
   flex-direction: column;
   gap: var(--space-md);
   padding: var(--space-lg) var(--space-xl);
-  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
   min-width: 0;
 }
@@ -661,7 +636,6 @@ const midLabel = computed(() => {
 }
 
 .chart-meta {
-  font-family: var(--font-mono);
   color: var(--color-muted);
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
@@ -690,12 +664,6 @@ const midLabel = computed(() => {
   align-items: center;
   gap: var(--space-xs);
   white-space: nowrap;
-}
-
-.control input[type='checkbox'] {
-  margin: 0;
-  accent-color: var(--color-bid);
-  cursor: pointer;
 }
 
 .legend {
@@ -742,8 +710,12 @@ const midLabel = computed(() => {
 }
 
 .depth-svg text {
-  font-family: var(--font-mono);
+  font-family: var(--font-family);
   font-variant-numeric: tabular-nums;
+}
+
+.depth-svg .axis-tick {
+  font-family: var(--font-mono);
 }
 
 .chart-empty {

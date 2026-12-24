@@ -7,14 +7,13 @@ export interface TimelinePhaseBand {
   striped?: boolean
 }
 
-export type TimelineMarkerShape = 'goal' | 'card' | 'icon'
+export type TimelineMarkerShape = 'goal' | 'card' | 'tick'
 
 export interface TimelineMarker {
   key: string
   tSec: number
   shape: TimelineMarkerShape
   color?: string
-  icon?: string
   title: string
   ariaLabel?: string
   active?: boolean

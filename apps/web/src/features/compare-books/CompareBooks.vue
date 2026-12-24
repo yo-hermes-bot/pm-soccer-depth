@@ -99,7 +99,7 @@ function onHeatmapFullChange(event: Event): void {
       role="group"
       :aria-label="COMPARE_BOOKS_LABELS.controlsAria"
     >
-      <label class="book-control">
+      <label class="checkbox-row book-control">
         <input
           type="checkbox"
           :checked="store.showLadder"
@@ -127,7 +127,7 @@ function onHeatmapFullChange(event: Event): void {
           @update:modelValue="store.depthUnit = $event"
         />
       </div>
-      <label class="book-control">
+      <label class="checkbox-row book-control">
         <input
           type="checkbox"
           :checked="store.heatmapFullRange"
@@ -147,6 +147,7 @@ function onHeatmapFullChange(event: Event): void {
         :depth-unit="store.depthUnit"
         :has-ref="store.refSec != null"
       />
+      <div class="ab-divider" aria-hidden="true" />
     </div>
   </section>
 </template>
@@ -154,7 +155,6 @@ function onHeatmapFullChange(event: Event): void {
 <style scoped>
 .compare-books {
   min-width: 0;
-  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 
@@ -175,23 +175,18 @@ function onHeatmapFullChange(event: Event): void {
   white-space: nowrap;
 }
 
-.book-control input[type='checkbox'] {
-  margin: 0;
-  accent-color: var(--color-bid);
-  cursor: pointer;
-}
-
 .book-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--hairline-width);
-  border-top: var(--border-width) solid var(--color-hairline);
-  background: var(--color-hairline);
+  gap: var(--space-2xl);
+  background: var(--color-panel);
 }
 
 @media (max-width: 767px) {
   .book-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }
 </style>

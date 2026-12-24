@@ -135,15 +135,14 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
 <style scoped>
 .walk-charts {
   min-width: 0;
-  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 
 .walk-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--hairline-width);
-  background: var(--color-hairline);
+  gap: 0 var(--space-lg);
+  background: var(--color-panel);
 }
 
 .walk-cell {

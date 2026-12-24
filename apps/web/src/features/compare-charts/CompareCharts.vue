@@ -123,6 +123,7 @@ const goalTimes = computed(() =>
           :ref-value="venue.refValue"
         />
       </div>
+      <div class="ab-divider" aria-hidden="true" />
     </template>
     <p v-else class="charts-empty">{{ COMPARE_CHART_LABELS.na }}</p>
   </section>
@@ -130,19 +131,18 @@ const goalTimes = computed(() =>
 
 <style scoped>
 .compare-charts {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--hairline-width);
   min-width: 0;
-  border-bottom: var(--border-width) solid var(--color-hairline);
-  background: var(--color-hairline);
+  background: var(--color-panel);
 }
 
 .chart-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--hairline-width);
-  background: var(--color-hairline);
+  gap: var(--space-lg);
+  background: var(--color-panel);
 }
 
 .charts-empty {
@@ -156,6 +156,7 @@ const goalTimes = computed(() =>
 @media (max-width: 767px) {
   .chart-row {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }
 </style>

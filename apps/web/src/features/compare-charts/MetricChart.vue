@@ -204,14 +204,14 @@ function tickLabel(sec: number): string {
 
 <template>
   <section class="metric-chart">
-    <h2 class="chart-title">{{ panelLabel }} · {{ rowDef.title }}</h2>
+    <h2 class="chart-title">{{ panelLabel }}, {{ rowDef.title }}</h2>
     <div class="readouts">
       <span
         v-for="item in readouts"
         :key="item.key"
         :style="{ color: item.color }"
       >
-        {{ item.label }} {{ item.text }}
+        {{ item.label }} <span class="readout-value">{{ item.text }}</span>
       </span>
     </div>
 
@@ -320,10 +320,7 @@ function tickLabel(sec: number): string {
           :cx="dot.cx"
           :cy="dot.cy"
           :r="COMPARE_CHART.headRadius"
-          :style="{
-            fill: dot.color,
-            filter: `drop-shadow(0 0 3px ${dot.color}) drop-shadow(0 0 7px ${dot.color})`,
-          }"
+          :style="{ fill: dot.color }"
           :display="dot.visible ? undefined : 'none'"
         />
 
@@ -332,13 +329,6 @@ function tickLabel(sec: number): string {
             :x1="plotLeft"
             :x2="width - margin.right"
             :y1="plotBottom"
-            :y2="plotBottom"
-            class="axis-line"
-          />
-          <line
-            :x1="plotLeft"
-            :x2="plotLeft"
-            :y1="top"
             :y2="plotBottom"
             class="axis-line"
           />
@@ -359,13 +349,6 @@ function tickLabel(sec: number): string {
             </text>
           </g>
           <g v-for="tick in yTicks" :key="`yt-${tick}`">
-            <line
-              :x1="plotLeft - 4"
-              :x2="plotLeft"
-              :y1="yScale(tick)"
-              :y2="yScale(tick)"
-              class="axis-line"
-            />
             <text
               :x="plotLeft - 6"
               :y="yScale(tick)"
@@ -387,9 +370,7 @@ function tickLabel(sec: number): string {
   flex-direction: column;
   gap: var(--walk-body-gap);
   min-width: 0;
-  padding: var(--space-md) var(--space-lg);
-  border: none;
-  border-radius: 0;
+  padding: var(--space-sm) var(--space-lg);
   background: var(--color-panel);
 }
 
@@ -407,11 +388,14 @@ function tickLabel(sec: number): string {
   flex-wrap: wrap;
   gap: 0 var(--space-sm);
   min-height: var(--space-lg);
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
   font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-snug);
+}
+
+.readout-value {
+  font-family: var(--font-mono);
 }
 
 .chart-body {
@@ -452,7 +436,8 @@ function tickLabel(sec: number): string {
   stroke: var(--color-text);
 }
 
-.ref-label {
+.chart-body .ref-label {
+  font-family: var(--font-family);
   fill: var(--color-text);
 }
 

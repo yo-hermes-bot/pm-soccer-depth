@@ -2,7 +2,7 @@ import type { Outcome } from './types'
 
 export const APP_TITLE = 'Match Depth'
 export const APP_TAGLINE = 'Prediction-market order books, replayed against the match clock.'
-export const FOOTER_NOTE = '1 s grid · forward-filled books · static replay'
+export const FOOTER_NOTE = '1 s grid, forward-filled books, static replay'
 
 // Data endpoints (Vite serves data/processed under /data)
 export const DATA_BASE_PATH = '/data'
@@ -226,6 +226,7 @@ export const PLAYBACK_COLORS = {
   goalMarker: 'var(--marker-goal)',
   yellowCardMarker: 'var(--marker-yellow)',
   redCardMarker: 'var(--marker-red)',
+  otherMarker: 'var(--marker-other)',
   phaseMarker: 'var(--color-muted)',
   bandPre: 'var(--timeline-phase-pre)',
   bandFirstHalf: 'var(--timeline-phase-first-half)',
@@ -368,7 +369,7 @@ export const WALK_CHART = {
   legendFontSize: 11,
   legendSwatchSize: 9,
   emptyMinHeight: '120px',
-  headerPadding: `${SPACING.md} ${SPACING.lg}`,
+  headerPadding: `${SPACING.sm} ${SPACING.lg}`,
   bodyGap: SPACING.xs,
 } as const
 
@@ -405,7 +406,6 @@ export const TIME_QUERY_PARAM = 't'
 export const DRILL_HALF_WINDOW_MIN = 10
 export const DRILL_MEDIAN_BIN_CENTS = 1
 export const DRILL_COLORS = {
-  chipBorder: 'var(--color-accent)',
   chipBackground: 'var(--tint-chip)',
 } as const
 
@@ -423,16 +423,11 @@ export const WARNINGS = {
   columnGap: SPACING.sm,
 } as const
 export const TIMELINE_COLORS = {
-  activeBorder: DRILL_COLORS.chipBorder,
   activeBackground: DRILL_COLORS.chipBackground,
-  playedBorder: DRILL_COLORS.chipBorder,
-  playedBackground: `color-mix(in srgb, ${THEME_COLORS.accent} 8%, transparent)`,
   futureOpacity: 0.55,
   goal: PLAYBACK_COLORS.goalMarker,
   card: PLAYBACK_COLORS.yellowCardMarker,
   var: PLAYBACK_COLORS.redCardMarker,
-  other: 'var(--marker-other)',
-  hoverBackground: THEME_TINTS.rowHover,
 } as const
 // Layout
 export const LAYOUT = {
@@ -440,7 +435,7 @@ export const LAYOUT = {
   consoleInset: '12px',
   railPaddingX: '18px',
   railPaddingY: '18px',
-  railSectionPaddingY: '16px',
+  railSectionPaddingY: '12px',
   brandTaglineMaxWidth: '34ch',
   notesPaddingX: '18px',
   notesPaddingY: '8px',
@@ -452,7 +447,6 @@ export const LAYOUT = {
   radiusXs: '3px',
   borderWidth: '1px',
   hairlineWidth: '1px',
-  accentBarWidth: '3px',
   controlHeight: '2rem',
   playButtonSize: '2.75rem',
   swatchSize: '9px',
@@ -468,10 +462,7 @@ export const TIMELINE_LAYOUT = {
   minuteWidth: '2.35rem',
   tickSize: '7px',
   tickRadius: LAYOUT.radiusPill,
-  activeBarWidth: '2px',
-  rowPadding: `${SPACING.xs} ${SPACING.sm}`,
   rowGap: SPACING.xs,
-  summaryPadding: `0 0 ${SPACING.xs}`,
 } as const
 
 // Venue palette (CSS variables resolved from the active theme palette)
@@ -481,7 +472,6 @@ export const VENUE_COLORS: Record<string, string> = Object.fromEntries(
 
 // Venue list
 export const VENUE_LIST = {
-  dragOverBorder: DRILL_COLORS.chipBorder,
   dragOverBackground: DRILL_COLORS.chipBackground,
   lowDataBadgeColor: THEME_COLORS.warning,
   lowDataLabel: 'low data',
@@ -496,7 +486,6 @@ export const VENUE_LIST = {
   unavailableOpacity: 0.45,
   draggingOpacity: 0.45,
   handleLetterSpacing: '-0.1em',
-  rowPadding: `${SPACING.xs} ${SPACING.sm}`,
   rowGap: SPACING.sm,
 } as const
 
@@ -512,7 +501,7 @@ export const LABELS = {
   bookLoadingSuffix: 'book…',
   bookLoadedSuffix: 'book loaded',
   rowsSuffix: 'rows',
-  timelineHeading: 'Timeline',
+  timelineHeading: 'Events',
   timelineCountSuffix: 'events',
   timelineEmpty: 'No timeline events in window.',
   venuesHeading: 'Venues',
@@ -559,14 +548,14 @@ export const LABELS = {
 } as const
 
 export const WALK_METRIC_TITLES = {
-  buySlip10: 'Buy slippage · $10',
-  buySlip100: 'Buy slippage · $100',
-  buySlip1000: 'Buy slippage · $1,000',
-  sellSlip10: 'Sell slippage · $10',
-  sellSlip100: 'Sell slippage · $100',
-  sellSlip1000: 'Sell slippage · $1,000',
-  spread10: 'Spread · $10',
-  liq5c: 'Liquidity · ±5¢',
+  buySlip10: 'Buy slippage, $10',
+  buySlip100: 'Buy slippage, $100',
+  buySlip1000: 'Buy slippage, $1,000',
+  sellSlip10: 'Sell slippage, $10',
+  sellSlip100: 'Sell slippage, $100',
+  sellSlip1000: 'Sell slippage, $1,000',
+  spread10: 'Spread, $10',
+  liq5c: 'Liquidity, ±5¢',
   mid: 'Mid price',
 } as const
 
@@ -728,8 +717,8 @@ export const COMPARE_CHART_LABELS = {
   priceTitle: 'best ask / mid / best bid (¢)',
   spreadTitle: 'spread (¢)',
   liquidityTitle: 'liquidity within 5¢ of mid ($)',
-  buySlippageTitle: 'buy slippage from mid (¢) · ✕ can’t fill',
-  sellSlippageTitle: 'sell slippage from mid (¢) · ✕ can’t fill',
+  buySlippageTitle: 'buy slippage from mid (¢), ✕ can’t fill',
+  sellSlippageTitle: 'sell slippage from mid (¢), ✕ can’t fill',
   ask: 'Ask',
   mid: 'Mid',
   bid: 'Bid',

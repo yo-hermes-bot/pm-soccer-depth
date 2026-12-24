@@ -125,9 +125,7 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
 <style scoped>
 .heatmap-panel {
   min-width: 0;
-  padding: var(--space-md) var(--space-lg);
-  border: none;
-  border-radius: 0;
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
   background: var(--color-panel);
 }
 
@@ -193,7 +191,6 @@ watch(() => props.panel.grid, draw, { flush: 'post' })
 .heatmap-caption {
   margin-top: var(--space-2xs);
   color: var(--color-muted);
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
 }
 </style>

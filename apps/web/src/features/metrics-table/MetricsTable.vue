@@ -224,7 +224,6 @@ function ageClass(ageSec: number | null): string {
 }
 
 .table-meta {
-  font-family: var(--font-mono);
   color: var(--color-muted);
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
@@ -243,7 +242,6 @@ function ageClass(ageSec: number | null): string {
 .table-scroll {
   max-height: var(--table-max-height);
   overflow: auto;
-  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .table {
@@ -300,7 +298,6 @@ function ageClass(ageSec: number | null): string {
 .table tbody tr.aggregate th,
 .table tbody tr.aggregate td {
   background: var(--table-aggregate-bg);
-  border-top: var(--border-width) solid var(--color-border);
   font-weight: var(--weight-medium);
 }
 
@@ -330,7 +327,6 @@ function ageClass(ageSec: number | null): string {
 
 .col-group {
   text-align: center;
-  border-left: var(--border-width) solid var(--color-border);
 }
 
 .venue-swatch {
@@ -360,6 +356,7 @@ tbody tr.aggregate .venue-label {
 
 td.not-fillable {
   color: v-bind('TABLE_CHART.notFillableColor');
+  font-family: var(--font-family);
   font-style: italic;
   font-size: var(--font-xs);
 }

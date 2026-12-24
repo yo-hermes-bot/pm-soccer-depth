@@ -45,7 +45,6 @@ const zoomOptions: Array<{ value: number; label: string }> = COMPARE_ZOOM_OPTION
   gap: var(--playback-gap);
   min-width: 0;
   padding: var(--playback-padding);
-  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 
@@ -56,7 +55,6 @@ const zoomOptions: Array<{ value: number; label: string }> = COMPARE_ZOOM_OPTION
   border-radius: var(--radius-sm);
   background: var(--color-panel-raised);
   color: var(--color-text);
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
   cursor: pointer;
   transition:

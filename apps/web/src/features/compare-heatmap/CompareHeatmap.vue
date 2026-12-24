@@ -38,6 +38,7 @@ const panels = computed<CompareHeatmapVenueData[]>(() => {
   <section class="compare-heatmap" aria-label="Liquidity heatmaps">
     <div v-if="panels.length > 0" class="heatmap-grid">
       <HeatmapPanel v-for="panel in panels" :key="panel.key" :panel="panel" />
+      <div class="ab-divider" aria-hidden="true" />
     </div>
     <p v-else class="heatmap-empty">{{ COMPARE_HEATMAP_LABELS.empty }}</p>
   </section>
@@ -46,15 +47,15 @@ const panels = computed<CompareHeatmapVenueData[]>(() => {
 <style scoped>
 .compare-heatmap {
   min-width: 0;
-  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 
 .heatmap-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--hairline-width);
-  background: var(--color-hairline);
+  gap: var(--space-2xl);
+  background: var(--color-panel);
 }
 
 .heatmap-empty {
@@ -67,6 +68,7 @@ const panels = computed<CompareHeatmapVenueData[]>(() => {
 @media (max-width: 767px) {
   .heatmap-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }
 </style>

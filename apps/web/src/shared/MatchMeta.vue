@@ -62,7 +62,7 @@ function formatNumber(value: number): string {
         {{ LABELS.bookLoadingPrefix }} {{ outcome }} {{ LABELS.bookLoadingSuffix }}
       </p>
       <p v-else-if="outcome && bookRowCount != null" class="book-status">
-        {{ outcome }} {{ LABELS.bookLoadedSuffix }} · {{ formatNumber(bookRowCount) }}
+        {{ outcome }} {{ LABELS.bookLoadedSuffix }}, {{ formatNumber(bookRowCount) }}
         {{ LABELS.rowsSuffix }}
       </p>
     </template>
@@ -112,7 +112,6 @@ function formatNumber(value: number): string {
   gap: var(--space-xs) var(--space-lg);
   margin: var(--space-md) 0 0;
   padding-top: var(--space-sm);
-  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .details dt {
@@ -132,9 +131,8 @@ function formatNumber(value: number): string {
 .book-status {
   margin: var(--space-sm) 0 0;
   padding-top: var(--space-sm);
-  border-top: var(--border-width) solid var(--color-hairline);
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--color-muted);
 }
 </style>

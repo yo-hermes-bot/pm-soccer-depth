@@ -232,16 +232,6 @@ function formatTimeLabel(t: number): string {
             :stroke="THEME_COLORS.grid"
             :stroke-width="WALK_CHART.gridStrokeWidth"
           />
-          <line
-            v-for="tick in xTicks"
-            :key="`xgrid-${tick}`"
-            :x1="xScale(tick)"
-            :x2="xScale(tick)"
-            :y1="0"
-            :y2="plotHeight"
-            :stroke="THEME_COLORS.grid"
-            :stroke-width="WALK_CHART.gridStrokeWidth"
-          />
         </g>
 
         <line
@@ -313,14 +303,6 @@ function formatTimeLabel(t: number): string {
             :stroke="THEME_COLORS.muted"
             :stroke-width="WALK_CHART.axisStrokeWidth"
           />
-          <line
-            :x1="0"
-            :x2="0"
-            :y1="0"
-            :y2="plotHeight"
-            :stroke="THEME_COLORS.muted"
-            :stroke-width="WALK_CHART.axisStrokeWidth"
-          />
 
           <g v-for="tick in xTicks" :key="`xtick-${tick}`">
             <line
@@ -343,14 +325,6 @@ function formatTimeLabel(t: number): string {
           </g>
 
           <g v-for="tick in yTicks" :key="`ytick-${tick}`">
-            <line
-              :x1="-WALK_CHART.tickLength"
-              :x2="0"
-              :y1="yScale(tick)"
-              :y2="yScale(tick)"
-              :stroke="THEME_COLORS.muted"
-              :stroke-width="WALK_CHART.axisStrokeWidth"
-            />
             <text
               :x="WALK_CHART.yTickLabelOffset"
               :y="yScale(tick)"
@@ -375,8 +349,6 @@ function formatTimeLabel(t: number): string {
   flex-direction: column;
   gap: var(--walk-body-gap);
   padding: var(--walk-header-padding);
-  border: none;
-  border-radius: 0;
   background: var(--color-panel);
   min-width: 0;
 }

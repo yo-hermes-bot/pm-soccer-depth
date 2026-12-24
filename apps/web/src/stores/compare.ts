@@ -86,7 +86,7 @@ export const useCompareStore = defineStore('compare', () => {
   const clockText = computed(() => formatClock(Math.round(currentSec.value), phases.value))
   const windowLabel = computed(
     () =>
-      `${formatClock(Math.round(windowStart.value), phases.value)} → ${formatClock(
+      `${formatClock(Math.round(windowStart.value), phases.value)} – ${formatClock(
         Math.round(windowEnd.value),
         phases.value,
       )}`,

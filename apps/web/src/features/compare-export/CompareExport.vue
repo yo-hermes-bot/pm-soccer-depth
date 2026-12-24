@@ -125,7 +125,6 @@ function onSaveClick(): void {
   align-items: center;
   gap: var(--space-sm);
   margin-left: auto;
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
 }
 
@@ -140,7 +139,6 @@ function onSaveClick(): void {
   border-radius: var(--radius-sm);
   background: var(--color-panel-raised);
   color: var(--color-text);
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
   cursor: pointer;

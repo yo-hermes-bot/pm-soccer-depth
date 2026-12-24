@@ -75,15 +75,25 @@ export function isMinorEvent(event: MatchEvent): boolean {
   return event.type === 'YELLOW_CARD' || event.type.includes('SUB')
 }
 
-/** Icon used by the event list and scrubber markers, matching claude.html. */
-export function eventIcon(event: MatchEvent): string {
+export type EventShape = 'goal' | 'card-yellow' | 'card-red' | 'var' | 'phase' | 'other'
+
+const PHASE_EVENT_TYPES = new Set([
+  'FIRST_HALF_START',
+  'FIRST_HALF_END',
+  'SECOND_HALF_START',
+  'SECOND_HALF_END',
+])
+
+/** Marker shape for an event list row: goal circle, card rectangle, or a plain tick. */
+export function eventShape(event: MatchEvent): EventShape {
   const type = event.type
-  if (/DISALLOW|CANCEL/.test(type)) return '🚫'
-  if (type === 'GOAL') return '⚽'
-  if (/RED|SECOND_YELLOW/.test(type)) return '🟥'
-  if (type === 'YELLOW_CARD') return '🟨'
-  if (type.includes('SUB')) return '⇄'
-  return '•'
+  if (/DISALLOW|CANCEL/.test(type)) return 'var'
+  if (type === 'GOAL') return 'goal'
+  if (/RED|SECOND_YELLOW/.test(type)) return 'card-red'
+  if (type.includes('CARD')) return 'card-yellow'
+  if (type.includes('VAR')) return 'var'
+  if (PHASE_EVENT_TYPES.has(type) || event.tag === 'phase') return 'phase'
+  return 'other'
 }
 
 /** Event label with the reference's substitution " on" suffix trimmed. */
@@ -102,7 +112,7 @@ export function isEventShown(event: MatchEvent, includeMinor: boolean, maxSec: n
 export interface CompareEventItem {
   event: MatchEvent
   index: number
-  icon: string
+  shape: EventShape
   label: string
   minute: number | null
   teamAbbr: string
@@ -111,7 +121,7 @@ export interface CompareEventItem {
 }
 
 /**
- * Visible events in timeline order with icons and running goal score.
+ * Visible events in timeline order with marker shapes and running goal score.
  * The running score counts every goal in meta.events, in order.
  */
 export function getCompareEvents(meta: GameMeta, includeMinor: boolean): CompareEventItem[] {
@@ -137,7 +147,7 @@ export function getCompareEvents(meta: GameMeta, includeMinor: boolean): Compare
     items.push({
       event,
       index,
-      icon: eventIcon(event),
+      shape: eventShape(event),
       label: eventLabel(event),
       minute: event.side ? event.minute : null,
       teamAbbr: eventTeamAbbreviation(teamName),

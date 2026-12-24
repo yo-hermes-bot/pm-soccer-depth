@@ -17,14 +17,14 @@ function onMinorChange(event: Event): void {
 
 <template>
   <aside class="compare-events" :aria-label="COMPARE_EVENTS_LABELS.sidebarAria">
-    <header class="events-header">
-      <h2 class="events-heading">{{ COMPARE_EVENTS_LABELS.heading }}</h2>
-      <span class="events-count">
+    <header class="section-heading-row">
+      <h2 class="section-heading">{{ COMPARE_EVENTS_LABELS.heading }}</h2>
+      <span class="section-count">
         {{ events.length }} {{ COMPARE_EVENTS_LABELS.countSuffix }}
       </span>
     </header>
 
-    <label class="minor-toggle">
+    <label class="checkbox-row minor-toggle">
       <input
         type="checkbox"
         :checked="store.minorEvents"
@@ -38,7 +38,7 @@ function onMinorChange(event: Event): void {
         v-for="item in events"
         :key="`${item.index}-${item.event.type}`"
         type="button"
-        class="event-row"
+        class="list-row event-row"
         :class="{
           goal: item.isGoal,
           selected: store.selectedEvent === item.event,
@@ -51,7 +51,7 @@ function onMinorChange(event: Event): void {
         <small class="event-minute">
           {{ item.minute != null ? `${item.minute}'` : '' }}
         </small>
-        <span class="event-icon" aria-hidden="true">{{ item.icon }}</span>
+        <span class="event-shape" :class="`event-shape-${item.shape}`" aria-hidden="true" />
         <span class="event-text">
           <span class="event-label">{{ item.label }}</span>
           <small v-if="item.teamAbbr" class="event-team">{{ item.teamAbbr }}</small>
@@ -68,51 +68,13 @@ function onMinorChange(event: Event): void {
   min-width: 0;
 }
 
-.events-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--timeline-summary-padding);
-}
-
-.events-heading {
-  margin: 0;
-  font-family: var(--font-family);
-  font-size: var(--font-md);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-normal);
-  color: var(--color-text);
-}
-
-.events-count {
-  font-family: var(--font-mono);
-  font-size: var(--font-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-muted);
-}
-
 .minor-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
   padding: var(--space-xs) 0;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--font-xs);
-  cursor: pointer;
-}
-
-.minor-toggle input {
-  margin: 0;
-  accent-color: var(--color-bid);
-  cursor: pointer;
 }
 
 .event-list {
   max-height: 65vh;
   overflow-y: auto;
-  border-top: var(--border-width) solid var(--color-hairline);
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
@@ -123,37 +85,28 @@ function onMinorChange(event: Event): void {
   align-items: center;
   gap: var(--timeline-row-gap);
   width: 100%;
-  padding: var(--timeline-row-padding);
   border: none;
-  border-bottom: var(--border-width) solid var(--color-hairline);
-  border-left: var(--accent-bar-width) solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--color-text);
   font-family: var(--font-family);
-  font-size: var(--font-sm);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--motion-fast) ease;
-}
-
-.event-row:last-child {
-  border-bottom: none;
-}
-
-.event-row:hover {
-  background: var(--tint-row-hover);
 }
 
 .event-row.selected {
-  border-left-color: var(--color-accent);
   background: var(--tint-active-row);
 }
 
 .event-minute,
-.event-team,
 .event-score {
   font-family: var(--font-mono);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.event-team {
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
@@ -162,11 +115,6 @@ function onMinorChange(event: Event): void {
 .event-row.goal .event-label {
   font-weight: var(--weight-semibold);
   color: var(--color-text-strong);
-}
-
-.event-icon {
-  text-align: center;
-  font-size: var(--font-xs);
 }
 
 .event-text {

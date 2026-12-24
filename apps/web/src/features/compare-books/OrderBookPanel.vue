@@ -160,7 +160,7 @@ const caption = computed(() => {
     props.depthUnit === 'usd'
       ? COMPARE_BOOKS_LABELS.depthCaptionUsd
       : COMPARE_BOOKS_LABELS.depthCaption
-  return props.hasRef ? `${base} · ${COMPARE_BOOKS_LABELS.refCaption}` : base
+  return props.hasRef ? `${base}, ${COMPARE_BOOKS_LABELS.refCaption}` : base
 })
 </script>
 
@@ -224,13 +224,6 @@ const caption = computed(() => {
             :y2="plotBottom"
             class="axis-line"
           />
-          <line
-            :x1="margin.left"
-            :x2="margin.left"
-            :y1="margin.top"
-            :y2="plotBottom"
-            class="axis-line"
-          />
           <g v-for="tick in xTicks" :key="`xt-${tick}`">
             <line
               :x1="xScale(tick)"
@@ -248,13 +241,6 @@ const caption = computed(() => {
             </text>
           </g>
           <g v-for="tick in yTicks" :key="`yt-${tick}`">
-            <line
-              :x1="margin.left - 4"
-              :x2="margin.left"
-              :y1="yScale(tick)"
-              :y2="yScale(tick)"
-              class="axis-line"
-            />
             <text
               :x="margin.left - 6"
               :y="yScale(tick)"
@@ -330,8 +316,6 @@ const caption = computed(() => {
 .book-panel {
   min-width: 0;
   padding: var(--space-md) var(--space-lg);
-  border: none;
-  border-radius: 0;
   background: var(--color-panel);
 }
 
@@ -353,7 +337,6 @@ const caption = computed(() => {
 }
 
 .book-caption {
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
@@ -431,6 +414,7 @@ const caption = computed(() => {
 }
 
 .ladder-head {
+  font-family: var(--font-family);
   color: var(--color-muted);
 }
 
@@ -474,6 +458,7 @@ const caption = computed(() => {
 
 .ladder-mid {
   padding: var(--space-3xs) var(--space-2xs);
+  font-family: var(--font-family);
   color: var(--color-text-strong);
   font-size: var(--font-lg);
   font-weight: var(--weight-bold);
@@ -486,7 +471,7 @@ const caption = computed(() => {
   padding: var(--space-3xs) var(--space-2xs);
   border-radius: var(--radius-sm);
   color: var(--color-text);
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
 }
 </style>

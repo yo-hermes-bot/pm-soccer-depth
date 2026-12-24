@@ -67,7 +67,7 @@ const visiblePhaseMarkers = computed(() =>
 
 function markerStyle(entry: TimelinePositionedMarker<TimelineMarker>): Record<string, string> {
   const style: Record<string, string> = { left: `${entry.leftPct}%` }
-  if (entry.item.color && entry.item.shape !== 'icon') {
+  if (entry.item.color) {
     style.backgroundColor = entry.item.color
   }
   return style
@@ -146,18 +146,14 @@ function onPhaseMarkerClick(marker: TimelinePhaseMarker, event: MouseEvent): voi
           :aria-label="entry.item.ariaLabel ?? entry.item.title"
           :aria-pressed="entry.item.active ? 'true' : 'false'"
           @click="onMarkerClick(entry.item, $event)"
-        >
-          <template v-if="entry.item.shape === 'icon'">{{ entry.item.icon }}</template>
-        </button>
+        />
         <span
           v-else
           class="event-marker"
           :class="[`marker-${entry.item.shape}`, { active: entry.item.active }]"
           :style="markerStyle(entry)"
           :title="entry.item.title"
-        >
-          <template v-if="entry.item.shape === 'icon'">{{ entry.item.icon }}</template>
-        </span>
+        />
       </template>
     </div>
 
@@ -305,11 +301,12 @@ function onPhaseMarkerClick(marker: TimelinePhaseMarker, event: MouseEvent): voi
   background: var(--marker-yellow);
 }
 
-.event-marker.marker-icon {
-  font-family: var(--font-mono);
-  font-size: var(--font-xs);
-  line-height: 1;
-  white-space: nowrap;
+.event-marker.marker-tick {
+  top: var(--space-2xs);
+  width: var(--timeline-tick-size);
+  height: var(--timeline-tick-size);
+  border-radius: var(--timeline-tick-radius);
+  background: var(--marker-other);
 }
 
 button.event-marker:hover,
@@ -423,7 +420,6 @@ button.event-marker:focus-visible {
   border: none;
   background: transparent;
   color: var(--color-muted);
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-normal);
@@ -445,7 +441,6 @@ button.event-marker:focus-visible {
   padding: 0 var(--space-3xs);
   overflow: hidden;
   color: var(--color-muted);
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
   line-height: var(--leading-snug);
   text-align: center;
@@ -463,7 +458,6 @@ button.event-marker:focus-visible {
   top: 0;
   height: var(--timeline-slider-score-lane-height);
   overflow: hidden;
-  border-right: var(--border-width) solid var(--color-hairline);
   border-radius: var(--radius-xs);
   color: var(--color-score-text);
   font-family: var(--font-mono);

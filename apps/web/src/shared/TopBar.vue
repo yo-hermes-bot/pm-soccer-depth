@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { LABELS, TOP_BAR_LABELS } from './constants'
 import type {
   TimelineMarker,
@@ -89,10 +90,25 @@ function onOutcomeClick(item: TopBarOutcome): void {
   if (props.outcomeDisabled || item.outcome === props.outcome) return
   emit('outcome-change', item.outcome)
 }
+
+const scrolled = ref(false)
+
+function onScroll(): void {
+  scrolled.value = window.scrollY > 0
+}
+
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+})
 </script>
 
 <template>
-  <header class="top-bar">
+  <header class="top-bar" :class="{ scrolled }">
     <div class="top-bar-row top-bar-row--primary">
       <nav class="page-switch" :aria-label="TOP_BAR_LABELS.pageAria">
         <a
@@ -204,8 +220,12 @@ function onOutcomeClick(item: TopBarOutcome): void {
   top: 0;
   z-index: var(--timeline-slider-sticky-z-index);
   background: var(--color-panel);
-  border-bottom: var(--border-width) solid var(--color-hairline);
+  border-bottom: var(--border-width) solid transparent;
   font-variant-numeric: tabular-nums;
+}
+
+.top-bar.scrolled {
+  border-bottom-color: var(--color-hairline);
 }
 
 .top-bar-row {
@@ -425,7 +445,6 @@ function onOutcomeClick(item: TopBarOutcome): void {
 }
 
 .clock-period {
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
   letter-spacing: var(--tracking-wide);
   color: var(--color-muted);

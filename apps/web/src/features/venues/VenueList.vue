@@ -26,10 +26,10 @@ function unavailableLabel(): string {
 
 function venueTitle(venue: { slug: string; notes: string[] }): string {
   if (isUnavailable(venue.slug)) {
-    const base = venue.notes.length > 0 ? ` · ${venue.notes.join(' · ')}` : ''
+    const base = venue.notes.length > 0 ? `, ${venue.notes.join(', ')}` : ''
     return `${venue.slug}: ${gameStore.outcome} market unavailable${base}`
   }
-  return venue.notes.length > 0 ? venue.notes.join(' · ') : 'Drag to reorder'
+  return venue.notes.length > 0 ? venue.notes.join(', ') : 'Drag to reorder'
 }
 
 function onDragStart(event: DragEvent, slug: string): void {
@@ -67,9 +67,9 @@ function onDragEnd(): void {
 
 <template>
   <section class="venue-list" aria-label="Venues">
-    <header class="venue-header">
-      <h2 class="venue-heading">{{ LABELS.venuesHeading }}</h2>
-      <span class="venue-count">
+    <header class="section-heading-row">
+      <h2 class="section-heading">{{ LABELS.venuesHeading }}</h2>
+      <span class="section-count">
         {{ filters.visibleVenues.length }}/{{ venues.length }} {{ LABELS.venuesShownSuffix }}
       </span>
     </header>
@@ -78,7 +78,7 @@ function onDragEnd(): void {
       <li
         v-for="venue in venues"
         :key="venue.slug"
-        class="venue-row"
+        class="list-row venue-row"
         :class="{
           hidden: !filters.isVenueVisible(venue.slug),
           unavailable: isUnavailable(venue.slug),
@@ -95,7 +95,6 @@ function onDragEnd(): void {
       >
         <span class="drag-handle" aria-hidden="true">{{ VENUE_LIST.handle }}</span>
         <input
-          class="venue-toggle"
           type="checkbox"
           :checked="filters.isVenueVisible(venue.slug)"
           :disabled="isUnavailable(venue.slug)"
@@ -115,28 +114,6 @@ function onDragEnd(): void {
 </template>
 
 <style scoped>
-.venue-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: var(--space-xs);
-}
-
-.venue-heading {
-  margin: 0;
-  font-size: var(--font-md);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-normal);
-  color: var(--color-text);
-}
-
-.venue-count {
-  font-family: var(--font-mono);
-  color: var(--color-muted);
-  font-size: var(--font-xs);
-  font-variant-numeric: tabular-nums;
-}
-
 .venue-empty {
   margin: 0;
   color: var(--color-muted);
@@ -149,28 +126,14 @@ function onDragEnd(): void {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .venue-row {
   display: flex;
   align-items: center;
   gap: var(--venue-row-gap);
-  padding: var(--venue-row-padding);
-  border-bottom: var(--border-width) solid var(--color-hairline);
-  border-radius: 0;
-  font-size: var(--font-md);
   cursor: grab;
   user-select: none;
-  transition: background-color var(--motion-fast) ease;
-}
-
-.venue-row:last-child {
-  border-bottom: none;
-}
-
-.venue-row:hover {
-  background: var(--tint-row-hover);
 }
 
 .venue-row.dragging {
@@ -179,7 +142,6 @@ function onDragEnd(): void {
 
 .venue-row.drag-over {
   background: v-bind('VENUE_LIST.dragOverBackground');
-  box-shadow: inset var(--timeline-active-bar-width) 0 0 v-bind('VENUE_LIST.dragOverBorder');
 }
 
 .venue-row.hidden .venue-label,
@@ -207,12 +169,6 @@ function onDragEnd(): void {
   letter-spacing: var(--venue-handle-tracking);
 }
 
-.venue-toggle {
-  margin: 0;
-  accent-color: var(--color-bid);
-  cursor: pointer;
-}
-
 .venue-swatch {
   display: inline-block;
   width: var(--venue-swatch-width);
@@ -235,7 +191,6 @@ function onDragEnd(): void {
   border: var(--border-width) solid v-bind('VENUE_LIST.lowDataBadgeColor');
   border-radius: var(--radius-xs);
   color: v-bind('VENUE_LIST.lowDataBadgeColor');
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
   white-space: nowrap;
 }

@@ -69,20 +69,15 @@ const clockPeriod = computed(
 
 const bands = computed(() => buildPhaseBands(store.meta, store.maxSec))
 
-function isRedCard(type: string): boolean {
-  return /RED|SECOND_YELLOW/.test(type)
-}
-
 const markers = computed<TimelineMarker[]>(() => {
   const meta = store.meta
   if (!meta) return []
   return getCompareEvents(meta, store.minorEvents).flatMap<TimelineMarker>((item) => {
-    if (item.icon === '•') return []
     const t = item.event.t_sec
     const type = item.event.type
     const title = `${item.label} ${formatClock(Math.round(t), store.phases)}`
     const key = `${item.index}-${type}`
-    if (type === 'GOAL') {
+    if (item.shape === 'goal') {
       return [
         {
           key,
@@ -94,26 +89,31 @@ const markers = computed<TimelineMarker[]>(() => {
         },
       ]
     }
-    if (type === 'YELLOW_CARD' || isRedCard(type)) {
+    if (item.shape === 'card-yellow' || item.shape === 'card-red') {
       return [
         {
           key,
           tSec: t,
           shape: 'card',
-          color: isRedCard(type)
-            ? PLAYBACK_COLORS.redCardMarker
-            : PLAYBACK_COLORS.yellowCardMarker,
+          color:
+            item.shape === 'card-red'
+              ? PLAYBACK_COLORS.redCardMarker
+              : PLAYBACK_COLORS.yellowCardMarker,
           title,
           ariaLabel: title,
         },
       ]
     }
+    if (item.shape === 'phase') return []
     return [
       {
         key,
         tSec: t,
-        shape: 'icon',
-        icon: item.icon,
+        shape: 'tick',
+        color:
+          item.shape === 'var'
+            ? PLAYBACK_COLORS.redCardMarker
+            : PLAYBACK_COLORS.otherMarker,
         title,
         ariaLabel: title,
       },
@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
         <p v-if="store.error" class="error" role="alert">{{ store.error }}</p>
 
         <div class="rail-section">
-          <h2 class="section-title">Venues</h2>
+          <h2 class="section-heading">Venues</h2>
           <div class="venue-controls">
             <div class="venue-select">
               <span class="venue-tag" :style="{ color: COMPARE_VENUE_COLORS.a }">A</span>
@@ -285,19 +285,11 @@ onBeforeUnmount(() => {
   --timeline-phase-second-half: var(--color-ask);
 }
 
-.section-title {
-  margin: 0 0 var(--space-sm);
-  font-family: var(--font-family);
-  font-size: var(--font-md);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-normal);
-  color: var(--color-text);
-}
-
 .venue-controls {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 
 .venue-select {
@@ -309,7 +301,6 @@ onBeforeUnmount(() => {
 
 .venue-tag {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
   font-weight: var(--weight-bold);
 }
@@ -326,7 +317,6 @@ onBeforeUnmount(() => {
 .compare-loading p {
   margin: 0;
   color: var(--color-muted);
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
 }
 </style>
