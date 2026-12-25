@@ -1,7 +1,8 @@
 # 008 – Move computations from Vue to Python prep (incl. heatmap bins + level counts)
 
-- Status: draft spec – 2026-12-25 (branch `spec/008-move-computations-to-python`)
+- Status: complete, awaiting human review – 2026-12-25 (branch `spec/008-move-computations-to-python`, stacked on `spec/007-ui-consistency`)
 - Owner: human
+- Executor: orchestrator (Muse Ember 1.1) with one fresh subagent per task (`openrouter/meta/muse-ember-1.1`)
 - Zero code in this spec – pseudo code only.
 - ADR: `docs/adr/0008-move-computations-to-python.md` (written in T8)
 - Profile script/outputs (throwaway, not committed): `/tmp/opencode/profile_heatmap.py`, `/tmp/opencode/profile_out/`
@@ -196,11 +197,11 @@ settings to /tmp, compare file sizes. Rewriting unchanged reproduces original si
     scores, greyed unavailable venues, warnings panel); typecheck/build pass.
   - Commit: ce16319
 
-- [ ] **T8 – Regenerate data, size audit, docs.**
+- [x] **T8 – Regenerate data, size audit, docs.**
   - Regenerate `data/processed` for all games; print before/after sizes vs profile table.
   - Sweep for dead Vue code (moved helpers, unused types/tokens). Check whether
     `docs/er-diagram.md` needs the new columns; write ADR 0008 with decisions + profile.
   - Human verifier: size table in report vs profile (≈+48% total expected); both routes
     load regenerated data with no console errors, light and dark; pytest + typecheck +
     build pass.
-  - Commit: —
+  - Commit: 67bbc5a
