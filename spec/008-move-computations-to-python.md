@@ -152,11 +152,11 @@ settings to /tmp, compare file sizes. Rewriting unchanged reproduces original si
     slip-from-mid null but touch spread present).
   - Commit: a2471f9
 
-- [ ] **T2 – Python `last_update_age_s`.**
+- [x] **T2 – Python `last_update_age_s`.**
   - Compute per grid row in venue t-order (and aggregate sequence); null resets the run.
   - Human verifier: fixture grid with unchanged/changed/gap seconds yields ages
     0,1,2,0,null,0 as specified; pytest passes.
-  - Commit: —
+  - Commit: 0326cc0
 
 - [ ] **T3 – Python heatmap bins (`heat_bins_bid_usd`, `heat_bins_ask_usd`).**
   - Binning exactly as pseudo above, incl. forward-fill carry and aggregate merged levels.
