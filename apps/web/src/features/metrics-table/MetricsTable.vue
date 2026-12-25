@@ -6,9 +6,11 @@ import {
   TABLE_METRIC_COLUMNS,
   tableVenueInput,
   type TableCell,
+  type TableMetricColumn,
   type TableRow,
   type TableVenueInput,
 } from '../../charts/table'
+import { formatClock, getPhaseTimes } from '../../shared/compare'
 import { LABELS, TABLE_CHART, THEME_COLORS, VENUE_COLORS } from '../../shared/constants'
 import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
@@ -57,6 +59,10 @@ const venueInputs = computed<TableVenueInput[]>(() => {
   return inputs
 })
 
+const phases = computed(() => (meta.value ? getPhaseTimes(meta.value) : null))
+
+const tableTime = computed(() => formatClock(currentT.value, phases.value))
+
 const rows = computed<TableRow[]>(() => {
   const frame = gameStore.book
   if (!frame) return []
@@ -67,15 +73,18 @@ const buyColumns = TABLE_METRIC_COLUMNS.filter((column) => column.group === 'buy
 const sellColumns = TABLE_METRIC_COLUMNS.filter((column) => column.group === 'sell')
 const quoteColumns = TABLE_METRIC_COLUMNS.filter((column) => column.group === 'quote')
 
-function cellText(row: TableRow, cell: TableCell, unit: 'cents' | 'usd'): string {
+function cellText(row: TableRow, cell: TableCell, column: TableMetricColumn): string {
   if (!row.hasRow) return TABLE_CHART.missingValue
-  if (cell.value === null) return TABLE_CHART.notFillable
-  return formatWalkValue(cell.value, unit)
+  if (cell.value === null) {
+    return column.group === 'quote' ? TABLE_CHART.missingValue : TABLE_CHART.notFillable
+  }
+  return formatWalkValue(cell.value, column.unit)
 }
 
-function cellClass(row: TableRow, cell: TableCell): string {
+function cellClass(row: TableRow, cell: TableCell, column: TableMetricColumn): string {
   if (!row.hasRow) return 'missing'
-  return cell.value === null ? 'not-fillable' : ''
+  if (cell.value === null) return column.group === 'quote' ? 'missing' : 'not-fillable'
+  return ''
 }
 
 function ageText(ageSec: number | null): string {
@@ -92,10 +101,10 @@ function ageClass(ageSec: number | null): string {
 </script>
 
 <template>
-  <section class="metrics-table" aria-label="Metrics at slider time">
+  <section id="table" class="metrics-table" aria-label="Metrics at slider time">
     <header class="table-header">
       <div class="table-title-group">
-        <h2 class="table-title">{{ LABELS.tableTitlePrefix }} {{ currentT }}</h2>
+        <h2 class="table-title">{{ LABELS.tableTitlePrefix }} {{ tableTime }}</h2>
         <span class="table-meta">{{ rows.length }} {{ LABELS.tableVenuesSuffix }}</span>
       </div>
     </header>
@@ -161,26 +170,26 @@ function ageClass(ageSec: number | null): string {
             <td
               v-for="column in quoteColumns"
               :key="column.key"
-              :class="cellClass(row, row.cells[column.key])"
+              :class="cellClass(row, row.cells[column.key], column)"
               class="col-num"
             >
-              {{ cellText(row, row.cells[column.key], column.unit) }}
+              {{ cellText(row, row.cells[column.key], column) }}
             </td>
             <td
               v-for="column in buyColumns"
               :key="`buy-${column.key}`"
-              :class="cellClass(row, row.cells[column.key])"
+              :class="cellClass(row, row.cells[column.key], column)"
               class="col-num"
             >
-              {{ cellText(row, row.cells[column.key], column.unit) }}
+              {{ cellText(row, row.cells[column.key], column) }}
             </td>
             <td
               v-for="column in sellColumns"
               :key="`sell-${column.key}`"
-              :class="cellClass(row, row.cells[column.key])"
+              :class="cellClass(row, row.cells[column.key], column)"
               class="col-num"
             >
-              {{ cellText(row, row.cells[column.key], column.unit) }}
+              {{ cellText(row, row.cells[column.key], column) }}
             </td>
             <td :class="ageClass(row.lastUpdateAgeSec)" class="col-num col-age">
               {{ ageText(row.lastUpdateAgeSec) }}
@@ -224,7 +233,6 @@ function ageClass(ageSec: number | null): string {
 }
 
 .table-meta {
-  font-family: var(--font-mono);
   color: var(--color-muted);
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
@@ -243,7 +251,6 @@ function ageClass(ageSec: number | null): string {
 .table-scroll {
   max-height: var(--table-max-height);
   overflow: auto;
-  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .table {
@@ -300,7 +307,6 @@ function ageClass(ageSec: number | null): string {
 .table tbody tr.aggregate th,
 .table tbody tr.aggregate td {
   background: var(--table-aggregate-bg);
-  border-top: var(--border-width) solid var(--color-border);
   font-weight: var(--weight-medium);
 }
 
@@ -324,13 +330,12 @@ function ageClass(ageSec: number | null): string {
   background: var(--table-aggregate-bg);
 }
 
-.col-num {
+.table .col-num {
   text-align: right;
 }
 
-.col-group {
+.table .col-group {
   text-align: center;
-  border-left: var(--border-width) solid var(--color-border);
 }
 
 .venue-swatch {
@@ -360,6 +365,7 @@ tbody tr.aggregate .venue-label {
 
 td.not-fillable {
   color: v-bind('TABLE_CHART.notFillableColor');
+  font-family: var(--font-family);
   font-style: italic;
   font-size: var(--font-xs);
 }

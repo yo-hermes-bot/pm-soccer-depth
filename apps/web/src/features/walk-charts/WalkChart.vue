@@ -3,20 +3,47 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { scaleLinear } from 'd3-scale'
 import {
   buildWalkPath,
+  computeWalkDomain,
   formatWalkTick,
   formatWalkValue,
   type WalkMetricData,
 } from '../../charts/walk'
-import { HALFTIME_SHADE, LABELS, THEME_COLORS, WALK_CHART } from '../../shared/constants'
+import { compareAxisTickLabel, getCompareTimeTicks } from '../../charts/compareCharts'
+import {
+  CHART_HOVER,
+  COMPARE_CHART,
+  HALFTIME_SHADE,
+  LABELS,
+  TABLE_CHART,
+  THEME_COLORS,
+  WALK_CHART,
+} from '../../shared/constants'
+import { clamp, formatClock, type PhaseTimes } from '../../shared/compare'
+import {
+  clearHoverSec,
+  hoverReadoutLeftPx,
+  setHoverSec,
+  useChartHover,
+  type ChartHoverItem,
+} from '../../shared/chartHover'
+import ChartHoverReadout from '../../shared/ChartHoverReadout.vue'
 
-const props = defineProps<{
-  data: WalkMetricData
-  currentT: number
-  nSeconds: number
-  rangeStart: number
-  rangeEnd: number
-  windowStartMs: number | null
-  halfTime: { start: number; end: number } | null
+const props = withDefaults(
+  defineProps<{
+    data: WalkMetricData
+    currentT: number
+    nSeconds: number
+    rangeStart: number
+    rangeEnd: number
+    phases: PhaseTimes | null
+    goalTimes: number[]
+    showTimeLabels?: boolean
+  }>(),
+  { showTimeLabels: true },
+)
+
+const emit = defineEmits<{
+  seek: [sec: number]
 }>()
 
 const bodyRef = ref<HTMLElement | null>(null)
@@ -38,11 +65,22 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  clearHoverSec(hoverSource.value)
 })
 
 const margin = WALK_CHART.margin
 const plotWidth = computed(() => Math.max(10, bodyWidth.value - margin.left - margin.right))
-const plotHeight = WALK_CHART.height - margin.top - margin.bottom
+const chartHeight = computed(() =>
+  props.showTimeLabels
+    ? WALK_CHART.height
+    : WALK_CHART.height - (margin.bottom - WALK_CHART.noLabelMarginBottom),
+)
+const plotHeight = computed(
+  () =>
+    chartHeight.value -
+    margin.top -
+    (props.showTimeLabels ? margin.bottom : WALK_CHART.noLabelMarginBottom),
+)
 const clipId = computed(() => `walk-clip-${props.data.metric.key}`)
 
 const xDomain = computed<[number, number]>(() => {
@@ -58,59 +96,104 @@ const xScale = computed(() =>
     .range([0, plotWidth.value]),
 )
 
-const rangeStats = computed(() => {
+const yDomain = computed<[number, number]>(() => {
   const [from, to] = xDomain.value
-  let lo = Number.POSITIVE_INFINITY
-  let hi = Number.NEGATIVE_INFINITY
-  let hasData = false
-  for (const series of props.data.series) {
-    const end = Math.min(series.values.length - 1, to)
-    for (let t = Math.max(0, from); t <= end; t += 1) {
-      const value = series.values[t]
-      if (!Number.isFinite(value)) continue
-      if (value < lo) lo = value
-      if (value > hi) hi = value
-      hasData = true
-    }
-  }
-  return { lo, hi, hasData }
+  return computeWalkDomain(
+    props.data.metric.key,
+    props.data.series.map((series) => series.values),
+    from,
+    to,
+  )
 })
 
-const yScale = computed(() => {
-  const current = props.data
-  const stats = rangeStats.value
-  let lo = stats.hasData ? stats.lo : current.yMin
-  let hi = stats.hasData ? stats.hi : current.yMax
-  if (current.metric.includeZero) {
-    lo = Math.min(0, lo)
-    hi = Math.max(0, hi)
-  }
-  if (!stats.hasData || lo === hi) {
-    return scaleLinear()
-      .domain([lo, hi === lo ? lo + 1 : hi])
-      .range([plotHeight, 0])
-  }
-  return scaleLinear()
-    .domain([lo, hi])
-    .nice(WALK_CHART.yTicks)
-    .range([plotHeight, 0])
-})
+const yScale = computed(() =>
+  scaleLinear().domain(yDomain.value).range([plotHeight.value, 0]).clamp(true),
+)
 
-const xTicks = computed(() => xScale.value.ticks(WALK_CHART.xTicks))
+const xTicks = computed(() => {
+  const [from, to] = xDomain.value
+  const ticks = getCompareTimeTicks(props.phases, from, to, 0, plotWidth.value)
+  return ticks.length > 0 ? ticks : xScale.value.ticks(WALK_CHART.xTicks)
+})
 const yTicks = computed(() => yScale.value.ticks(WALK_CHART.yTicks))
 
 const headX = computed(() => xScale.value(props.currentT))
 
 const halfTimeRect = computed(() => {
-  const half = props.halfTime
-  if (!half) return null
+  const phases = props.phases
+  if (!phases) return null
   const [from, to] = xDomain.value
-  const start = Math.max(from, half.start)
-  const end = Math.min(to, half.end)
+  const start = Math.max(from, phases.halfTime)
+  const end = Math.min(to, phases.secondHalf)
   if (end <= start) return null
   const xs = xScale.value
   const x = xs(start)
   return { x, width: Math.max(0, xs(end) - x) }
+})
+
+const goalLines = computed(() => {
+  const [from, to] = xDomain.value
+  return props.goalTimes
+    .filter((t) => t >= from && t <= to)
+    .map((t) => ({ t, x: xScale.value(t) }))
+})
+
+interface CappedMarker {
+  key: string
+  points: string
+  color: string
+}
+
+const cappedMarkers = computed<CappedMarker[]>(() => {
+  const [lo, hi] = yDomain.value
+  const [from, to] = xDomain.value
+  const xs = xScale.value
+  const size = WALK_CHART.cappedMarkerSize
+  const markers: CappedMarker[] = []
+  const lastMarkerX = new Map<string, number>()
+  for (const series of props.data.series) {
+    const end = Math.min(series.values.length - 1, to)
+    let runStart = -1
+    let runEdge: 'top' | 'bottom' | null = null
+    const flush = (runEnd: number) => {
+      if (runStart < 0 || runEdge === null) return
+      const edge = runEdge
+      const start = runStart
+      runStart = -1
+      runEdge = null
+      const mid = Math.round((start + runEnd) / 2)
+      const x = xs(mid)
+      const cellKey = `${series.slug}-${edge}`
+      const lastX = lastMarkerX.get(cellKey)
+      if (lastX !== undefined && x - lastX < COMPARE_CHART.markCellPixels) return
+      lastMarkerX.set(cellKey, x)
+      const points =
+        edge === 'top'
+          ? `${x - size},${1 + size} ${x + size},${1 + size} ${x},1`
+          : `${x - size},${plotHeight.value - 1 - size} ${x + size},${plotHeight.value - 1 - size} ${x},${plotHeight.value - 1}`
+      markers.push({ key: `${series.slug}-${edge}-${start}`, points, color: series.color })
+    }
+    for (let t = Math.max(0, from); t <= end; t += 1) {
+      const value = series.values[t]
+      const tol = WALK_CHART.cappedTolerance
+      const edge = !Number.isFinite(value)
+        ? null
+        : value > hi + tol
+          ? 'top'
+          : value < lo - tol
+            ? 'bottom'
+            : null
+      if (edge === null) {
+        flush(t - 1)
+      } else if (edge !== runEdge) {
+        flush(t - 1)
+        runStart = t
+        runEdge = edge
+      }
+    }
+    flush(end)
+  }
+  return markers
 })
 
 const paths = computed(() => {
@@ -154,6 +237,95 @@ const headDots = computed<HeadDot[]>(() => {
   return dots
 })
 
+const hoverState = useChartHover()
+const hoverSource = computed(() => `walk-${props.data.metric.key}`)
+const isHoverSource = computed(() => hoverState.value?.source === hoverSource.value)
+
+const hoverT = computed<number | null>(() => {
+  const sec = hoverState.value?.sec
+  if (sec == null) return null
+  const [from, to] = xDomain.value
+  return sec >= from && sec <= to ? sec : null
+})
+
+const hoverX = computed(() => (hoverT.value == null ? null : xScale.value(hoverT.value)))
+
+const hoverDots = computed<HeadDot[]>(() => {
+  const t = hoverT.value
+  if (t == null) return []
+  const xs = xScale.value
+  const ys = yScale.value
+  const dots: HeadDot[] = []
+  for (const series of props.data.series) {
+    if (t >= series.values.length) continue
+    const value = series.values[t]
+    if (!Number.isFinite(value)) continue
+    dots.push({
+      slug: series.slug,
+      color: series.color,
+      dashed: series.dashed,
+      x: xs(t),
+      y: ys(value),
+      radius: series.dashed ? WALK_CHART.dotRadius + 0.5 : WALK_CHART.dotRadius,
+    })
+  }
+  return dots
+})
+
+const hoverReadoutItems = computed<ChartHoverItem[]>(() => {
+  const t = hoverT.value
+  if (t == null) return []
+  return props.data.series.map((series) => {
+    const value = t < series.values.length ? series.values[t] : Number.NaN
+    return {
+      key: series.slug,
+      label: series.label,
+      color: series.color,
+      value: Number.isFinite(value)
+        ? formatWalkValue(value, props.data.metric.unit)
+        : props.data.hasData
+          ? '✕'
+          : TABLE_CHART.missingValue,
+    }
+  })
+})
+
+const hoverTimeLabel = computed(() =>
+  hoverT.value == null ? '' : formatClock(hoverT.value, props.phases),
+)
+
+const hoverReadoutStyle = computed<Record<string, string>>((): Record<string, string> => {
+  const x = hoverX.value
+  if (x == null) return {}
+  const readoutWidth = Math.min(CHART_HOVER.walkReadoutWidthPx, bodyWidth.value)
+  const left = hoverReadoutLeftPx(margin.left + x, 0, bodyWidth.value, readoutWidth)
+  return {
+    left: `${left}px`,
+    top: `${margin.top}px`,
+    width: `${readoutWidth}px`,
+  }
+})
+
+function secAtPointer(event: PointerEvent, rect: DOMRect): number {
+  const [from, to] = xDomain.value
+  const plotX = event.clientX - rect.left - margin.left
+  return clamp(Math.round(xScale.value.invert(plotX)), from, to)
+}
+
+function onPointerMove(event: PointerEvent): void {
+  const target = event.currentTarget as HTMLElement
+  setHoverSec(secAtPointer(event, target.getBoundingClientRect()), hoverSource.value)
+}
+
+function onPointerLeave(): void {
+  clearHoverSec(hoverSource.value)
+}
+
+function onClick(event: PointerEvent): void {
+  const target = event.currentTarget as HTMLElement
+  emit('seek', secAtPointer(event, target.getBoundingClientRect()))
+}
+
 const aggregateSeries = computed(
   () => props.data.series.find((series) => series.slug === 'all') ?? null,
 )
@@ -178,9 +350,14 @@ const headTitle = computed(() => {
   return `${LABELS.depthLegendAggregate} ${props.data.metric.title.toLowerCase()}: ${headText.value}`
 })
 
-function formatTimeLabel(t: number): string {
-  if (props.windowStartMs === null) return `${Math.round(t / 60)}m`
-  return new Date(props.windowStartMs + t * 1000).toISOString().slice(11, 16)
+function tickLabel(t: number): string {
+  return compareAxisTickLabel(t, props.phases)
+}
+
+function tickAnchor(index: number): 'start' | 'middle' | 'end' {
+  if (index === 0) return 'start'
+  if (index === xTicks.value.length - 1) return 'end'
+  return 'middle'
 }
 </script>
 
@@ -189,15 +366,22 @@ function formatTimeLabel(t: number): string {
     <header class="walk-header">
       <h3 class="walk-title">{{ data.metric.title }}</h3>
       <span class="walk-readout" :class="{ missing: headText === '✕' }" :title="headTitle">
+        <span class="walk-readout-label">{{ LABELS.depthLegendAggregate }}</span>
         {{ headText }}
       </span>
     </header>
 
-    <div ref="bodyRef" class="walk-body">
+    <div
+      ref="bodyRef"
+      class="walk-body"
+      @pointermove="onPointerMove"
+      @pointerleave="onPointerLeave"
+      @click="onClick"
+    >
       <svg
         class="walk-svg"
         :width="bodyWidth"
-        :height="WALK_CHART.height"
+        :height="chartHeight"
         role="img"
         :aria-label="`${data.metric.title} chart`"
       >
@@ -221,6 +405,18 @@ function formatTimeLabel(t: number): string {
         >
           <title>Half-time</title>
         </rect>
+        <line
+          v-for="goal in goalLines"
+          :key="`goal-${goal.t}`"
+          :x1="goal.x"
+          :x2="goal.x"
+          y1="0"
+          :y2="plotHeight"
+          :stroke="THEME_COLORS.muted"
+          :stroke-width="WALK_CHART.gridStrokeWidth"
+          :stroke-dasharray="WALK_CHART.goalDash"
+          pointer-events="none"
+        />
         <g class="grid">
           <line
             v-for="tick in yTicks"
@@ -229,16 +425,6 @@ function formatTimeLabel(t: number): string {
             :x2="plotWidth"
             :y1="yScale(tick)"
             :y2="yScale(tick)"
-            :stroke="THEME_COLORS.grid"
-            :stroke-width="WALK_CHART.gridStrokeWidth"
-          />
-          <line
-            v-for="tick in xTicks"
-            :key="`xgrid-${tick}`"
-            :x1="xScale(tick)"
-            :x2="xScale(tick)"
-            :y1="0"
-            :y2="plotHeight"
             :stroke="THEME_COLORS.grid"
             :stroke-width="WALK_CHART.gridStrokeWidth"
           />
@@ -291,6 +477,33 @@ function formatTimeLabel(t: number): string {
           />
         </g>
 
+        <line
+          v-if="hoverX != null"
+          data-chart-hover
+          class="hover-guide"
+          :x1="hoverX"
+          :x2="hoverX"
+          y1="0"
+          :y2="plotHeight"
+          :stroke="THEME_COLORS.text"
+          :stroke-width="CHART_HOVER.strokeWidth"
+          :stroke-dasharray="CHART_HOVER.dash"
+          pointer-events="none"
+        />
+
+        <g class="hover-dots" data-chart-hover pointer-events="none">
+          <circle
+            v-for="dot in hoverDots"
+            :key="`hover-${dot.slug}`"
+            :cx="dot.x"
+            :cy="dot.y"
+            :r="dot.radius"
+            :fill="dot.color"
+            :stroke="THEME_COLORS.background"
+            :stroke-width="WALK_CHART.dotStrokeWidth"
+          />
+        </g>
+
         <g class="head-dots">
           <circle
             v-for="dot in headDots"
@@ -304,6 +517,15 @@ function formatTimeLabel(t: number): string {
           />
         </g>
 
+        <g class="capped-markers" pointer-events="none">
+          <polygon
+            v-for="marker in cappedMarkers"
+            :key="marker.key"
+            :points="marker.points"
+            :fill="marker.color"
+          />
+        </g>
+
         <g class="axes">
           <line
             :x1="0"
@@ -313,16 +535,8 @@ function formatTimeLabel(t: number): string {
             :stroke="THEME_COLORS.muted"
             :stroke-width="WALK_CHART.axisStrokeWidth"
           />
-          <line
-            :x1="0"
-            :x2="0"
-            :y1="0"
-            :y2="plotHeight"
-            :stroke="THEME_COLORS.muted"
-            :stroke-width="WALK_CHART.axisStrokeWidth"
-          />
 
-          <g v-for="tick in xTicks" :key="`xtick-${tick}`">
+          <g v-if="showTimeLabels" v-for="(tick, tickIndex) in xTicks" :key="`xtick-${tick}`">
             <line
               :x1="xScale(tick)"
               :x2="xScale(tick)"
@@ -334,23 +548,15 @@ function formatTimeLabel(t: number): string {
             <text
               :x="xScale(tick)"
               :y="plotHeight + WALK_CHART.xTickLabelOffset"
-              text-anchor="middle"
+              :text-anchor="tickAnchor(tickIndex)"
               :fill="THEME_COLORS.muted"
               :font-size="WALK_CHART.tickFontSize"
             >
-              {{ formatTimeLabel(tick) }}
+              {{ tickLabel(tick) }}
             </text>
           </g>
 
           <g v-for="tick in yTicks" :key="`ytick-${tick}`">
-            <line
-              :x1="-WALK_CHART.tickLength"
-              :x2="0"
-              :y1="yScale(tick)"
-              :y2="yScale(tick)"
-              :stroke="THEME_COLORS.muted"
-              :stroke-width="WALK_CHART.axisStrokeWidth"
-            />
             <text
               :x="WALK_CHART.yTickLabelOffset"
               :y="yScale(tick)"
@@ -365,6 +571,12 @@ function formatTimeLabel(t: number): string {
         </g>
       </g>
       </svg>
+      <ChartHoverReadout
+        v-if="hoverT != null && isHoverSource"
+        :time-label="hoverTimeLabel"
+        :items="hoverReadoutItems"
+        :position-style="hoverReadoutStyle"
+      />
     </div>
   </article>
 </template>
@@ -375,8 +587,6 @@ function formatTimeLabel(t: number): string {
   flex-direction: column;
   gap: var(--walk-body-gap);
   padding: var(--walk-header-padding);
-  border: none;
-  border-radius: 0;
   background: var(--color-panel);
   min-width: 0;
 }
@@ -405,12 +615,22 @@ function formatTimeLabel(t: number): string {
 }
 
 .walk-readout.missing {
-  color: var(--color-ask);
+  color: var(--color-muted);
+}
+
+.walk-readout-label {
+  margin-right: var(--space-2xs);
+  font-family: var(--font-family);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-muted);
 }
 
 .walk-body {
+  position: relative;
   min-width: 0;
   overflow: hidden;
+  cursor: crosshair;
 }
 
 .walk-svg {
@@ -421,5 +641,11 @@ function formatTimeLabel(t: number): string {
 .walk-svg text {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .walk-title {
+    white-space: nowrap;
+  }
 }
 </style>

@@ -6,7 +6,8 @@ import {
   COMPARE_DEPTH_RANGES,
   COMPARE_DEPTH_UNITS,
   COMPARE_DEPTH_UNIT_LABELS,
-  COMPARE_VENUE_COLORS,
+  THEME_COLORS,
+  VENUE_COLORS,
   type CompareDepthRange,
   type CompareDepthUnit,
 } from '../../shared/constants'
@@ -48,13 +49,13 @@ const panels = computed<CompareBookVenueData[]>(() => {
       key: 'a',
       slug: store.venueA,
       venueIndex: store.venueAIndex,
-      color: COMPARE_VENUE_COLORS.a,
+      color: VENUE_COLORS[store.venueA] ?? THEME_COLORS.muted,
     },
     {
       key: 'b',
       slug: store.venueB,
       venueIndex: store.venueBIndex,
-      color: COMPARE_VENUE_COLORS.b,
+      color: VENUE_COLORS[store.venueB] ?? THEME_COLORS.muted,
     },
   ]
   return defs.map((def) => {
@@ -93,13 +94,13 @@ function onHeatmapFullChange(event: Event): void {
 </script>
 
 <template>
-  <section class="compare-books" aria-label="Order books">
+  <section id="books" class="compare-books" aria-label="Order books">
     <div
       class="book-controls"
       role="group"
       :aria-label="COMPARE_BOOKS_LABELS.controlsAria"
     >
-      <label class="book-control">
+      <label class="checkbox-row book-control">
         <input
           type="checkbox"
           :checked="store.showLadder"
@@ -107,7 +108,7 @@ function onHeatmapFullChange(event: Event): void {
         />
         <span>{{ COMPARE_BOOKS_LABELS.ladderToggle }}</span>
       </label>
-      <div class="book-control">
+      <div class="book-control depth-control">
         <span>{{ COMPARE_BOOKS_LABELS.depthRange }}</span>
         <DropdownSelect
           :modelValue="store.depthRange"
@@ -117,7 +118,7 @@ function onHeatmapFullChange(event: Event): void {
           @update:modelValue="store.depthRange = $event"
         />
       </div>
-      <div class="book-control">
+      <div class="book-control depth-control">
         <span>{{ COMPARE_BOOKS_LABELS.depthUnit }}</span>
         <DropdownSelect
           :modelValue="store.depthUnit"
@@ -127,7 +128,7 @@ function onHeatmapFullChange(event: Event): void {
           @update:modelValue="store.depthUnit = $event"
         />
       </div>
-      <label class="book-control">
+      <label class="checkbox-row book-control">
         <input
           type="checkbox"
           :checked="store.heatmapFullRange"
@@ -147,6 +148,7 @@ function onHeatmapFullChange(event: Event): void {
         :depth-unit="store.depthUnit"
         :has-ref="store.refSec != null"
       />
+      <div class="ab-divider" aria-hidden="true" />
     </div>
   </section>
 </template>
@@ -154,7 +156,6 @@ function onHeatmapFullChange(event: Event): void {
 <style scoped>
 .compare-books {
   min-width: 0;
-  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 
@@ -175,23 +176,41 @@ function onHeatmapFullChange(event: Event): void {
   white-space: nowrap;
 }
 
-.book-control input[type='checkbox'] {
-  margin: 0;
-  accent-color: var(--color-bid);
-  cursor: pointer;
-}
-
 .book-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--hairline-width);
-  border-top: var(--border-width) solid var(--color-hairline);
-  background: var(--color-hairline);
+  gap: var(--space-2xl);
+  background: var(--color-panel);
 }
 
 @media (max-width: 767px) {
+  .book-controls {
+    gap: var(--space-sm);
+  }
+
+  .book-control {
+    flex: 1 1 100%;
+  }
+
+  div.book-control {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+  }
+
+  .depth-control {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .depth-control :deep(.dropdown) {
+    width: 100%;
+  }
+
   .book-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }
 </style>

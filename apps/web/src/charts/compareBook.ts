@@ -135,11 +135,13 @@ export function formatDepthValue(
 }
 
 export function formatCents(value: number): string {
-  return `${value.toFixed(2)}¢`
+  const core = value.toFixed(2)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
 }
 
 export function formatPriceTick(value: number): string {
-  return `${Number.isInteger(value) ? value : value.toFixed(1)}¢`
+  const core = Number.isInteger(value) ? String(value) : value.toFixed(1)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
 }
 
 export interface CompareBookVenueData {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { LABELS, TIMELINE_COLORS } from '../../shared/constants'
+import { eventShape, type EventShape } from '../../shared/compare'
 import type { MatchEvent } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { matchEventKey, useFiltersStore } from '../../stores/filters'
@@ -16,7 +17,7 @@ interface TimelineItem {
   event: MatchEvent
   key: string
   minuteLabel: string
-  tone: string
+  shape: EventShape
 }
 
 const PHASE_SHORT: Record<string, string> = {
@@ -24,14 +25,6 @@ const PHASE_SHORT: Record<string, string> = {
   FIRST_HALF_END: 'HT',
   SECOND_HALF_START: '2H',
   SECOND_HALF_END: 'FT',
-}
-
-function toneFor(event: MatchEvent): string {
-  if (event.type === 'GOAL') return 'goal'
-  if (event.type.includes('CARD')) return 'card'
-  if (event.type in PHASE_SHORT || event.tag === 'phase') return 'phase'
-  if (event.type === 'GOAL_DISALLOWED' || event.type.includes('VAR')) return 'var'
-  return 'other'
 }
 
 const items = computed<TimelineItem[]>(() => {
@@ -47,7 +40,7 @@ const items = computed<TimelineItem[]>(() => {
         event.minute > 0
           ? `${event.minute}'`
           : (PHASE_SHORT[event.type] ?? '—'),
-      tone: toneFor(event),
+      shape: eventShape(event),
     }))
 })
 </script>
@@ -55,9 +48,9 @@ const items = computed<TimelineItem[]>(() => {
 <template>
   <section class="timeline" aria-label="Match event timeline">
     <details open class="timeline-details">
-      <summary class="timeline-summary">
-        <span class="timeline-heading">{{ LABELS.timelineHeading }}</span>
-        <span class="timeline-count">{{ items.length }} {{ LABELS.timelineCountSuffix }}</span>
+      <summary class="timeline-summary section-heading-row">
+        <span class="section-heading">{{ LABELS.timelineHeading }}</span>
+        <span class="section-count">{{ items.length }} {{ LABELS.timelineCountSuffix }}</span>
       </summary>
       <p v-if="items.length === 0" class="timeline-empty">{{ LABELS.timelineEmpty }}</p>
       <div v-else class="event-list">
@@ -65,9 +58,9 @@ const items = computed<TimelineItem[]>(() => {
           v-for="item in items"
           :key="item.key"
           type="button"
-          class="event-row"
+          class="list-row event-row"
           :class="[
-            `tone-${item.tone}`,
+            `shape-${item.shape}`,
             {
               active: filters.drilledKey === item.key,
               played: item.event.t_sec <= currentSecond,
@@ -83,7 +76,7 @@ const items = computed<TimelineItem[]>(() => {
           @click="filters.toggleDrill(item.event)"
         >
           <span class="event-minute">{{ item.minuteLabel }}</span>
-          <span class="event-tick" aria-hidden="true" />
+          <span class="event-shape" :class="`event-shape-${item.shape}`" aria-hidden="true" />
           <span class="event-label">{{ item.event.label }}</span>
           <span v-if="item.event.team_name" class="event-team">{{ item.event.team_name }}</span>
         </button>
@@ -98,26 +91,8 @@ const items = computed<TimelineItem[]>(() => {
 }
 
 .timeline-summary {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: var(--timeline-summary-padding);
   cursor: pointer;
   user-select: none;
-}
-
-.timeline-heading {
-  font-size: var(--font-md);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-normal);
-  color: var(--color-text);
-}
-
-.timeline-count {
-  font-family: var(--font-mono);
-  color: var(--color-muted);
-  font-size: var(--font-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 .timeline-empty {
@@ -130,8 +105,6 @@ const items = computed<TimelineItem[]>(() => {
 .event-list {
   display: flex;
   flex-direction: column;
-  max-height: var(--timeline-max-height);
-  overflow-y: auto;
 }
 
 .event-row {
@@ -140,40 +113,15 @@ const items = computed<TimelineItem[]>(() => {
   align-items: center;
   gap: var(--timeline-row-gap);
   width: 100%;
-  padding: var(--timeline-row-padding);
   border: none;
-  border-bottom: var(--border-width) solid var(--color-hairline);
-  border-left: var(--timeline-active-bar-width) solid transparent;
   border-radius: 0;
   background: transparent;
   color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-sm);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--motion-fast) ease;
-}
-
-.event-row:last-child {
-  border-bottom: none;
-}
-
-.event-row:hover {
-  background: v-bind('TIMELINE_COLORS.hoverBackground');
 }
 
 .event-row.active {
-  border-left-color: v-bind('TIMELINE_COLORS.activeBorder');
-  background: v-bind('TIMELINE_COLORS.activeBackground');
-}
-
-.event-row.played {
-  border-left-color: v-bind('TIMELINE_COLORS.playedBorder');
-  background: v-bind('TIMELINE_COLORS.playedBackground');
-}
-
-.event-row.active.played {
-  border-left-color: v-bind('TIMELINE_COLORS.activeBorder');
   background: v-bind('TIMELINE_COLORS.activeBackground');
 }
 
@@ -181,39 +129,11 @@ const items = computed<TimelineItem[]>(() => {
   opacity: v-bind('TIMELINE_COLORS.futureOpacity');
 }
 
-.event-row.played .event-minute {
-  color: v-bind('TIMELINE_COLORS.playedBorder');
-}
-
 .event-minute {
   font-family: var(--font-mono);
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
   font-size: var(--font-xs);
-}
-
-.event-tick {
-  display: inline-block;
-  width: var(--timeline-tick-size);
-  height: var(--timeline-tick-size);
-  border-radius: var(--timeline-tick-radius);
-  background: v-bind('TIMELINE_COLORS.other');
-}
-
-.tone-goal .event-tick {
-  background: v-bind('TIMELINE_COLORS.goal');
-}
-
-.tone-card .event-tick {
-  background: v-bind('TIMELINE_COLORS.card');
-}
-
-.tone-phase .event-tick {
-  background: var(--color-muted-dim);
-}
-
-.tone-var .event-tick {
-  background: v-bind('TIMELINE_COLORS.var');
 }
 
 .event-label {
@@ -228,20 +148,12 @@ const items = computed<TimelineItem[]>(() => {
   white-space: nowrap;
 }
 
-.tone-goal .event-label {
+.shape-goal .event-label {
   color: v-bind('TIMELINE_COLORS.goal');
   font-weight: var(--weight-semibold);
 }
 
-.tone-card .event-label {
-  color: v-bind('TIMELINE_COLORS.card');
-}
-
-.tone-phase .event-label {
+.shape-phase .event-label {
   color: var(--color-muted);
-}
-
-.tone-var .event-label {
-  color: v-bind('TIMELINE_COLORS.var');
 }
 </style>

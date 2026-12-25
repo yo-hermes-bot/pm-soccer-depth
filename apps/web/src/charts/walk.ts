@@ -1,5 +1,6 @@
-import { WALK_METRIC_TITLES } from '../shared/constants'
+import { COMPARE_CHART, WALK_METRIC_TITLES } from '../shared/constants'
 import type { BookRow } from '../shared/types'
+import { quantileSorted } from './compareCharts'
 
 export type WalkMetricKey =
   | 'buy_slip_10_c'
@@ -22,7 +23,6 @@ export interface WalkMetricDef {
   column: WalkColumn
   title: string
   unit: WalkMetricUnit
-  includeZero: boolean
 }
 
 export const WALK_METRICS: readonly WalkMetricDef[] = [
@@ -32,7 +32,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'left',
     title: WALK_METRIC_TITLES.buySlip10,
     unit: 'cents',
-    includeZero: true,
   },
   {
     key: 'buy_slip_100_c',
@@ -40,7 +39,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'left',
     title: WALK_METRIC_TITLES.buySlip100,
     unit: 'cents',
-    includeZero: true,
   },
   {
     key: 'buy_slip_1000_c',
@@ -48,7 +46,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'left',
     title: WALK_METRIC_TITLES.buySlip1000,
     unit: 'cents',
-    includeZero: true,
   },
   {
     key: 'sell_slip_10_c',
@@ -56,7 +53,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'right',
     title: WALK_METRIC_TITLES.sellSlip10,
     unit: 'cents',
-    includeZero: true,
   },
   {
     key: 'sell_slip_100_c',
@@ -64,7 +60,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'right',
     title: WALK_METRIC_TITLES.sellSlip100,
     unit: 'cents',
-    includeZero: true,
   },
   {
     key: 'sell_slip_1000_c',
@@ -72,7 +67,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'right',
     title: WALK_METRIC_TITLES.sellSlip1000,
     unit: 'cents',
-    includeZero: true,
   },
   {
     key: 'spread_10_c',
@@ -80,7 +74,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'left',
     title: WALK_METRIC_TITLES.spread10,
     unit: 'cents',
-    includeZero: true,
   },
   {
     key: 'liq_5c_usd',
@@ -88,7 +81,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'right',
     title: WALK_METRIC_TITLES.liq5c,
     unit: 'usd',
-    includeZero: true,
   },
   {
     key: 'mid_c',
@@ -96,7 +88,6 @@ export const WALK_METRICS: readonly WalkMetricDef[] = [
     column: 'left',
     title: WALK_METRIC_TITLES.mid,
     unit: 'cents',
-    includeZero: false,
   },
 ]
 
@@ -120,8 +111,6 @@ export interface WalkSeries {
 export interface WalkMetricData {
   metric: WalkMetricDef
   series: WalkSeries[]
-  yMin: number
-  yMax: number
   hasData: boolean
 }
 
@@ -159,38 +148,12 @@ export function buildWalkDatasets(
   }
 
   return WALK_METRICS.map((metric, m) => {
-    let min = Number.POSITIVE_INFINITY
-    let max = Number.NEGATIVE_INFINITY
     let hasData = false
-
     for (const seriesValues of valuesByMetric[m]) {
       for (let t = 0; t < length; t += 1) {
-        const value = seriesValues[t]
-        if (!Number.isFinite(value)) continue
-        if (value < min) min = value
-        if (value > max) max = value
-        hasData = true
+        if (Number.isFinite(seriesValues[t])) hasData = true
       }
     }
-
-    if (!hasData) {
-      min = 0
-      max = 1
-    } else {
-      // Remove tiny floating-point noise around zero (e.g. -1e-14 cents).
-      if (min < 0 && min > -1e-5) min = 0
-      if (metric.includeZero) {
-        min = Math.min(0, min)
-        max = Math.max(0, max)
-      }
-      if (min === max) {
-        const pad = Math.abs(min) > 1e-9 ? Math.abs(min) * 0.05 : 1
-        min -= pad
-        max += pad
-        if (metric.includeZero) min = Math.max(0, min)
-      }
-    }
-
     return {
       metric,
       series: venues.map((venue, v) => ({
@@ -200,11 +163,58 @@ export function buildWalkDatasets(
         dashed: venue.dashed,
         values: valuesByMetric[m][v],
       })),
-      yMin: min,
-      yMax: max,
       hasData,
     }
   })
+}
+
+export type WalkDomainKind = 'price' | 'nonNegative' | 'signed'
+
+export function walkDomainKind(key: WalkMetricKey): WalkDomainKind {
+  if (key === 'mid_c') return 'price'
+  if (key === 'spread_10_c') return 'signed'
+  return 'nonNegative'
+}
+
+/** Capped y domain over the visible range, same quantiles as the compare charts. */
+export function computeWalkDomain(
+  key: WalkMetricKey,
+  seriesValues: readonly Float32Array[],
+  from: number,
+  to: number,
+): [number, number] {
+  const kind = walkDomainKind(key)
+  const cfg = COMPARE_CHART.domain
+  const start = Math.round(from)
+  const end = Math.round(to)
+  const step = Math.max(1, Math.floor(Math.max(0, end - start) / COMPARE_CHART.domainSampleLimit))
+  const sampled: number[] = []
+  for (const values of seriesValues) {
+    const last = Math.min(values.length - 1, end)
+    for (let t = Math.max(0, start); t <= last; t += step) {
+      const value = values[t]
+      if (Number.isFinite(value)) sampled.push(value)
+    }
+  }
+  sampled.sort((a, b) => a - b)
+  if (kind === 'price') {
+    const lowQ = quantileSorted(sampled, cfg.priceLowQuantile) ?? 1
+    const highQ = quantileSorted(sampled, cfg.priceHighQuantile) ?? 99
+    const lo = Math.max(0, lowQ - cfg.pricePad)
+    const hi = Math.min(100, highQ + cfg.pricePad)
+    return hi > lo ? [lo, hi] : [0, 100]
+  }
+  if (kind === 'nonNegative') {
+    const q = quantileSorted(sampled, cfg.nonNegativeQuantile) ?? cfg.fallbackMax
+    const max = Math.max(q, cfg.fallbackMax) * cfg.nonNegativePad
+    return [0, max > 0 ? max : cfg.fallbackMax]
+  }
+  if (sampled.length === 0) return [-1, 1]
+  const lowQ = quantileSorted(sampled, cfg.priceLowQuantile) ?? 0
+  const highQ = quantileSorted(sampled, cfg.priceHighQuantile) ?? 1
+  const lo = Math.min(0, lowQ - cfg.pricePad)
+  const hi = Math.max(0, highQ + cfg.pricePad)
+  return hi > lo ? [lo, hi] : [-1, 1]
 }
 
 function pathNumber(value: number): string {
@@ -277,17 +287,22 @@ function formatUsd(value: number, compact: boolean): string {
   return `$${value.toFixed(compact ? 2 : 2)}`
 }
 
+function cents(value: number, digits: number): string {
+  const core = value.toFixed(digits)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
+}
+
 function formatCents(value: number, compact: boolean): string {
   const abs = Math.abs(value)
   if (abs === 0) return '0¢'
   if (compact) {
-    if (abs >= 10) return `${value.toFixed(1)}¢`
-    if (abs >= 1) return `${value.toFixed(2)}¢`
-    return `${value.toFixed(3)}¢`
+    if (abs >= 10) return cents(value, 1)
+    if (abs >= 1) return cents(value, 2)
+    return cents(value, 3)
   }
-  if (abs >= 10) return `${value.toFixed(1)}¢`
-  if (abs >= 1) return `${value.toFixed(2)}¢`
-  return `${value.toFixed(3)}¢`
+  if (abs >= 10) return cents(value, 1)
+  if (abs >= 1) return cents(value, 2)
+  return cents(value, 3)
 }
 
 export function formatWalkValue(value: number, unit: WalkMetricUnit, compact = false): string {
@@ -298,6 +313,5 @@ export function formatWalkTick(value: number, unit: WalkMetricUnit, ticks: numbe
   if (unit === 'usd') return formatUsd(value, true)
   const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1
   const digits = step >= 10 ? 0 : step >= 1 ? 1 : step >= 0.1 ? 2 : 3
-  if (value === 0) return '0¢'
-  return `${value.toFixed(digits)}¢`
+  return cents(value, digits)
 }

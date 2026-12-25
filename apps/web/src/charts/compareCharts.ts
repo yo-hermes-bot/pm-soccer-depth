@@ -1,6 +1,8 @@
 import {
   COMPARE_CHART,
   COMPARE_CHART_LABELS,
+  THEME_COLORS,
+  VENUE_COLORS,
 } from '../shared/constants'
 import type { BookRow } from '../shared/types'
 
@@ -86,17 +88,81 @@ function makeSlipSeries(side: CompareSlipSide): CompareChartSeries[] {
     COMPARE_CHART_LABELS.size100,
     COMPARE_CHART_LABELS.size1000,
   ]
-  const colors = [
-    'var(--color-chart-bid)',
-    'var(--color-chart-mid)',
-    'var(--color-chart-ask)',
-  ]
   return sizes.map((size, index) => ({
     key: `${side}-${size}`,
     label: labels[index],
-    color: colors[index],
+    color: 'var(--color-chart-mid)',
     value: (row) => slipFromMid(row, side, size),
     unfillable: (row) => isSlipUnfillable(row, side, size),
+  }))
+}
+
+export interface ResolvedCompareSeries {
+  key: string
+  label: string
+  lineColor: string
+  textColor: string
+  strokeWidth: number
+}
+
+/** Per-venue line/text colours and widths for one chart row (spec 007 T4). */
+export function resolveCompareSeries(
+  rowDef: CompareChartRow,
+  venueSlug: string,
+): ResolvedCompareSeries[] {
+  const venue = VENUE_COLORS[venueSlug]
+  if (rowDef.key === 'price') {
+    return rowDef.series.map((series) => {
+      if (series.key === 'ask') {
+        return {
+          key: series.key,
+          label: series.label,
+          lineColor: series.color,
+          textColor: 'var(--color-ask-text)',
+          strokeWidth: COMPARE_CHART.lineWidth,
+        }
+      }
+      if (series.key === 'bid') {
+        return {
+          key: series.key,
+          label: series.label,
+          lineColor: series.color,
+          textColor: 'var(--color-bid-text)',
+          strokeWidth: COMPARE_CHART.lineWidth,
+        }
+      }
+      return {
+        key: series.key,
+        label: series.label,
+        lineColor: series.color,
+        textColor: series.color,
+        strokeWidth: COMPARE_CHART.lineWidth,
+      }
+    })
+  }
+  if (rowDef.key === 'spread' || rowDef.key === 'liquidity') {
+    const color = venue ?? THEME_COLORS.muted
+    return rowDef.series.map((series) => ({
+      key: series.key,
+      label: series.label,
+      lineColor: color,
+      textColor: color,
+      strokeWidth: COMPARE_CHART.lineWidth,
+    }))
+  }
+  const lines = venue
+    ? [
+        `var(--venue-${venueSlug}-slip-light)`,
+        venue,
+        `var(--venue-${venueSlug}-slip-strong)`,
+      ]
+    : [THEME_COLORS.muted, THEME_COLORS.muted, THEME_COLORS.muted]
+  return rowDef.series.map((series, index) => ({
+    key: series.key,
+    label: series.label,
+    lineColor: lines[index] ?? THEME_COLORS.muted,
+    textColor: THEME_COLORS.text,
+    strokeWidth: COMPARE_CHART.slipWidths[index] ?? COMPARE_CHART.lineWidth,
   }))
 }
 
@@ -331,13 +397,52 @@ export function getCompareTimeTicks(
   add(secondHalf, fullTime, secondHalf - 2700)
   add(fullTime, lastSecond + 1, fullTime)
   const x = (s: number) => plotLeft + ((s - start) / span) * plotWidth
-  let last = -99
-  return ticks.filter((s) => {
-    if (s < start || s > end) return false
-    if (x(s) - last <= COMPARE_CHART.tickMinGap) return false
-    last = x(s)
-    return true
-  })
+  // Kick-off (`0:00`) and half-time (`HT`) win collisions over neighbouring
+  // ticks such as `KO−30:00`, even when they come later in time.
+  const priority = (s: number): number => {
+    const label = compareAxisTickLabel(s, phases)
+    if (label === '0:00') return 0
+    if (label === 'HT') return 1
+    return 2
+  }
+  const byPriority = ticks
+    .filter((s) => s >= start && s <= end)
+    .sort((a, b) => priority(a) - priority(b) || a - b)
+  const spacedByPriority: number[] = []
+  for (const s of byPriority) {
+    if (
+      spacedByPriority.every(
+        (kept) => Math.abs(x(s) - x(kept)) > COMPARE_CHART.tickMinGap,
+      )
+    ) {
+      spacedByPriority.push(s)
+    }
+  }
+  const spaced = [...spacedByPriority].sort((a, b) => a - b)
+  // Drop labels whose rendered text would collide. Renderers anchor the
+  // first tick `start`, the last `end` and the rest `middle`.
+  const interval = (s: number): { left: number; right: number } => {
+    const width = compareAxisTickLabel(s, phases).length * COMPARE_CHART.tickLabelCharPx
+    const cx = x(s)
+    if (s === spaced[0]) return { left: cx, right: cx + width }
+    if (s === spaced[spaced.length - 1]) return { left: cx - width, right: cx }
+    return { left: cx - width / 2, right: cx + width / 2 }
+  }
+  const kept: Array<{ left: number; right: number }> = []
+  const keptTicks: number[] = []
+  for (const s of byPriority) {
+    if (!spaced.includes(s)) continue
+    const { left, right } = interval(s)
+    const collides = kept.some(
+      (other) =>
+        left < other.right + COMPARE_CHART.tickLabelGapPx &&
+        right > other.left - COMPARE_CHART.tickLabelGapPx,
+    )
+    if (collides) continue
+    kept.push({ left, right })
+    keptTicks.push(s)
+  }
+  return keptTicks.sort((a, b) => a - b)
 }
 
 export function formatCompareValue(
@@ -347,7 +452,8 @@ export function formatCompareValue(
   if (format === 'usd') {
     return `$${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`
   }
-  return `${value.toFixed(2)}¢`
+  const core = value.toFixed(2)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
 }
 
 export function formatCompareTick(

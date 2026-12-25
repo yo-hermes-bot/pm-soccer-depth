@@ -51,7 +51,7 @@ const selectionWidth = computed(
 )
 const labelText = computed(() => {
   const [start, end] = displayWindow.value
-  return `${formatClock(Math.round(start), store.phases)} → ${formatClock(
+  return `${formatClock(Math.round(start), store.phases)} – ${formatClock(
     Math.round(end),
     store.phases,
   )}`
@@ -216,12 +216,12 @@ function onHandleKeydown(index: number, event: KeyboardEvent): void {
   justify-content: space-between;
   gap: var(--space-xs) var(--space-md);
   color: var(--color-muted);
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .window-label-value {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 

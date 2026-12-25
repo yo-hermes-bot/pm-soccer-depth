@@ -1,11 +1,27 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { LABELS } from '../../shared/constants'
-import { useGameStore } from '../../stores/game'
+import { LABELS } from './constants'
+import type { GameMeta, Outcome } from './types'
 
-const store = useGameStore()
+const props = withDefaults(
+  defineProps<{
+    meta: GameMeta | null
+    loadingMeta?: boolean
+    outcome?: Outcome
+    loadingBook?: boolean
+    bookRowCount?: number | null
+    currentSec?: number | null
+  }>(),
+  {
+    loadingMeta: false,
+    outcome: undefined,
+    loadingBook: false,
+    bookRowCount: null,
+    currentSec: null,
+  },
+)
 
-const meta = computed(() => store.meta)
+const meta = computed(() => props.meta)
 
 function formatUtcTime(iso: string): string {
   return `${new Date(iso).toISOString().slice(11, 19)} UTC`
@@ -14,11 +30,20 @@ function formatUtcTime(iso: string): string {
 function formatNumber(value: number): string {
   return value.toLocaleString('en-US')
 }
+
+const utcNow = computed<string | null>(() => {
+  const current = props.currentSec
+  const start = meta.value?.window_start
+  if (current == null || !start) return null
+  const ms = Date.parse(start)
+  if (!Number.isFinite(ms)) return null
+  return formatUtcTime(new Date(ms + Math.round(current) * 1000).toISOString())
+})
 </script>
 
 <template>
   <section class="match-meta">
-    <p v-if="store.loadingMeta" class="muted">{{ LABELS.matchMetaLoading }}</p>
+    <p v-if="loadingMeta" class="muted">{{ LABELS.matchMetaLoading }}</p>
     <p v-else-if="!meta" class="muted">{{ LABELS.matchMetaEmpty }}</p>
     <template v-else>
       <div class="teams">
@@ -39,16 +64,20 @@ function formatNumber(value: number): string {
           <dt>{{ LABELS.matchFullTime }}</dt>
           <dd>{{ formatUtcTime(meta.fulltime) }}</dd>
         </div>
+        <div v-if="utcNow">
+          <dt>{{ LABELS.matchUtcNow }}</dt>
+          <dd>{{ utcNow }}</dd>
+        </div>
         <div>
           <dt>{{ LABELS.matchId }}</dt>
           <dd>{{ meta.match_id }}</dd>
         </div>
       </dl>
-      <p v-if="store.loadingBook" class="book-status">
-        {{ LABELS.bookLoadingPrefix }} {{ store.outcome }} {{ LABELS.bookLoadingSuffix }}
+      <p v-if="outcome && loadingBook" class="book-status">
+        {{ LABELS.bookLoadingPrefix }} {{ outcome }} {{ LABELS.bookLoadingSuffix }}
       </p>
-      <p v-else-if="store.book" class="book-status">
-        {{ store.outcome }} {{ LABELS.bookLoadedSuffix }} · {{ formatNumber(store.book.rowCount) }}
+      <p v-else-if="outcome && bookRowCount != null" class="book-status">
+        {{ outcome }} {{ LABELS.bookLoadedSuffix }}, {{ formatNumber(bookRowCount) }}
         {{ LABELS.rowsSuffix }}
       </p>
     </template>
@@ -98,7 +127,6 @@ function formatNumber(value: number): string {
   gap: var(--space-xs) var(--space-lg);
   margin: var(--space-md) 0 0;
   padding-top: var(--space-sm);
-  border-top: var(--border-width) solid var(--color-hairline);
 }
 
 .details dt {
@@ -118,9 +146,8 @@ function formatNumber(value: number): string {
 .book-status {
   margin: var(--space-sm) 0 0;
   padding-top: var(--space-sm);
-  border-top: var(--border-width) solid var(--color-hairline);
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--color-muted);
 }
 </style>

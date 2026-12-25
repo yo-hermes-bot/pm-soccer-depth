@@ -45,7 +45,7 @@ function shouldKeepFontRule(cssText: string): boolean {
   if (!cssText.includes('@font-face')) return true
   if (!cssText.includes('unicode-range')) return true
   // Keep the Latin subsets used by the comparison page.
-  return cssText.includes('U+0000-00FF')
+  return /U\+0+-0*FF\b/i.test(cssText)
 }
 
 async function collectStyles(): Promise<string> {
@@ -94,10 +94,10 @@ export function buildSnapshotSvg(
     }
     const image = document.createElement('img')
     image.src = live.toDataURL()
-    const cls = canvas.getAttribute('class')
-    const style = canvas.getAttribute('style')
-    if (cls) image.setAttribute('class', cls)
-    if (style) image.setAttribute('style', style)
+    // Vue scoped styles match on data-v-* attributes, so copy them all except the bitmap size.
+    for (const { name, value } of Array.from(canvas.attributes)) {
+      if (name !== 'width' && name !== 'height') image.setAttribute(name, value)
+    }
     canvas.replaceWith(image)
   })
 
@@ -120,7 +120,7 @@ export function buildSnapshotSvg(
     .querySelectorAll(`script,${COMPARE_EXPORT_STYLE.snapshotRemoveSelector}`)
     .forEach((node) => node.remove())
 
-  const overrides = `:root{${snapshotThemeCss()}}body{margin:0;width:${width}px;height:${height}px}.compare-controls,.compare-events{position:static!important}.event-list{max-height:none!important}`
+  const overrides = `:root{${snapshotThemeCss()}}body{margin:0;width:${width}px;height:${height}px}.top-bar,.compare-events,.rail-dialog,.venue-heading-row{position:static!important}.rail-dialog{max-height:none!important;overflow:visible!important;display:flex!important}.rail-drawer-button,.rail-drawer-close{display:none!important}.event-list{max-height:none!important}`
   const serializer = new XMLSerializer()
   const style = document.createElement('style')
   style.textContent = `${css}\n${overrides}`

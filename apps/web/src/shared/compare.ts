@@ -57,10 +57,6 @@ export function formatClock(sec: number, phases: PhaseTimes | null): string {
   return `FT+${formatMinuteSeconds(sec - fullTime)}`
 }
 
-export function matchTitle(meta: GameMeta): string {
-  return `${meta.home_team} ${meta.final_score.home}–${meta.final_score.away} ${meta.away_team}`
-}
-
 export function outcomeLabel(meta: GameMeta, outcome: Outcome): string {
   if (outcome === 'home') return meta.home_team
   if (outcome === 'away') return meta.away_team
@@ -68,7 +64,9 @@ export function outcomeLabel(meta: GameMeta, outcome: Outcome): string {
 }
 
 export function formatMid(mid: number | null | undefined): string {
-  return mid == null ? 'n/a' : `${mid.toFixed(1)}¢`
+  if (mid == null) return 'n/a'
+  const core = mid.toFixed(1)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
 }
 
 export function eventTeamAbbreviation(teamName: string | null): string {
@@ -79,15 +77,25 @@ export function isMinorEvent(event: MatchEvent): boolean {
   return event.type === 'YELLOW_CARD' || event.type.includes('SUB')
 }
 
-/** Icon used by the event list and scrubber markers, matching claude.html. */
-export function eventIcon(event: MatchEvent): string {
+export type EventShape = 'goal' | 'card-yellow' | 'card-red' | 'var' | 'phase' | 'other'
+
+const PHASE_EVENT_TYPES = new Set([
+  'FIRST_HALF_START',
+  'FIRST_HALF_END',
+  'SECOND_HALF_START',
+  'SECOND_HALF_END',
+])
+
+/** Marker shape for an event list row: goal circle, card rectangle, or a plain tick. */
+export function eventShape(event: MatchEvent): EventShape {
   const type = event.type
-  if (/DISALLOW|CANCEL/.test(type)) return '🚫'
-  if (type === 'GOAL') return '⚽'
-  if (/RED|SECOND_YELLOW/.test(type)) return '🟥'
-  if (type === 'YELLOW_CARD') return '🟨'
-  if (type.includes('SUB')) return '⇄'
-  return '•'
+  if (/DISALLOW|CANCEL/.test(type)) return 'var'
+  if (type === 'GOAL') return 'goal'
+  if (/RED|SECOND_YELLOW/.test(type)) return 'card-red'
+  if (type.includes('CARD')) return 'card-yellow'
+  if (type.includes('VAR')) return 'var'
+  if (PHASE_EVENT_TYPES.has(type) || event.tag === 'phase') return 'phase'
+  return 'other'
 }
 
 /** Event label with the reference's substitution " on" suffix trimmed. */
@@ -106,7 +114,7 @@ export function isEventShown(event: MatchEvent, includeMinor: boolean, maxSec: n
 export interface CompareEventItem {
   event: MatchEvent
   index: number
-  icon: string
+  shape: EventShape
   label: string
   minute: number | null
   teamAbbr: string
@@ -115,7 +123,7 @@ export interface CompareEventItem {
 }
 
 /**
- * Visible events in timeline order with icons and running goal score.
+ * Visible events in timeline order with marker shapes and running goal score.
  * The running score counts every goal in meta.events, in order.
  */
 export function getCompareEvents(meta: GameMeta, includeMinor: boolean): CompareEventItem[] {
@@ -141,7 +149,7 @@ export function getCompareEvents(meta: GameMeta, includeMinor: boolean): Compare
     items.push({
       event,
       index,
-      icon: eventIcon(event),
+      shape: eventShape(event),
       label: eventLabel(event),
       minute: event.side ? event.minute : null,
       teamAbbr: eventTeamAbbreviation(teamName),
@@ -215,6 +223,7 @@ export interface CompareScoreStretch {
   away: number
   label: string
   color: string
+  textColor: string
 }
 
 /**
@@ -239,12 +248,7 @@ export function getScoreStretches(meta: GameMeta): CompareScoreStretch[] {
     const end = Math.min(to, phases.fullTime)
     if (end <= start) return
     const label = `${home}–${away}`
-    const color =
-      home === away
-        ? COMPARE_TIMELINE_COLORS.score.draw
-        : home > away
-          ? COMPARE_TIMELINE_COLORS.score.home
-          : COMPARE_TIMELINE_COLORS.score.away
+    const isDraw = home === away
     stretches.push({
       key: `score-${index}`,
       from: start,
@@ -252,7 +256,12 @@ export function getScoreStretches(meta: GameMeta): CompareScoreStretch[] {
       home,
       away,
       label,
-      color,
+      color: isDraw
+        ? COMPARE_TIMELINE_COLORS.score.draw
+        : COMPARE_TIMELINE_COLORS.score.lead,
+      textColor: isDraw
+        ? COMPARE_TIMELINE_COLORS.score.drawText
+        : COMPARE_TIMELINE_COLORS.score.leadText,
     })
     index += 1
   }

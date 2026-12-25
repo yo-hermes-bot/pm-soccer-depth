@@ -361,7 +361,6 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-sm);
   background: var(--color-panel-inset);
   color: var(--color-text);
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-tight);
@@ -468,7 +467,6 @@ onBeforeUnmount(() => {
   padding: 0 var(--space-2xs) 0 var(--space-sm);
   border-radius: var(--radius-xs);
   color: var(--color-text);
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
   line-height: var(--leading-tight);
   white-space: nowrap;
@@ -534,5 +532,19 @@ onBeforeUnmount(() => {
 .dropdown-menu--up.dropdown-menu-enter-from,
 .dropdown-menu--up.dropdown-menu-leave-to {
   transform: translateY(3px) scale(0.98);
+}
+
+@media (max-width: 900px) {
+  .dropdown-trigger {
+    height: var(--touch-target-size);
+  }
+
+  .dropdown--sm .dropdown-trigger {
+    height: var(--touch-target-size);
+  }
+
+  .dropdown-option {
+    min-height: var(--touch-target-size);
+  }
 }
 </style>

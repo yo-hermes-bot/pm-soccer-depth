@@ -24,6 +24,7 @@ import {
   type DepthDomain,
 } from '../../shared/constants'
 import DropdownSelect from '../../shared/DropdownSelect.vue'
+import { formatClock, getPhaseTimes } from '../../shared/compare'
 import type { Outcome, VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
@@ -197,13 +198,20 @@ const midGuide = computed(() => {
   return {
     x,
     labelX,
-    label: `${DEPTH_CHART.midGuide.labelPrefix} ${mid.toFixed(1)}¢`,
+    label: `${DEPTH_CHART.midGuide.labelPrefix} ${formatMidCents(mid)}`,
   }
 })
 
+function formatMidCents(value: number): string {
+  const core = value.toFixed(1)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
+}
+
 function formatPriceTick(value: number, ticks: number[]): string {
   const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1
-  return `${value.toFixed(step < 1 ? 1 : 0)}¢`
+  if (step < 1) return formatMidCents(value)
+  const core = value.toFixed(0)
+  return Number(core) === 0 ? '0¢' : `${core}¢`
 }
 
 function formatUsdTick(value: number): string {
@@ -350,27 +358,31 @@ function outcomeLabel(outcome: Outcome): string {
 
 const outcomeTitle = computed(() => outcomeLabel(gameStore.outcome))
 
+const matchTime = computed(() =>
+  formatClock(currentT.value, meta.value ? getPhaseTimes(meta.value) : null),
+)
+
 const midLabel = computed(() => {
   const mid = chartRows.value.aggregateRow?.mid_c
-  return mid != null && Number.isFinite(mid) ? `${mid.toFixed(1)}¢` : '—'
+  return mid != null && Number.isFinite(mid) ? formatMidCents(mid) : '—'
 })
 </script>
 
 <template>
-  <section class="depth-chart" aria-label="Order book depth chart">
+  <section id="depth" class="depth-chart" aria-label="Order book depth chart">
     <header class="chart-header">
       <div class="chart-heading">
         <h2 class="chart-title">{{ LABELS.depthTitlePrefix }} — {{ outcomeTitle }}</h2>
         <div class="chart-mid">
           <span class="chart-mid-label">{{ LABELS.depthMidLabel }}</span>
           <span class="chart-mid-value">{{ midLabel }}</span>
-          <span class="chart-meta">{{ LABELS.depthSecondPrefix }} {{ currentT }}</span>
+          <span class="chart-meta">{{ matchTime }}</span>
         </div>
         <span v-if="filters.drilledEvent" class="chart-meta">{{ LABELS.depthMedianHint }}</span>
       </div>
       <div class="chart-toolbar">
         <div class="depth-controls">
-          <label class="control">
+          <label class="checkbox-row control">
             <input
               v-model="filters.depthLog"
               type="checkbox"
@@ -422,16 +434,6 @@ const midLabel = computed(() => {
               :x2="plotWidth"
               :y1="yScale(tick)"
               :y2="yScale(tick)"
-              :stroke="THEME_COLORS.grid"
-              :stroke-width="DEPTH_CHART.gridStrokeWidth"
-            />
-            <line
-              v-for="tick in xTicks"
-              :key="`xgrid-${tick}`"
-              :x1="xScale(tick)"
-              :x2="xScale(tick)"
-              :y1="0"
-              :y2="plotHeight"
               :stroke="THEME_COLORS.grid"
               :stroke-width="DEPTH_CHART.gridStrokeWidth"
             />
@@ -530,14 +532,6 @@ const midLabel = computed(() => {
               :stroke="THEME_COLORS.muted"
               :stroke-width="DEPTH_CHART.axisStrokeWidth"
             />
-            <line
-              :x1="0"
-              :x2="0"
-              :y1="0"
-              :y2="plotHeight"
-              :stroke="THEME_COLORS.muted"
-              :stroke-width="DEPTH_CHART.axisStrokeWidth"
-            />
 
             <g v-for="tick in xTicks" :key="`xtick-${tick}`">
               <line
@@ -549,6 +543,7 @@ const midLabel = computed(() => {
                 :stroke-width="DEPTH_CHART.axisStrokeWidth"
               />
               <text
+                class="axis-tick"
                 :x="xScale(tick)"
                 :y="plotHeight + DEPTH_CHART.xTickLabelOffset"
                 text-anchor="middle"
@@ -569,15 +564,8 @@ const midLabel = computed(() => {
             </text>
 
             <g v-for="tick in yTicks" :key="`ytick-${tick}`">
-              <line
-                :x1="-DEPTH_CHART.tickLength"
-                :x2="0"
-                :y1="yScale(tick)"
-                :y2="yScale(tick)"
-                :stroke="THEME_COLORS.muted"
-                :stroke-width="DEPTH_CHART.axisStrokeWidth"
-              />
               <text
+                class="axis-tick"
                 :x="DEPTH_CHART.yTickLabelOffset"
                 :y="yScale(tick)"
                 dy="0.32em"
@@ -609,7 +597,6 @@ const midLabel = computed(() => {
   flex-direction: column;
   gap: var(--space-md);
   padding: var(--space-lg) var(--space-xl);
-  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
   min-width: 0;
 }
@@ -661,7 +648,6 @@ const midLabel = computed(() => {
 }
 
 .chart-meta {
-  font-family: var(--font-mono);
   color: var(--color-muted);
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
@@ -690,12 +676,6 @@ const midLabel = computed(() => {
   align-items: center;
   gap: var(--space-xs);
   white-space: nowrap;
-}
-
-.control input[type='checkbox'] {
-  margin: 0;
-  accent-color: var(--color-bid);
-  cursor: pointer;
 }
 
 .legend {
@@ -742,8 +722,12 @@ const midLabel = computed(() => {
 }
 
 .depth-svg text {
-  font-family: var(--font-mono);
+  font-family: var(--font-family);
   font-variant-numeric: tabular-nums;
+}
+
+.depth-svg .axis-tick {
+  font-family: var(--font-mono);
 }
 
 .chart-empty {

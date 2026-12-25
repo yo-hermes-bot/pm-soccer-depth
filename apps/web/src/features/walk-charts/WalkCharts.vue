@@ -11,12 +11,14 @@ import type { VenueMeta } from '../../shared/types'
 import { useGameStore } from '../../stores/game'
 import { useFiltersStore } from '../../stores/filters'
 import { usePlaybackStore } from '../../stores/playback'
-import { getPhaseTimes } from '../playback/clock'
+import { getPhaseTimes } from '../../shared/compare'
+import { useMediaQuery } from '../../shared/useMediaQuery'
 import WalkChart from './WalkChart.vue'
 
 const gameStore = useGameStore()
 const filters = useFiltersStore()
 const playback = usePlaybackStore()
+const stacked = useMediaQuery('(max-width: 767px)')
 
 const meta = computed(() => gameStore.meta)
 const bookIndex = computed(() => (gameStore.book ? getBookIndex(gameStore.book) : null))
@@ -41,12 +43,13 @@ const currentT = computed(() => {
   return Math.min(Math.max(0, playback.sliderValue), total - 1)
 })
 
-const windowStartMs = computed<number | null>(() => {
-  const start = meta.value?.window_start
-  if (!start) return null
-  const parsed = Date.parse(start)
-  return Number.isFinite(parsed) ? parsed : null
-})
+const phases = computed(() => (meta.value ? getPhaseTimes(meta.value) : null))
+
+const goalTimes = computed(() =>
+  (meta.value?.events ?? [])
+    .filter((event) => event.type === 'GOAL')
+    .map((event) => event.t_sec),
+)
 
 const venueRefs = computed<WalkVenueRef[]>(() => {
   const refs: WalkVenueRef[] = visibleVenues.value.map((venue) => ({
@@ -76,24 +79,28 @@ const datasets = computed<WalkMetricData[]>(() => {
   return buildWalkDatasets(total, venueRefs.value, (venueIndex, t) => index.rowAt(venueIndex, t))
 })
 
-const halfTime = computed<{ start: number; end: number } | null>(() => {
-  const phases = getPhaseTimes(meta.value)
-  if (
-    phases.firstHalfEnd === null ||
-    phases.secondHalfStart === null ||
-    phases.secondHalfStart <= phases.firstHalfEnd
-  ) {
-    return null
-  }
-  return { start: phases.firstHalfEnd, end: phases.secondHalfStart }
-})
-
 const leftColumn = computed(() =>
   datasets.value.filter((dataset) => dataset.metric.column === 'left'),
 )
 const rightColumn = computed(() =>
   datasets.value.filter((dataset) => dataset.metric.column === 'right'),
 )
+
+function onSeek(sec: number): void {
+  playback.pause()
+  playback.seek(sec)
+  playback.syncTimeToUrl()
+}
+
+const labelledKeys = computed(() => {
+  const keys = new Set<string>()
+  const left = leftColumn.value.filter((dataset) => dataset.metric.key !== 'mid_c')
+  const right = rightColumn.value.filter((dataset) => dataset.metric.key !== 'mid_c')
+  if (left.length > 0) keys.add(left[left.length - 1].metric.key)
+  if (right.length > 0) keys.add(right[right.length - 1].metric.key)
+  keys.add('mid_c')
+  return keys
+})
 
 // Row-major order keeps buy/sell cells paired across the two-column grid.
 const gridDatasets = computed<WalkMetricData[]>(() => {
@@ -110,7 +117,7 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
 </script>
 
 <template>
-  <section class="walk-charts" aria-label="Walk metric charts">
+  <section id="metrics" class="walk-charts" aria-label="Walk metric charts">
     <p v-if="!gameStore.book" class="chart-empty">
       {{ gameStore.loadingBook ? LABELS.walkEmptyLoading : LABELS.walkEmptyNone }}
     </p>
@@ -125,8 +132,10 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
         :n-seconds="nSeconds"
         :range-start="playback.rangeStart"
         :range-end="playback.rangeEnd"
-        :window-start-ms="windowStartMs"
-        :half-time="halfTime"
+        :phases="phases"
+        :goal-times="goalTimes"
+        :show-time-labels="stacked || labelledKeys.has(dataset.metric.key)"
+        @seek="onSeek"
       />
     </div>
   </section>
@@ -135,15 +144,14 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
 <style scoped>
 .walk-charts {
   min-width: 0;
-  border-bottom: var(--border-width) solid var(--color-hairline);
   background: var(--color-panel);
 }
 
 .walk-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--hairline-width);
-  background: var(--color-hairline);
+  gap: 0 var(--space-lg);
+  background: var(--color-panel);
 }
 
 .walk-cell {
@@ -152,6 +160,12 @@ const gridDatasets = computed<WalkMetricData[]>(() => {
 
 .walk-cell-wide {
   grid-column: 1 / -1;
+}
+
+@media (max-width: 767px) {
+  .walk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .chart-empty {

@@ -3,33 +3,51 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { scaleLinear } from 'd3-scale'
 import { line } from 'd3-shape'
 import {
+  CHART_HOVER,
   COMPARE_CHART,
   COMPARE_CHART_LABELS,
+  HALFTIME_SHADE,
+  THEME_COLORS,
+  VENUE_COLORS,
 } from '../../shared/constants'
 import { clamp, formatClock, type PhaseTimes } from '../../shared/compare'
+import {
+  clearHoverSec,
+  hoverReadoutLeftPx,
+  setHoverSec,
+  useChartHover,
+  type ChartHoverItem,
+} from '../../shared/chartHover'
+import ChartHoverReadout from '../../shared/ChartHoverReadout.vue'
 import {
   compareAxisTickLabel,
   formatCompareTick,
   formatCompareValue,
   getCompareTimeTicks,
+  resolveCompareSeries,
   type CompareChartRow,
   type CompareRowAt,
   type CompareChartSample,
 } from '../../charts/compareCharts'
 import { useCompareStore } from '../../stores/compare'
 
-const props = defineProps<{
-  rowDef: CompareChartRow
-  panelLabel: string
-  venueIndex: number | null
-  rowAt: CompareRowAt
-  samples: CompareChartSample[]
-  domain: [number, number]
-  windowStart: number
-  windowEnd: number
-  goalTimes: number[]
-  refValue: number | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    rowDef: CompareChartRow
+    venueSlug: string
+    panelLabel: string
+    venueIndex: number | null
+    rowAt: CompareRowAt
+    samples: CompareChartSample[]
+    domain: [number, number]
+    windowStart: number
+    windowEnd: number
+    goalTimes: number[]
+    refValue: number | null
+    showTimeLabels?: boolean
+  }>(),
+  { showTimeLabels: true },
+)
 
 const store = useCompareStore()
 const containerRef = ref<HTMLElement | null>(null)
@@ -54,14 +72,20 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  clearHoverSec(hoverSource.value)
 })
 
 const width = computed(() => Math.max(120, containerWidth.value))
-const height = COMPARE_CHART.height
 const margin = COMPARE_CHART.margin
+const bottomMargin = computed(() =>
+  props.showTimeLabels ? margin.bottom : COMPARE_CHART.noLabelMarginBottom,
+)
+const height = computed(
+  () => COMPARE_CHART.height - (margin.bottom - bottomMargin.value),
+)
 const hasMarks = computed(() => props.rowDef.series.some((s) => s.unfillable))
 const top = computed(() => (hasMarks.value ? COMPARE_CHART.marksTop : margin.top))
-const plotBottom = height - margin.bottom
+const plotBottom = computed(() => height.value - bottomMargin.value)
 const plotLeft = margin.left
 const plotWidth = computed(() => Math.max(1, width.value - margin.right - plotLeft))
 
@@ -74,7 +98,7 @@ const xScale = computed(() =>
 const yScale = computed(() =>
   scaleLinear()
     .domain(props.domain)
-    .range([plotBottom, top.value])
+    .range([plotBottom.value, top.value])
     .clamp(true),
 )
 
@@ -90,6 +114,9 @@ const xTicks = computed(() => {
 })
 
 const yTicks = computed(() => yScale.value.ticks(5))
+
+const resolvedSeries = computed(() => resolveCompareSeries(props.rowDef, props.venueSlug))
+const venueColor = computed(() => VENUE_COLORS[props.venueSlug] ?? THEME_COLORS.muted)
 
 const paths = computed(() => {
   const xs = xScale.value
@@ -114,6 +141,22 @@ const goalLines = computed(() =>
     .map((t) => ({ t, x: xScale.value(t) })),
 )
 
+const halfTimeRect = computed(() => {
+  const phases = store.phases as PhaseTimes | null
+  if (!phases) return null
+  const start = Math.max(props.windowStart, phases.halfTime)
+  const end = Math.min(props.windowEnd, phases.secondHalf)
+  if (end <= start) return null
+  const x = xScale.value(start)
+  return { x, width: Math.max(0, xScale.value(end) - x) }
+})
+
+const drawOrder = computed(() => {
+  const indices = props.rowDef.series.map((_, index) => index)
+  const isSlip = props.rowDef.key === 'buySlippage' || props.rowDef.key === 'sellSlippage'
+  return isSlip ? [...indices].reverse() : indices
+})
+
 const currentSec = computed(() => store.currentSec)
 const insideWindow = computed(
   () =>
@@ -133,37 +176,141 @@ const currentRow = computed(() =>
 )
 
 const readouts = computed(() =>
-  props.rowDef.series.map((series) => {
+  props.rowDef.series.map((series, index) => {
     const row = currentRow.value
     const value = series.value(row)
-    const text =
-      series.unfillable?.(row)
-        ? COMPARE_CHART_LABELS.cantFill
-        : value == null
-          ? COMPARE_CHART_LABELS.na
-          : formatCompareValue(value, props.rowDef.format)
+    const unfillable = series.unfillable?.(row) ?? false
+    const text = unfillable
+      ? '✕'
+      : value == null
+        ? COMPARE_CHART_LABELS.na
+        : formatCompareValue(value, props.rowDef.format)
     return {
       key: series.key,
       label: series.label,
-      color: series.color,
+      color: resolvedSeries.value[index]?.textColor ?? series.color,
+      lineColor: resolvedSeries.value[index]?.lineColor ?? series.color,
       text,
+      unfillable,
       value: insideWindow.value ? value : null,
     }
   }),
 )
 
+const stackedHead = computed(() =>
+  ['price', 'liquidity', 'buySlippage', 'sellSlippage'].includes(props.rowDef.key),
+)
+
 const dots = computed(() =>
-  props.rowDef.series.map((series) => {
+  props.rowDef.series.map((series, index) => {
     const value = series.value(currentRow.value)
     return {
       key: series.key,
-      color: series.color,
+      color: resolvedSeries.value[index]?.lineColor ?? series.color,
       cx: currentX.value,
       cy: value == null ? 0 : yScale.value(value),
       visible: value != null && insideWindow.value,
     }
   }),
 )
+
+const hoverState = useChartHover()
+const hoverSource = computed(() => `metric-${props.rowDef.key}-${props.venueSlug}`)
+const isHoverSource = computed(() => hoverState.value?.source === hoverSource.value)
+
+const hoverT = computed<number | null>(() => {
+  const sec = hoverState.value?.sec
+  if (sec == null) return null
+  const t = Math.round(sec)
+  return t >= props.windowStart && t <= props.windowEnd ? t : null
+})
+
+const hoverX = computed(() => (hoverT.value == null ? null : xScale.value(hoverT.value)))
+
+const hoverRow = computed(() =>
+  hoverT.value == null || props.venueIndex == null
+    ? null
+    : props.rowAt(props.venueIndex, hoverT.value),
+)
+
+const hoverItems = computed<ChartHoverItem[]>(() => {
+  if (hoverT.value == null) return []
+  const row = hoverRow.value
+  return props.rowDef.series.map((series, index) => {
+    const value = series.value(row)
+    const text = series.unfillable?.(row)
+      ? COMPARE_CHART_LABELS.cantFill
+      : value == null
+        ? COMPARE_CHART_LABELS.na
+        : formatCompareValue(value, props.rowDef.format)
+    return {
+      key: series.key,
+      label: series.label,
+      color: resolvedSeries.value[index]?.lineColor ?? series.color,
+      value: text,
+    }
+  })
+})
+
+const hoverDots = computed(() => {
+  if (hoverT.value == null) return []
+  const row = hoverRow.value
+  const ys = yScale.value
+  return props.rowDef.series.flatMap((series, index) => {
+    const value = series.value(row)
+    if (value == null) return []
+    return [
+      {
+        key: series.key,
+        color: resolvedSeries.value[index]?.lineColor ?? series.color,
+        cx: hoverX.value as number,
+        cy: ys(value),
+      },
+    ]
+  })
+})
+
+const hoverTimeLabel = computed(() =>
+  hoverT.value == null
+    ? ''
+    : formatClock(hoverT.value, store.phases as PhaseTimes | null),
+)
+
+const hoverReadoutStyle = computed<Record<string, string>>((): Record<string, string> => {
+  const x = hoverX.value
+  if (x == null) return {}
+  const readoutWidth = Math.min(CHART_HOVER.compareReadoutWidthPx, plotWidth.value)
+  const left = hoverReadoutLeftPx(x, plotLeft, plotWidth.value, readoutWidth)
+  return {
+    left: `${left}px`,
+    top: `${top.value}px`,
+    width: `${readoutWidth}px`,
+  }
+})
+
+function secAtPointer(event: PointerEvent, rect: DOMRect): number {
+  return clamp(
+    Math.round(xScale.value.invert(event.clientX - rect.left)),
+    props.windowStart,
+    props.windowEnd,
+  )
+}
+
+function onPointerMove(event: PointerEvent): void {
+  const target = event.currentTarget as HTMLElement
+  setHoverSec(secAtPointer(event, target.getBoundingClientRect()), hoverSource.value)
+}
+
+function onPointerLeave(): void {
+  clearHoverSec(hoverSource.value)
+}
+
+function onClick(event: PointerEvent): void {
+  const target = event.currentTarget as HTMLElement
+  store.pause()
+  store.seek(secAtPointer(event, target.getBoundingClientRect()))
+  store.syncTimeToUrl()
+}
 
 const marks = computed(() => {
   if (!hasMarks.value) return []
@@ -185,7 +332,7 @@ const marks = computed(() => {
         key: `${series.key}-${bin}`,
         x: plotLeft + 3.5 + bin * COMPARE_CHART.markCellPixels,
         y: 10 + seriesIndex * COMPARE_CHART.markRowHeight,
-        color: series.color,
+        color: resolvedSeries.value[seriesIndex]?.lineColor ?? series.color,
       })
     })
   })
@@ -204,18 +351,32 @@ function tickLabel(sec: number): string {
 
 <template>
   <section class="metric-chart">
-    <h2 class="chart-title">{{ panelLabel }} · {{ rowDef.title }}</h2>
-    <div class="readouts">
-      <span
-        v-for="item in readouts"
-        :key="item.key"
-        :style="{ color: item.color }"
-      >
-        {{ item.label }} {{ item.text }}
-      </span>
+    <div class="chart-head" :class="{ 'chart-head--stacked': stackedHead }">
+      <h3 class="chart-title">
+        <span class="chart-venue" :style="{ color: venueColor }">{{ panelLabel }}, </span
+        ><span class="chart-title-text">{{ rowDef.title }}</span>
+      </h3>
+      <div class="readouts">
+        <span
+          v-for="item in readouts"
+          :key="item.key"
+          :style="{ color: item.color }"
+          :title="item.unfillable ? COMPARE_CHART_LABELS.cantFill : undefined"
+        >
+          <span class="readout-key" :style="{ background: item.lineColor }" aria-hidden="true" />
+          {{ item.label }} <span class="readout-value">{{ item.text }}</span
+          ><span v-if="item.unfillable" class="sr-only"> can’t fill</span>
+        </span>
+      </div>
     </div>
 
-    <div ref="containerRef" class="chart-body">
+    <div
+      ref="containerRef"
+      class="chart-body"
+      @pointermove="onPointerMove"
+      @pointerleave="onPointerLeave"
+      @click="onClick"
+    >
       <svg
         :width="width"
         :height="height"
@@ -232,6 +393,17 @@ function tickLabel(sec: number): string {
             />
           </clipPath>
         </defs>
+
+        <rect
+          v-if="halfTimeRect"
+          :x="halfTimeRect.x"
+          :y="top"
+          :width="halfTimeRect.width"
+          :height="plotBottom - top"
+          :fill="HALFTIME_SHADE.color"
+          :fill-opacity="HALFTIME_SHADE.opacity"
+          pointer-events="none"
+        />
 
         <g class="grid">
           <line
@@ -256,21 +428,21 @@ function tickLabel(sec: number): string {
         />
 
         <path
-          v-for="(path, index) in paths"
+          v-for="index in drawOrder"
           :key="`ctx-${index}`"
-          :d="path"
+          :d="paths[index]"
           fill="none"
           stroke="var(--color-muted)"
           :stroke-opacity="COMPARE_CHART.contextOpacity"
         />
 
         <path
-          v-for="(path, index) in paths"
+          v-for="index in drawOrder"
           :key="`line-${index}`"
-          :d="path"
+          :d="paths[index]"
           fill="none"
-          :stroke="rowDef.series[index].color"
-          :stroke-width="COMPARE_CHART.lineWidth"
+          :stroke="resolvedSeries[index]?.lineColor"
+          :stroke-width="resolvedSeries[index]?.strokeWidth ?? COMPARE_CHART.lineWidth"
           :clip-path="`url(#${clipId})`"
         />
 
@@ -315,17 +487,39 @@ function tickLabel(sec: number): string {
         />
 
         <circle
-          v-for="dot in dots"
-          :key="`dot-${dot.key}`"
-          :cx="dot.cx"
-          :cy="dot.cy"
+          v-for="index in drawOrder"
+          :key="`dot-${dots[index].key}`"
+          :cx="dots[index].cx"
+          :cy="dots[index].cy"
           :r="COMPARE_CHART.headRadius"
-          :style="{
-            fill: dot.color,
-            filter: `drop-shadow(0 0 3px ${dot.color}) drop-shadow(0 0 7px ${dot.color})`,
-          }"
-          :display="dot.visible ? undefined : 'none'"
+          :style="{ fill: dots[index].color }"
+          :display="dots[index].visible ? undefined : 'none'"
         />
+
+        <line
+          v-if="hoverX != null"
+          data-chart-hover
+          class="hover-line"
+          :x1="hoverX"
+          :x2="hoverX"
+          :y1="top"
+          :y2="plotBottom"
+          :stroke="THEME_COLORS.text"
+          :stroke-width="CHART_HOVER.strokeWidth"
+          :stroke-dasharray="CHART_HOVER.dash"
+          pointer-events="none"
+        />
+
+        <g data-chart-hover pointer-events="none">
+          <circle
+            v-for="dot in hoverDots"
+            :key="`hover-${dot.key}`"
+            :cx="dot.cx"
+            :cy="dot.cy"
+            :r="COMPARE_CHART.headRadius"
+            :style="{ fill: dot.color }"
+          />
+        </g>
 
         <g class="axis">
           <line
@@ -335,14 +529,7 @@ function tickLabel(sec: number): string {
             :y2="plotBottom"
             class="axis-line"
           />
-          <line
-            :x1="plotLeft"
-            :x2="plotLeft"
-            :y1="top"
-            :y2="plotBottom"
-            class="axis-line"
-          />
-          <g v-for="tick in xTicks" :key="`xt-${tick}`">
+          <g v-if="showTimeLabels" v-for="(tick, tickIndex) in xTicks" :key="`xt-${tick}`">
             <line
               :x1="xScale(tick)"
               :x2="xScale(tick)"
@@ -353,19 +540,14 @@ function tickLabel(sec: number): string {
             <text
               :x="xScale(tick)"
               :y="plotBottom + 14"
-              text-anchor="middle"
+              :text-anchor="
+                tickIndex === 0 ? 'start' : tickIndex === xTicks.length - 1 ? 'end' : 'middle'
+              "
             >
               {{ tickLabel(tick) }}
             </text>
           </g>
           <g v-for="tick in yTicks" :key="`yt-${tick}`">
-            <line
-              :x1="plotLeft - 4"
-              :x2="plotLeft"
-              :y1="yScale(tick)"
-              :y2="yScale(tick)"
-              class="axis-line"
-            />
             <text
               :x="plotLeft - 6"
               :y="yScale(tick)"
@@ -377,6 +559,12 @@ function tickLabel(sec: number): string {
           </g>
         </g>
       </svg>
+      <ChartHoverReadout
+        v-if="hoverT != null && isHoverSource"
+        :time-label="hoverTimeLabel"
+        :items="hoverItems"
+        :position-style="hoverReadoutStyle"
+      />
     </div>
   </section>
 </template>
@@ -385,12 +573,36 @@ function tickLabel(sec: number): string {
 .metric-chart {
   display: flex;
   flex-direction: column;
-  gap: var(--walk-body-gap);
+  gap: var(--space-2xs);
   min-width: 0;
-  padding: var(--space-md) var(--space-lg);
-  border: none;
-  border-radius: 0;
+  padding: var(--space-sm) var(--space-lg) var(--space-2xs);
   background: var(--color-panel);
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-xs);
+}
+
+@media (max-width: 1100px) {
+  .chart-head--stacked {
+    min-height: calc(var(--font-md) * var(--leading-snug) * 2 + var(--space-2xs));
+  }
+
+  .chart-head--stacked .chart-title {
+    flex: 1 1 100%;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: var(--sr-only-size);
+  height: var(--sr-only-size);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .chart-title {
@@ -402,21 +614,48 @@ function tickLabel(sec: number): string {
   color: var(--color-text);
 }
 
+.chart-venue {
+  display: none;
+}
+
 .readouts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-sm);
-  min-height: var(--space-lg);
-  font-family: var(--font-mono);
+  gap: 0 var(--space-2xs);
   font-size: var(--font-xs);
   font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-snug);
 }
 
+@media (max-width: 767px) {
+  .chart-venue {
+    display: inline;
+  }
+
+  .chart-title-text {
+    text-transform: lowercase;
+  }
+}
+
+.readout-value {
+  font-family: var(--font-mono);
+}
+
+.readout-key {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  margin-right: var(--space-3xs);
+  border-radius: var(--radius-xs);
+  vertical-align: middle;
+}
+
 .chart-body {
+  position: relative;
   min-width: 0;
   overflow: hidden;
+  cursor: crosshair;
 }
 
 .chart-body svg {
@@ -452,7 +691,8 @@ function tickLabel(sec: number): string {
   stroke: var(--color-text);
 }
 
-.ref-label {
+.chart-body .ref-label {
+  font-family: var(--font-family);
   fill: var(--color-text);
 }
 

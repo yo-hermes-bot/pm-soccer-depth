@@ -1,6 +1,12 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { DEFAULT_OUTCOME } from '../shared/constants'
+import {
+  readRouteState,
+  resolveRouteGame,
+  resolveStartSec,
+  writeRouteState,
+} from '../shared/urlState'
 import { loadGameMeta, loadProcessedIndex } from '../data/gameLoader'
 import { outcomeLoader } from '../data/parquetLoader'
 import type { GameMeta, GameSummary, Outcome, OutcomeFrame } from '../shared/types'
@@ -14,6 +20,7 @@ export const useGameStore = defineStore('game', () => {
   const selectedSlug = ref<string | null>(null)
   const meta = ref<GameMeta | null>(null)
   const outcome = ref<Outcome>(DEFAULT_OUTCOME)
+  const startSec = ref(0)
   const book = shallowRef<OutcomeFrame | null>(null)
 
   const loadingIndex = ref(false)
@@ -34,8 +41,10 @@ export const useGameStore = defineStore('game', () => {
     try {
       const index = await loadProcessedIndex()
       games.value = index.games
-      if (games.value.length > 0) {
-        await selectGame(games.value[0].slug)
+      const route = readRouteState()
+      const slug = resolveRouteGame(index.games, route.game)
+      if (slug) {
+        await selectGame(slug, { outcome: route.outcome, t: route.t })
       }
     } catch (err) {
       error.value = errorMessage(err)
@@ -44,11 +53,16 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
-  async function selectGame(slug: string): Promise<void> {
+  async function selectGame(
+    slug: string,
+    start?: { outcome?: Outcome; t?: number },
+  ): Promise<void> {
     if (selectedSlug.value === slug && meta.value?.game === slug) return
 
     selectedSlug.value = slug
-    outcome.value = DEFAULT_OUTCOME
+    outcome.value = start?.outcome ?? DEFAULT_OUTCOME
+    startSec.value = 0
+    writeRouteState({ game: slug, outcome: outcome.value })
     meta.value = null
     book.value = null
     error.value = null
@@ -62,6 +76,8 @@ export const useGameStore = defineStore('game', () => {
       const nextMeta = await loadGameMeta(slug)
       if (currentMetaRequest !== metaRequest) return
       meta.value = nextMeta
+      startSec.value = resolveStartSec(nextMeta, start?.t)
+      writeRouteState({ t: startSec.value })
     } catch (err) {
       if (currentMetaRequest === metaRequest) error.value = errorMessage(err)
       return
@@ -78,6 +94,7 @@ export const useGameStore = defineStore('game', () => {
     if (!slug) return
 
     outcome.value = targetOutcome
+    writeRouteState({ outcome: targetOutcome })
     const currentBookRequest = ++bookRequest
     loadingBook.value = true
     book.value = null
@@ -98,6 +115,7 @@ export const useGameStore = defineStore('game', () => {
     selectedGame,
     meta,
     outcome,
+    startSec,
     book,
     loadingIndex,
     loadingMeta,

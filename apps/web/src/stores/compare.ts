@@ -8,14 +8,19 @@ import {
   COMPARE_DEFAULT_VENUE_A,
   COMPARE_DEFAULT_VENUE_B,
   COMPARE_DEFAULT_ZOOM,
-  COMPARE_GAME_QUERY_PARAM,
   COMPARE_MIN_WINDOW_SPAN,
   COMPARE_OUTCOMES,
-  COMPARE_START_SEC,
+  DEFAULT_OUTCOME,
   type CompareDepthRange,
   type CompareDepthUnit,
 } from '../shared/constants'
-import { clamp, formatClock, getPhaseTimes, matchTitle, outcomeLabel } from '../shared/compare'
+import { clamp, formatClock, getPhaseTimes, outcomeLabel } from '../shared/compare'
+import {
+  readRouteState,
+  resolveRouteGame,
+  resolveStartSec,
+  writeRouteState,
+} from '../shared/urlState'
 import { loadGameMeta, loadProcessedIndex } from '../data/gameLoader'
 import { outcomeLoader } from '../data/parquetLoader'
 import { getBookIndex } from '../data/bookIndex'
@@ -31,22 +36,11 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-export function resolveGameSlug(
-  indexGames: GameSummary[],
-  querySlug: string | null | undefined,
-): string | null {
-  if (querySlug && indexGames.some((game) => game.slug === querySlug)) return querySlug
-  if (indexGames.some((game) => game.slug === COMPARE_DEFAULT_GAME)) {
-    return COMPARE_DEFAULT_GAME
-  }
-  return indexGames[0]?.slug ?? null
-}
-
 export const useCompareStore = defineStore('compare', () => {
   const games = ref<GameSummary[]>([])
   const selectedSlug = ref<string | null>(null)
   const meta = ref<GameMeta | null>(null)
-  const outcome = ref<Outcome>('home')
+  const outcome = ref<Outcome>(DEFAULT_OUTCOME)
   const frames = shallowRef<Partial<Record<Outcome, OutcomeFrame>>>({})
 
   const loadingIndex = ref(false)
@@ -62,7 +56,7 @@ export const useCompareStore = defineStore('compare', () => {
   const venueA = ref(COMPARE_DEFAULT_VENUE_A)
   const venueB = ref(COMPARE_DEFAULT_VENUE_B)
 
-  const currentSec = ref(COMPARE_START_SEC)
+  const currentSec = ref(0)
   const playing = ref(false)
   const speed = ref<number>(COMPARE_DEFAULT_SPEED)
   const windowStart = ref(0)
@@ -88,12 +82,11 @@ export const useCompareStore = defineStore('compare', () => {
   )
 
   const phases = computed(() => (meta.value ? getPhaseTimes(meta.value) : null))
-  const title = computed(() => (meta.value ? matchTitle(meta.value) : ''))
   const maxSec = computed(() => Math.max(0, (meta.value?.n_seconds ?? 1) - 1))
   const clockText = computed(() => formatClock(Math.round(currentSec.value), phases.value))
   const windowLabel = computed(
     () =>
-      `${formatClock(Math.round(windowStart.value), phases.value)} → ${formatClock(
+      `${formatClock(Math.round(windowStart.value), phases.value)} – ${formatClock(
         Math.round(windowEnd.value),
         phases.value,
       )}`,
@@ -158,26 +151,17 @@ export const useCompareStore = defineStore('compare', () => {
     }
   }
 
-  function updateGameQuery(slug: string): void {
-    if (typeof window === 'undefined') return
-    const url = new URL(window.location.href)
-    if (url.searchParams.get(COMPARE_GAME_QUERY_PARAM) === slug) return
-    url.searchParams.set(COMPARE_GAME_QUERY_PARAM, slug)
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${url.pathname}${url.search}${url.hash}`,
-    )
-  }
-
-  async function selectGame(slug: string): Promise<void> {
+  async function selectGame(
+    slug: string,
+    start?: { outcome?: Outcome; t?: number },
+  ): Promise<void> {
     if (selectedSlug.value === slug && meta.value?.game === slug) return
-    updateGameQuery(slug)
     const request = ++gameRequest
     selectedSlug.value = slug
     meta.value = null
     frames.value = {}
-    outcome.value = 'home'
+    outcome.value = start?.outcome ?? DEFAULT_OUTCOME
+    writeRouteState({ game: slug, outcome: outcome.value })
     error.value = null
     loadingOutcomes.value = false
     loadingByOutcome.value = { home: false, draw: false, away: false }
@@ -185,7 +169,7 @@ export const useCompareStore = defineStore('compare', () => {
     refSec.value = null
     windowStart.value = 0
     windowEnd.value = 0
-    currentSec.value = COMPARE_START_SEC
+    currentSec.value = 0
     pause()
     playbackLastMs = null
 
@@ -198,7 +182,8 @@ export const useCompareStore = defineStore('compare', () => {
       const maxT = Math.max(0, nextMeta.n_seconds - 1)
       windowStart.value = 0
       windowEnd.value = maxT
-      currentSec.value = clamp(COMPARE_START_SEC, 0, maxT)
+      currentSec.value = resolveStartSec(nextMeta, start?.t)
+      writeRouteState({ t: Math.round(currentSec.value) })
     } catch (err) {
       if (request === gameRequest) error.value = errorMessage(err)
       return
@@ -234,14 +219,11 @@ export const useCompareStore = defineStore('compare', () => {
     loadingIndex.value = true
     error.value = null
     let slug: string | null = null
+    const route = readRouteState()
     try {
       const index = await loadProcessedIndex()
       games.value = index.games
-      const querySlug =
-        typeof window === 'undefined'
-          ? null
-          : new URLSearchParams(window.location.search).get(COMPARE_GAME_QUERY_PARAM)
-      slug = resolveGameSlug(index.games, querySlug)
+      slug = resolveRouteGame(index.games, route.game, COMPARE_DEFAULT_GAME)
       if (!slug) throw new Error('No processed games found.')
     } catch (err) {
       error.value = errorMessage(err)
@@ -249,11 +231,12 @@ export const useCompareStore = defineStore('compare', () => {
     } finally {
       loadingIndex.value = false
     }
-    await selectGame(slug)
+    await selectGame(slug, { outcome: route.outcome, t: route.t })
   }
 
   function setOutcome(target: Outcome): void {
     outcome.value = target
+    writeRouteState({ outcome: target })
     if (meta.value && !frames.value[target]) {
       const slug = selectedSlug.value
       const request = gameRequest
@@ -284,12 +267,19 @@ export const useCompareStore = defineStore('compare', () => {
     if (Number.isFinite(value) && value > 0) speed.value = value
   }
 
+  function syncTimeToUrl(): void {
+    if (!meta.value) return
+    writeRouteState({ t: Math.round(currentSec.value) })
+  }
+
   function pause(): void {
+    const wasPlaying = playing.value
     playing.value = false
     if (playbackRaf !== null) {
       cancelAnimationFrame(playbackRaf)
       playbackRaf = null
     }
+    if (wasPlaying) syncTimeToUrl()
   }
 
   function tick(frameMs: number): void {
@@ -354,6 +344,7 @@ export const useCompareStore = defineStore('compare', () => {
     refSec.value = null
     selectedEvent.value = null
     currentSec.value = clamp(currentSec.value, nextStart, nextEnd)
+    syncTimeToUrl()
   }
 
   function fullMatch(): void {
@@ -363,6 +354,7 @@ export const useCompareStore = defineStore('compare', () => {
     refSec.value = null
     selectedEvent.value = null
     currentSec.value = clamp(currentSec.value, 0, max)
+    if (!playing.value) syncTimeToUrl()
   }
 
   /** Zoom the window to an event, seek to it and set the 1-min-before reference. */
@@ -375,6 +367,7 @@ export const useCompareStore = defineStore('compare', () => {
     selectedEvent.value = event
     refSec.value = Math.max(0, t - 60)
     seek(t)
+    syncTimeToUrl()
   }
 
   return {
@@ -399,7 +392,6 @@ export const useCompareStore = defineStore('compare', () => {
     maxSec,
     clockText,
     windowLabel,
-    title,
     phases,
     venueMids,
     outcomeMids,
@@ -425,6 +417,7 @@ export const useCompareStore = defineStore('compare', () => {
     pause,
     togglePlay,
     seek,
+    syncTimeToUrl,
     setWindow,
     fullMatch,
     selectEvent,

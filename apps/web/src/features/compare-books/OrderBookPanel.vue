@@ -160,14 +160,16 @@ const caption = computed(() => {
     props.depthUnit === 'usd'
       ? COMPARE_BOOKS_LABELS.depthCaptionUsd
       : COMPARE_BOOKS_LABELS.depthCaption
-  return props.hasRef ? `${base} · ${COMPARE_BOOKS_LABELS.refCaption}` : base
+  return props.hasRef ? `${base}, ${COMPARE_BOOKS_LABELS.refCaption}` : base
 })
 </script>
 
 <template>
   <section class="book-panel">
     <div class="book-head">
-      <h2 class="book-title">{{ panel.label }} order book</h2>
+      <h2 class="book-title">
+        <span :style="{ color: panel.color }">{{ panel.label }}</span> order book
+      </h2>
       <span class="book-caption">{{ caption }}</span>
     </div>
 
@@ -224,14 +226,7 @@ const caption = computed(() => {
             :y2="plotBottom"
             class="axis-line"
           />
-          <line
-            :x1="margin.left"
-            :x2="margin.left"
-            :y1="margin.top"
-            :y2="plotBottom"
-            class="axis-line"
-          />
-          <g v-for="tick in xTicks" :key="`xt-${tick}`">
+          <g v-for="(tick, tickIndex) in xTicks" :key="`xt-${tick}`">
             <line
               :x1="xScale(tick)"
               :x2="xScale(tick)"
@@ -242,19 +237,14 @@ const caption = computed(() => {
             <text
               :x="xScale(tick)"
               :y="plotBottom + 14"
-              text-anchor="middle"
+              :text-anchor="
+                tickIndex === 0 ? 'start' : tickIndex === xTicks.length - 1 ? 'end' : 'middle'
+              "
             >
               {{ formatPriceTick(tick) }}
             </text>
           </g>
           <g v-for="tick in yTicks" :key="`yt-${tick}`">
-            <line
-              :x1="margin.left - 4"
-              :x2="margin.left"
-              :y1="yScale(tick)"
-              :y2="yScale(tick)"
-              class="axis-line"
-            />
             <text
               :x="margin.left - 6"
               :y="yScale(tick)"
@@ -330,8 +320,6 @@ const caption = computed(() => {
 .book-panel {
   min-width: 0;
   padding: var(--space-md) var(--space-lg);
-  border: none;
-  border-radius: 0;
   background: var(--color-panel);
 }
 
@@ -353,7 +341,6 @@ const caption = computed(() => {
 }
 
 .book-caption {
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
@@ -431,6 +418,7 @@ const caption = computed(() => {
 }
 
 .ladder-head {
+  font-family: var(--font-family);
   color: var(--color-muted);
 }
 
@@ -440,12 +428,12 @@ const caption = computed(() => {
 }
 
 .ladder-asks {
-  height: 167px;
+  height: 162px;
   justify-content: flex-end;
 }
 
 .ladder-bids {
-  height: 167px;
+  height: 162px;
 }
 
 .intensity {
@@ -453,7 +441,7 @@ const caption = computed(() => {
   top: 1px;
   right: 0;
   bottom: 1px;
-  opacity: 0.18;
+  opacity: 0.12;
 }
 
 .intensity-ask {
@@ -465,15 +453,16 @@ const caption = computed(() => {
 }
 
 .price-ask {
-  color: var(--color-ask);
+  color: var(--color-ask-text);
 }
 
 .price-bid {
-  color: var(--color-bid);
+  color: var(--color-bid-text);
 }
 
 .ladder-mid {
   padding: var(--space-3xs) var(--space-2xs);
+  font-family: var(--font-family);
   color: var(--color-text-strong);
   font-size: var(--font-lg);
   font-weight: var(--weight-bold);
@@ -486,7 +475,7 @@ const caption = computed(() => {
   padding: var(--space-3xs) var(--space-2xs);
   border-radius: var(--radius-sm);
   color: var(--color-text);
-  font-family: var(--font-mono);
   font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
 }
 </style>

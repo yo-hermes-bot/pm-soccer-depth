@@ -19,6 +19,7 @@ export interface CompareHeatmapVenueData {
   key: 'a' | 'b'
   slug: string
   label: string
+  color: string
   grid: CompareHeatmapGrid
 }
 

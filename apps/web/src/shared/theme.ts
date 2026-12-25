@@ -7,8 +7,8 @@ import {
   THEME_MUTED_DIM,
   THEME_PALETTES,
   TIMELINE_LAYOUT,
-  TIMELINE_PHASE_COLORS,
   TIMELINE_SLIDER,
+  TOP_BAR,
   TYPOGRAPHY,
   VENUE_LIST,
   WALK_CHART,
@@ -41,46 +41,34 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--color-hairline': palette.line,
     '--color-bid': palette.bid,
     '--color-ask': palette.ask,
-    '--color-accent': palette.acc,
-    '--color-on-accent': palette.onacc,
-    '--color-warning': palette.s3,
-    '--color-a': palette.a,
-    '--color-b': palette.b,
-    '--color-score-text': palette.scoreText,
+    '--color-bid-text': palette.bidText,
+    '--color-ask-text': palette.askText,
+    '--color-accent': palette.fg,
+    '--color-on-accent': palette.onAccent,
     '--color-chart-ask': palette.ask,
     '--color-chart-mid': palette.fg,
     '--color-chart-bid': palette.bid,
-    '--color-series-1': palette.s1,
-    '--color-series-2': palette.s2,
-    '--color-series-3': palette.s3,
-    '--compare-a': palette.a,
-    '--compare-b': palette.b,
-    '--compare-on-accent': palette.onacc,
-    '--compare-score-text': palette.scoreText,
 
     '--tint-selection': tints.selection,
-    '--tint-active-venue': tints.activeVenue,
     '--tint-row-hover': tints.rowHover,
     '--tint-active-row': tints.activeRow,
     '--tint-warning-row': tints.warningRow,
     '--tint-chip': tints.chip,
 
-    '--timeline-phase-pre': TIMELINE_PHASE_COLORS.pre,
-    '--timeline-phase-first-half': TIMELINE_PHASE_COLORS.firstHalf,
-    '--timeline-phase-half-time': TIMELINE_PHASE_COLORS.halfTime,
-    '--timeline-phase-second-half': TIMELINE_PHASE_COLORS.secondHalf,
-    '--timeline-phase-post': TIMELINE_PHASE_COLORS.post,
-    '--timeline-score-draw': TIMELINE_PHASE_COLORS.score.draw,
-    '--timeline-score-home': TIMELINE_PHASE_COLORS.score.home,
-    '--timeline-score-away': TIMELINE_PHASE_COLORS.score.away,
-    '--timeline-track':
-      mode === 'dark'
-        ? TIMELINE_PHASE_COLORS.trackDark
-        : TIMELINE_PHASE_COLORS.trackLight,
-    '--timeline-fill': palette.acc,
+    '--timeline-phase-pre': palette.phasePrePost,
+    '--timeline-phase-first-half': palette.phaseHalf,
+    '--timeline-phase-half-time': palette.phasePrePost,
+    '--timeline-phase-second-half': palette.phaseHalf,
+    '--timeline-phase-post': palette.phasePrePost,
+    '--timeline-score-draw': palette.scoreDraw,
+    '--timeline-score-lead': palette.scoreLead,
+    '--timeline-score-draw-text': palette.scoreDrawText,
+    '--timeline-score-lead-text': palette.scoreLeadText,
+    '--timeline-track': palette.track,
+    '--timeline-fill': palette.fg,
 
     '--marker-goal': palette.fg,
-    '--marker-yellow': TIMELINE_PHASE_COLORS.markerYellow,
+    '--marker-yellow': palette.markerYellow,
     '--marker-red': palette.ask,
     '--marker-other': palette.mut,
 
@@ -143,8 +131,8 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--radius-pill': LAYOUT.radiusPill,
     '--border-width': LAYOUT.borderWidth,
     '--hairline-width': LAYOUT.hairlineWidth,
-    '--accent-bar-width': LAYOUT.accentBarWidth,
     '--control-height': LAYOUT.controlHeight,
+    '--touch-target-size': LAYOUT.touchTargetSize,
     '--play-button-size': LAYOUT.playButtonSize,
     '--swatch-size': LAYOUT.swatchSize,
     '--swatch-border-width': LAYOUT.swatchBorderWidth,
@@ -177,20 +165,24 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
     '--timeline-slider-score-lane-height': TIMELINE_SLIDER.scoreLaneHeight,
     '--timeline-slider-sticky-z-index': String(TIMELINE_SLIDER.stickyZIndex),
 
-    '--timeline-max-height': TIMELINE_LAYOUT.maxHeight,
+    '--top-bar-height': TOP_BAR.height,
+    '--top-bar-mobile-sticky-height': TOP_BAR.mobileStickyHeight,
+    '--top-bar-padding-x': TOP_BAR.paddingX,
+    '--top-bar-padding-y': TOP_BAR.paddingY,
+    '--top-bar-gap': TOP_BAR.gap,
+    '--top-bar-game-max-width': TOP_BAR.gameMaxWidth,
+    '--top-bar-outcome-max-width': TOP_BAR.outcomeButtonMaxWidth,
+    '--top-bar-drill-lane-height': TOP_BAR.drillLaneHeight,
+
     '--timeline-minute-width': TIMELINE_LAYOUT.minuteWidth,
     '--timeline-tick-size': TIMELINE_LAYOUT.tickSize,
     '--timeline-tick-radius': TIMELINE_LAYOUT.tickRadius,
-    '--timeline-active-bar-width': TIMELINE_LAYOUT.activeBarWidth,
-    '--timeline-row-padding': TIMELINE_LAYOUT.rowPadding,
     '--timeline-row-gap': TIMELINE_LAYOUT.rowGap,
-    '--timeline-summary-padding': TIMELINE_LAYOUT.summaryPadding,
 
     '--venue-swatch-width': VENUE_LIST.swatchWidth,
     '--venue-swatch-height': VENUE_LIST.swatchHeight,
     '--venue-badge-padding': VENUE_LIST.badgePadding,
     '--venue-handle-tracking': VENUE_LIST.handleLetterSpacing,
-    '--venue-row-padding': VENUE_LIST.rowPadding,
     '--venue-row-gap': VENUE_LIST.rowGap,
 
     '--warnings-font-size': WARNINGS.fontSize,
@@ -214,6 +206,10 @@ export function themeCssVars(mode: ThemeMode): Record<string, string> {
   }
   for (const [slug, color] of Object.entries(venueColors)) {
     vars[`--venue-${slug}`] = color
+    vars[`--venue-${slug}-slip-light`] =
+      `color-mix(in srgb, ${color} ${mode === 'light' ? 78 : 65}%, ${palette.card})`
+    vars[`--venue-${slug}-slip-strong`] =
+      `color-mix(in srgb, ${color} 50%, ${palette.fg})`
   }
   return vars
 }

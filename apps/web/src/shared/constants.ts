@@ -2,7 +2,7 @@ import type { Outcome } from './types'
 
 export const APP_TITLE = 'Match Depth'
 export const APP_TAGLINE = 'Prediction-market order books, replayed against the match clock.'
-export const FOOTER_NOTE = '1 s grid · forward-filled books · static replay'
+export const FOOTER_NOTE = '1 s grid, forward-filled books, static replay'
 
 // Data endpoints (Vite serves data/processed under /data)
 export const DATA_BASE_PATH = '/data'
@@ -11,7 +11,7 @@ export const processedMetaUrl = (slug: string) => `${DATA_BASE_PATH}/${slug}/met
 export const processedOutcomeUrl = (slug: string, outcome: Outcome) =>
   `${DATA_BASE_PATH}/${slug}/${outcome}.parquet`
 
-// Shared theme — canonical light/dark palette (comparison / claude.html)
+// Shared theme — canonical light/dark palette (spec 007 T4: one colour, one meaning)
 export const THEME_PALETTES = {
   light: {
     bg: '#fafafa',
@@ -20,16 +20,27 @@ export const THEME_PALETTES = {
     mut: '#52525b',
     line: '#e4e4e7',
     grid: '#e5e7eb',
-    acc: '#0f766e',
-    onacc: '#ffffff',
-    a: '#0284c7',
-    b: '#d97706',
     bid: '#0d9488',
     ask: '#e11d48',
-    s1: '#7c3aed',
-    s2: '#65a30d',
-    s3: '#ea580c',
-    scoreText: '#ffffff',
+    bidText: '#0f766e',
+    askText: '#be123c',
+    onAccent: '#ffffff',
+    polymarket: '#2563eb',
+    hyperliquid: '#b45309',
+    pascal: '#7c3aed',
+    magicmarkets: '#a21caf',
+    predictfun: '#4d7c0f',
+    sxbet: '#475569',
+    limitless: '#78350f',
+    pred: '#71717a',
+    phasePrePost: '#d4d4d8',
+    phaseHalf: '#a1a1aa',
+    scoreDraw: '#71717a',
+    scoreLead: '#3f3f46',
+    scoreDrawText: '#ffffff',
+    scoreLeadText: '#ffffff',
+    track: '#e4e4e7',
+    markerYellow: '#eab308',
   },
   dark: {
     bg: '#18181b',
@@ -38,16 +49,27 @@ export const THEME_PALETTES = {
     mut: '#a1a1aa',
     line: '#3f3f46',
     grid: '#3f3f46',
-    acc: '#2dd4bf',
-    onacc: '#0f172a',
-    a: '#7dd3fc',
-    b: '#fbbf24',
     bid: '#2dd4bf',
     ask: '#fb7185',
-    s1: '#c4b5fd',
-    s2: '#a3e635',
-    s3: '#fdba74',
-    scoreText: '#ffffff',
+    bidText: '#2dd4bf',
+    askText: '#fb7185',
+    onAccent: '#18181b',
+    polymarket: '#60a5fa',
+    hyperliquid: '#fbbf24',
+    pascal: '#a78bfa',
+    magicmarkets: '#f0abfc',
+    predictfun: '#a3e635',
+    sxbet: '#94a3b8',
+    limitless: '#d6a77a',
+    pred: '#a1a1aa',
+    phasePrePost: '#3f3f46',
+    phaseHalf: '#71717a',
+    scoreDraw: '#52525b',
+    scoreLead: '#a1a1aa',
+    scoreDrawText: '#ffffff',
+    scoreLeadText: '#18181b',
+    track: '#3f3f46',
+    markerYellow: '#eab308',
   },
 } as const
 export type ThemeMode = keyof typeof THEME_PALETTES
@@ -58,26 +80,25 @@ export const THEME_MUTED_DIM = '#71717a'
 
 export function themeTints(palette: ThemePalette) {
   return {
-    selection: `color-mix(in srgb, ${palette.acc} 35%, transparent)`,
-    activeVenue: `color-mix(in srgb, ${palette.bid} 14%, transparent)`,
+    selection: `color-mix(in srgb, ${palette.fg} 25%, transparent)`,
     rowHover: `color-mix(in srgb, ${palette.fg} 4%, transparent)`,
-    activeRow: `color-mix(in srgb, ${palette.acc} 11%, transparent)`,
-    warningRow: `color-mix(in srgb, ${palette.s3} 9%, transparent)`,
-    chip: `color-mix(in srgb, ${palette.acc} 14%, transparent)`,
+    activeRow: `color-mix(in srgb, ${palette.fg} 11%, transparent)`,
+    warningRow: `color-mix(in srgb, ${palette.mut} 9%, transparent)`,
+    chip: `color-mix(in srgb, ${palette.fg} 14%, transparent)`,
   }
 }
 export type ThemeTints = ReturnType<typeof themeTints>
 
 // Venue color mapping (palette-derived; aggregate = text-strong)
 export const VENUE_COLOR_TOKENS = {
-  polymarket: 'a',
-  hyperliquid: 'bid',
-  pascal: 'b',
-  magicmarkets: 'ask',
-  predictfun: 's1',
-  sxbet: 's2',
-  limitless: 's3',
-  pred: 'mut',
+  polymarket: 'polymarket',
+  hyperliquid: 'hyperliquid',
+  pascal: 'pascal',
+  magicmarkets: 'magicmarkets',
+  predictfun: 'predictfun',
+  sxbet: 'sxbet',
+  limitless: 'limitless',
+  pred: 'pred',
   all: 'fg',
 } as const satisfies Record<string, ThemePaletteKey>
 export type VenueSlug = keyof typeof VENUE_COLOR_TOKENS
@@ -89,23 +110,6 @@ export function themeVenueColors(palette: ThemePalette): Record<VenueSlug, strin
   }
   return colors
 }
-
-// Shared timeline phases and markers (comparison palette-derived tokens)
-export const TIMELINE_PHASE_COLORS = {
-  pre: '#71717a',
-  firstHalf: '#22c55e',
-  halfTime: '#eab308',
-  secondHalf: '#ef4444',
-  post: '#71717a',
-  score: {
-    draw: '#64748b',
-    home: '#0d9488',
-    away: '#7c3aed',
-  },
-  trackLight: '#e4e4e7',
-  trackDark: '#3f3f46',
-  markerYellow: '#eab308',
-} as const
 
 // Legacy aliases resolve through the active theme CSS variables.
 export const THEME_COLORS = {
@@ -123,13 +127,14 @@ export const THEME_COLORS = {
   hairline: 'var(--color-hairline)',
   bid: 'var(--color-bid)',
   ask: 'var(--color-ask)',
+  bidText: 'var(--color-bid-text)',
+  askText: 'var(--color-ask-text)',
   accent: 'var(--color-accent)',
-  warning: 'var(--color-warning)',
+  warning: 'var(--color-muted)',
 } as const
 
 export const THEME_TINTS = {
   selection: 'var(--tint-selection)',
-  activeVenue: 'var(--tint-active-venue)',
   rowHover: 'var(--tint-row-hover)',
   activeRow: 'var(--tint-active-row)',
   warningRow: 'var(--tint-warning-row)',
@@ -198,6 +203,46 @@ export const MOTION = {
   reduced: '0.01ms',
 } as const
 
+// Shared top bar (spec 007 T2). Height = row 1 (padding + control) + row 2
+// (padding + slider lanes 18+16+20+14+15) + bottom border, at desktop widths.
+export const TOP_BAR = {
+  height: '148px',
+  // Mobile sticky playback row only: padding 6+6 + row 44 + gap 6 + slider 61 + border 1.
+  mobileStickyHeight: '124px',
+  paddingX: SPACING.lg,
+  paddingY: SPACING.sm,
+  gap: SPACING.md,
+  gameMaxWidth: '20rem',
+  outcomeButtonMaxWidth: '12rem',
+  drillLaneHeight: '1.375rem',
+} as const
+
+export const RAIL_DRAWER_LABELS = {
+  button: 'Venues and events',
+  close: 'Close',
+} as const
+
+export const TOP_BAR_LABELS = {
+  depthPage: 'Match depth',
+  comparePage: 'Compare',
+  pageAria: 'Page',
+  gameAria: 'Game',
+  outcomeAria: 'Outcome',
+  sectionAria: 'Page sections',
+} as const
+
+export const DEPTH_SECTION_LINKS = [
+  { id: 'depth', label: 'Depth' },
+  { id: 'metrics', label: 'Metrics' },
+  { id: 'table', label: 'Table' },
+] as const
+
+export const COMPARE_SECTION_LINKS = [
+  { id: 'books', label: 'Books' },
+  { id: 'heatmaps', label: 'Heatmaps' },
+  { id: 'metrics', label: 'Metrics' },
+] as const
+
 // Playback
 export const SPEEDS = [10, 50, 100, 300, 1000]
 export const DEFAULT_SPEED = 100
@@ -206,6 +251,7 @@ export const PLAYBACK_COLORS = {
   goalMarker: 'var(--marker-goal)',
   yellowCardMarker: 'var(--marker-yellow)',
   redCardMarker: 'var(--marker-red)',
+  otherMarker: 'var(--marker-other)',
   phaseMarker: 'var(--color-muted)',
   bandPre: 'var(--timeline-phase-pre)',
   bandFirstHalf: 'var(--timeline-phase-first-half)',
@@ -252,6 +298,16 @@ export const TIMELINE_SLIDER = {
   scoreMinWidthPct: 3,
   shiftStepSeconds: 60,
   stickyZIndex: 10,
+} as const
+
+// Linked chart hover (spec 007 T6): one shared hovered second across a page.
+export const CHART_HOVER = {
+  strokeWidth: 1,
+  dash: '4 3',
+  readoutOffsetPx: 8,
+  walkReadoutWidthPx: 176,
+  compareReadoutWidthPx: 168,
+  heatmapReadoutWidthPx: 136,
 } as const
 
 // Depth controls
@@ -327,6 +383,7 @@ export const DEPTH_CHART = {
 export const WALK_CHART = {
   height: 158,
   margin: { top: 10, right: 14, bottom: 26, left: 56 },
+  noLabelMarginBottom: 10,
   xTicks: 5,
   yTicks: 3,
   contextStrokeWidth: 1.1,
@@ -335,6 +392,9 @@ export const WALK_CHART = {
   contextOpacity: 0.28,
   brightOpacity: 0.95,
   aggregateDash: '5 4',
+  goalDash: '2 3',
+  cappedMarkerSize: 3.5,
+  cappedTolerance: 1e-5,
   dotRadius: 3,
   dotStrokeWidth: 1.25,
   headGuideOpacity: 0.4,
@@ -348,7 +408,7 @@ export const WALK_CHART = {
   legendFontSize: 11,
   legendSwatchSize: 9,
   emptyMinHeight: '120px',
-  headerPadding: `${SPACING.md} ${SPACING.lg}`,
+  headerPadding: `${SPACING.sm} ${SPACING.lg}`,
   bodyGap: SPACING.xs,
 } as const
 
@@ -364,7 +424,7 @@ export const TABLE_CHART = {
   swatchBorderWidth: '1.5px',
   swatchMarginRight: SPACING.sm,
   missingValue: '—',
-  notFillable: 'not fillable',
+  notFillable: 'can’t fill',
   notFillableColor: THEME_COLORS.warning,
   ageSuffix: 's',
   ageFreshThresholdSec: 5,
@@ -379,24 +439,13 @@ export const TABLE_CHART = {
 // Filters / defaults
 export const LOW_DATA_MIN_ACTIVE_SECONDS = 300
 export const DEFAULT_OUTCOME: Outcome = 'home'
+export const GAME_QUERY_PARAM = 'game'
+export const OUTCOME_QUERY_PARAM = 'outcome'
+export const TIME_QUERY_PARAM = 't'
 export const DRILL_HALF_WINDOW_MIN = 10
 export const DRILL_MEDIAN_BIN_CENTS = 1
 export const DRILL_COLORS = {
-  chipBorder: 'var(--color-accent)',
   chipBackground: 'var(--tint-chip)',
-} as const
-
-// Outcome toggle
-export const OUTCOME_TOGGLE = {
-  activeBorder: DRILL_COLORS.chipBorder,
-  activeBackground: DRILL_COLORS.chipBackground,
-  activeTextColor: THEME_COLORS.textStrong,
-  containerBorder: THEME_COLORS.border,
-  containerBackground: THEME_COLORS.background,
-  dividerColor: THEME_COLORS.border,
-  buttonMaxWidth: '9rem',
-  disabledOpacity: 0.4,
-  loadingLabel: 'Loading…',
 } as const
 
 // Warnings
@@ -413,16 +462,9 @@ export const WARNINGS = {
   columnGap: SPACING.sm,
 } as const
 export const TIMELINE_COLORS = {
-  activeBorder: DRILL_COLORS.chipBorder,
   activeBackground: DRILL_COLORS.chipBackground,
-  playedBorder: DRILL_COLORS.chipBorder,
-  playedBackground: `color-mix(in srgb, ${THEME_COLORS.accent} 8%, transparent)`,
   futureOpacity: 0.55,
   goal: PLAYBACK_COLORS.goalMarker,
-  card: PLAYBACK_COLORS.yellowCardMarker,
-  var: PLAYBACK_COLORS.redCardMarker,
-  other: 'var(--marker-other)',
-  hoverBackground: THEME_TINTS.rowHover,
 } as const
 // Layout
 export const LAYOUT = {
@@ -430,7 +472,7 @@ export const LAYOUT = {
   consoleInset: '12px',
   railPaddingX: '18px',
   railPaddingY: '18px',
-  railSectionPaddingY: '16px',
+  railSectionPaddingY: '12px',
   brandTaglineMaxWidth: '34ch',
   notesPaddingX: '18px',
   notesPaddingY: '8px',
@@ -442,8 +484,8 @@ export const LAYOUT = {
   radiusXs: '3px',
   borderWidth: '1px',
   hairlineWidth: '1px',
-  accentBarWidth: '3px',
   controlHeight: '2rem',
+  touchTargetSize: '2.5rem',
   playButtonSize: '2.75rem',
   swatchSize: '9px',
   swatchBorderWidth: '1.5px',
@@ -454,14 +496,10 @@ export const LAYOUT = {
 } as const
 
 export const TIMELINE_LAYOUT = {
-  maxHeight: '300px',
   minuteWidth: '2.35rem',
   tickSize: '7px',
   tickRadius: LAYOUT.radiusPill,
-  activeBarWidth: '2px',
-  rowPadding: `${SPACING.xs} ${SPACING.sm}`,
   rowGap: SPACING.xs,
-  summaryPadding: `0 0 ${SPACING.xs}`,
 } as const
 
 // Venue palette (CSS variables resolved from the active theme palette)
@@ -471,7 +509,6 @@ export const VENUE_COLORS: Record<string, string> = Object.fromEntries(
 
 // Venue list
 export const VENUE_LIST = {
-  dragOverBorder: DRILL_COLORS.chipBorder,
   dragOverBackground: DRILL_COLORS.chipBackground,
   lowDataBadgeColor: THEME_COLORS.warning,
   lowDataLabel: 'low data',
@@ -486,26 +523,23 @@ export const VENUE_LIST = {
   unavailableOpacity: 0.45,
   draggingOpacity: 0.45,
   handleLetterSpacing: '-0.1em',
-  rowPadding: `${SPACING.xs} ${SPACING.sm}`,
   rowGap: SPACING.sm,
 } as const
 
 // Shared UI labels (sentence case)
 export const LABELS = {
-  gamesHeading: 'Games',
-  gamesLoading: 'Loading games…',
-  gamesEmpty: 'No processed games found.',
   matchMetaLoading: 'Loading match metadata…',
   matchMetaEmpty: 'Select a game to view match details.',
   matchDate: 'Date',
   matchKickoff: 'Kickoff',
   matchFullTime: 'Full time',
+  matchUtcNow: 'UTC now',
   matchId: 'Match ID',
   bookLoadingPrefix: 'Loading',
   bookLoadingSuffix: 'book…',
   bookLoadedSuffix: 'book loaded',
   rowsSuffix: 'rows',
-  timelineHeading: 'Timeline',
+  timelineHeading: 'Events',
   timelineCountSuffix: 'events',
   timelineEmpty: 'No timeline events in window.',
   venuesHeading: 'Venues',
@@ -514,7 +548,6 @@ export const LABELS = {
   reset: 'Reset',
   depthTitlePrefix: 'Market depth',
   depthMidLabel: 'Mid',
-  depthSecondPrefix: 'second',
   depthMedianHint: 'dotted = pre-event median',
   depthXAxis: 'Price (cents)',
   depthYAxis: 'Cumulative notional (USD)',
@@ -524,7 +557,7 @@ export const LABELS = {
   depthLegendMedian: 'Pre-event median',
   walkEmptyLoading: 'Loading order book…',
   walkEmptyNone: 'No order book data',
-  tableTitlePrefix: 'Metrics at second',
+  tableTitlePrefix: 'Metrics at',
   tableVenuesSuffix: 'venues',
   tableEmptyLoading: 'Loading order book…',
   tableEmptyNone: 'No order book data',
@@ -552,14 +585,14 @@ export const LABELS = {
 } as const
 
 export const WALK_METRIC_TITLES = {
-  buySlip10: 'Buy slippage · $10',
-  buySlip100: 'Buy slippage · $100',
-  buySlip1000: 'Buy slippage · $1,000',
-  sellSlip10: 'Sell slippage · $10',
-  sellSlip100: 'Sell slippage · $100',
-  sellSlip1000: 'Sell slippage · $1,000',
-  spread10: 'Spread · $10',
-  liq5c: 'Liquidity · ±5¢',
+  buySlip10: 'Buy slippage, $10',
+  buySlip100: 'Buy slippage, $100',
+  buySlip1000: 'Buy slippage, $1,000',
+  sellSlip10: 'Sell slippage, $10',
+  sellSlip100: 'Sell slippage, $100',
+  sellSlip1000: 'Sell slippage, $1,000',
+  spread10: 'Spread, $10',
+  liq5c: 'Liquidity, ±5¢',
   mid: 'Mid price',
 } as const
 
@@ -574,27 +607,14 @@ export const TABLE_COLUMN_TITLES = {
 
 // Comparison page defaults (spec 002)
 export const COMPARE_DEFAULT_GAME = 'liverpool-vs-tottenham'
-export const COMPARE_GAME_QUERY_PARAM = 'game'
-export const COMPARE_GAME_SELECT_LABELS = {
-  heading: 'Game',
-  listAria: 'Comparison games',
-  loading: 'Loading games…',
-  empty: 'No processed games found.',
-} as const
 export const COMPARE_DEFAULT_VENUE_A = 'polymarket'
 export const COMPARE_DEFAULT_VENUE_B = 'hyperliquid'
 export const COMPARE_OUTCOMES = ['home', 'draw', 'away'] as const
-export const COMPARE_START_SEC = 1800
 export const COMPARE_SPEEDS = [10, 50, 100, 300, 1000] as const
 export const COMPARE_DEFAULT_SPEED = 100
 export const COMPARE_ZOOM_OPTIONS = [600, 120, 30] as const
 export const COMPARE_DEFAULT_ZOOM = 600
 export const COMPARE_MIN_WINDOW_SPAN = 30
-
-export const COMPARE_VENUE_COLORS = {
-  a: 'var(--color-a)',
-  b: 'var(--color-b)',
-} as const
 
 export const COMPARE_TIMELINE_COLORS = {
   pre: 'var(--timeline-phase-pre)',
@@ -604,8 +624,9 @@ export const COMPARE_TIMELINE_COLORS = {
   post: 'var(--timeline-phase-post)',
   score: {
     draw: 'var(--timeline-score-draw)',
-    home: 'var(--timeline-score-home)',
-    away: 'var(--timeline-score-away)',
+    lead: 'var(--timeline-score-lead)',
+    drawText: 'var(--timeline-score-draw-text)',
+    leadText: 'var(--timeline-score-lead-text)',
   },
   track: 'var(--timeline-track)',
   fill: 'var(--timeline-fill)',
@@ -613,9 +634,6 @@ export const COMPARE_TIMELINE_COLORS = {
 
 export const COMPARE_TIMELINE_LABELS = {
   window: 'Window',
-  playAria: 'Play',
-  pauseAria: 'Pause',
-  speedAria: 'Speed',
   venueA: 'Venue A',
   venueB: 'Venue B',
   zoomAria: 'Event zoom',
@@ -705,18 +723,22 @@ export const COMPARE_HEATMAP_LABELS = {
 
 // Comparison metric charts (T6)
 export const COMPARE_CHART = {
-  height: 200,
+  height: 140,
   margin: { left: 52, right: 6, top: 8, bottom: 22 },
+  noLabelMarginBottom: 10,
   marksTop: 34,
   pathSampleLimit: 1200,
   domainSampleLimit: 600,
   tickPixels: 80,
   tickMinGap: 52,
+  tickLabelCharPx: 7,
+  tickLabelGapPx: 4,
   markCellPixels: 7,
   markRowHeight: 10,
   headRadius: 3.5,
   axisSteps: [10, 15, 30, 60, 120, 300, 600, 900, 1800],
   lineWidth: 1.5,
+  slipWidths: [1, 1.5, 2.25],
   contextOpacity: 0.4,
   currentOpacity: 0.5,
   domain: {
@@ -729,11 +751,11 @@ export const COMPARE_CHART = {
   },
 } as const
 export const COMPARE_CHART_LABELS = {
-  priceTitle: 'best ask / mid / best bid (¢)',
-  spreadTitle: 'spread (¢)',
-  liquidityTitle: 'liquidity within 5¢ of mid ($)',
-  buySlippageTitle: 'buy slippage from mid (¢) · ✕ can’t fill',
-  sellSlippageTitle: 'sell slippage from mid (¢) · ✕ can’t fill',
+  priceTitle: 'Best ask / mid / best bid (¢)',
+  spreadTitle: 'Spread (¢)',
+  liquidityTitle: 'Liquidity within 5¢ of mid ($)',
+  buySlippageTitle: 'Buy slippage from mid (¢), ✕ can’t fill',
+  sellSlippageTitle: 'Sell slippage from mid (¢), ✕ can’t fill',
   ask: 'Ask',
   mid: 'Mid',
   bid: 'Bid',
@@ -773,7 +795,7 @@ export const COMPARE_EXPORT = {
   bitrate: 6_000_000,
   codec: 'avc1.640033',
   keyFrameInterval: 30,
-  filenameBase: 'liverpool-spurs-replay',
+  filenameBase: 'compare-replay',
   mimeType: 'video/mp4',
 } as const
 export const COMPARE_EXPORT_LABELS = {
@@ -796,5 +818,5 @@ export const COMPARE_EXPORT_LABELS = {
 export const COMPARE_EXPORT_STYLE = {
   maxEmbeddedFonts: 8,
   latinUnicodeHints: ['U+0000-00FF', 'U+0000-00FF'],
-  snapshotRemoveSelector: '[data-compare-export]',
+  snapshotRemoveSelector: '[data-compare-export],[data-chart-hover]',
 } as const
