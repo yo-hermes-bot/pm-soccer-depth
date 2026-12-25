@@ -190,11 +190,11 @@ settings to /tmp, compare file sizes. Rewriting unchanged reproduces original si
     after scrubbing the full match window.
   - Commit: a675e90
 
-- [ ] **T7 – Vue consumes meta additions.**
+- [x] **T7 – Vue consumes meta additions.**
   - Events/score/stretches/phases/availability/warnings from `meta.json`; delete moved logic.
   - Human verifier: both routes match baseline (timeline score stretches, compare event
     scores, greyed unavailable venues, warnings panel); typecheck/build pass.
-  - Commit: —
+  - Commit: ce16319
 
 - [ ] **T8 – Regenerate data, size audit, docs.**
   - Regenerate `data/processed` for all games; print before/after sizes vs profile table.
