@@ -82,12 +82,20 @@ const hoverT = computed<number | null>(() => {
 
 const hoverPct = computed(() => (hoverT.value == null ? null : pctAt(hoverT.value)))
 
+function formatLevelCount(count: number | null | undefined): string {
+  return count == null || !Number.isFinite(count) || count < 0
+    ? COMPARE_HEATMAP_LABELS.noValue
+    : String(count)
+}
+
 const hoverItems = computed<ChartHoverItem[]>(() => {
   const t = hoverT.value
   if (t == null) return []
   const span = store.windowEnd - store.windowStart
   const grid = props.panel.grid
   let mid: number | null = null
+  let bidLevels: number | null = null
+  let askLevels: number | null = null
   if (span > 0 && grid.width > 0) {
     const column = clamp(
       Math.round(((t - store.windowStart) / span) * (grid.width - 1)),
@@ -96,8 +104,30 @@ const hoverItems = computed<ChartHoverItem[]>(() => {
     )
     const value = grid.mids[column]
     mid = Number.isFinite(value) ? value : null
+    const bidCount = grid.bidLevels[column]
+    bidLevels = bidCount != null && bidCount >= 0 ? bidCount : null
+    const askCount = grid.askLevels[column]
+    askLevels = askCount != null && askCount >= 0 ? askCount : null
   }
-  return [{ key: 'mid', label: COMPARE_CHART_LABELS.mid, value: formatMid(mid) }]
+  const totalLevels = bidLevels == null || askLevels == null ? null : bidLevels + askLevels
+  return [
+    { key: 'mid', label: COMPARE_CHART_LABELS.mid, value: formatMid(mid) },
+    {
+      key: 'bidLevels',
+      label: COMPARE_HEATMAP_LABELS.bidLevels,
+      value: formatLevelCount(bidLevels),
+    },
+    {
+      key: 'askLevels',
+      label: COMPARE_HEATMAP_LABELS.askLevels,
+      value: formatLevelCount(askLevels),
+    },
+    {
+      key: 'totalLevels',
+      label: COMPARE_HEATMAP_LABELS.totalLevels,
+      value: formatLevelCount(totalLevels),
+    },
+  ]
 })
 
 const hoverTimeLabel = computed(() =>
@@ -165,16 +195,23 @@ function draw(): void {
   const h = height / (grid.hi - grid.lo + 1)
 
   for (let px = 0; px < width; px += 1) {
-    const column = grid.columns[px]
-    if (!column) continue
+    const bidColumn = grid.bidColumns[px]
+    const askColumn = grid.askColumns[px]
+    if (!bidColumn || !askColumn) continue
     const mid = grid.mids[px]
-    const split = Number.isNaN(mid) ? COMPARE_HEATMAP.fallbackMid : mid
     for (let p = grid.lo; p <= grid.hi; p += 1) {
-      const alpha = column[p] ?? 0
-      if (alpha <= 0) continue
-      ctx.globalAlpha = alpha
-      ctx.fillStyle = p < split ? bidColor : askColor
-      ctx.fillRect(px, (grid.hi - p) * h, 1, Math.ceil(h))
+      const bidAlpha = bidColumn[p] ?? 0
+      if (bidAlpha > 0) {
+        ctx.globalAlpha = bidAlpha
+        ctx.fillStyle = bidColor
+        ctx.fillRect(px, (grid.hi - p) * h, 1, Math.ceil(h))
+      }
+      const askAlpha = askColumn[p] ?? 0
+      if (askAlpha > 0) {
+        ctx.globalAlpha = askAlpha
+        ctx.fillStyle = askColor
+        ctx.fillRect(px, (grid.hi - p) * h, 1, Math.ceil(h))
+      }
     }
     if (!Number.isNaN(mid)) {
       ctx.globalAlpha = 1

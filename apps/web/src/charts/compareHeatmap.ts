@@ -1,18 +1,21 @@
 import { COMPARE_HEATMAP } from '../shared/constants'
-import { clamp } from '../shared/compare'
 import type { BookIndex } from '../data/bookIndex'
-import type { BookRow } from '../shared/types'
-import { bookLevels, type CompareBookSide } from './compareBook'
 
 export interface CompareHeatmapGrid {
   lo: number
   hi: number
   width: number
   height: number
-  /** Per-column alpha (0–1) indexed by 1¢ price bin (0–100). */
-  columns: Float32Array[]
+  /** Per-column bid alpha (0–1) indexed by 1¢ price bin (0–100). */
+  bidColumns: Float32Array[]
+  /** Per-column ask alpha (0–1) indexed by 1¢ price bin (0–100). */
+  askColumns: Float32Array[]
   /** Mid price per column in cents, or NaN when no row/mid. */
   mids: Float32Array
+  /** Bid level count per column, or -1 when no row/count. */
+  bidLevels: Int32Array
+  /** Ask level count per column, or -1 when no row/count. */
+  askLevels: Int32Array
 }
 
 export interface CompareHeatmapVenueData {
@@ -21,21 +24,6 @@ export interface CompareHeatmapVenueData {
   label: string
   color: string
   grid: CompareHeatmapGrid
-}
-
-const SIDES: CompareBookSide[] = ['bid', 'ask']
-
-/** Accumulate notional (price $ × shares) per 1¢ bin across both book sides. */
-function rowNotionalBins(row: BookRow): Float32Array {
-  const bins = new Float32Array(COMPARE_HEATMAP.binCount)
-  for (const side of SIDES) {
-    for (const level of bookLevels(row, side)) {
-      const bin = clamp(Math.floor(level.price), 0, COMPARE_HEATMAP.binCount - 1)
-      const notional = (level.price / 100) * level.shares
-      if (notional > 0) bins[bin] += notional
-    }
-  }
-  return bins
 }
 
 /** Auto price range from window mids ±8¢ clipped to 0–100, or full 0–100. */
@@ -66,6 +54,7 @@ export function compareHeatmapRange(
 /**
  * Build per-column log-scaled heatmap alpha for one venue across the visible window.
  * Columns map the window to `width` canvas columns; duplicate seconds share cached bins.
+ * Window max is over sampled columns of (bid[p] + ask[p]), as before the per-side split.
  */
 export function buildCompareHeatmap(
   index: BookIndex,
@@ -79,25 +68,40 @@ export function buildCompareHeatmap(
   const end = Math.round(windowEnd)
   const [lo, hi] = compareHeatmapRange(index, venueIndex, start, end, fullRange)
   const safeWidth = Math.max(1, Math.round(width))
-  const columns = Array.from(
+  const bidColumns = Array.from(
+    { length: safeWidth },
+    () => new Float32Array(COMPARE_HEATMAP.binCount),
+  )
+  const askColumns = Array.from(
     { length: safeWidth },
     () => new Float32Array(COMPARE_HEATMAP.binCount),
   )
   const mids = new Float32Array(safeWidth)
   mids.fill(NaN)
+  const bidLevels = new Int32Array(safeWidth)
+  bidLevels.fill(-1)
+  const askLevels = new Int32Array(safeWidth)
+  askLevels.fill(-1)
   const grid: CompareHeatmapGrid = {
     lo,
     hi,
     width: safeWidth,
     height: COMPARE_HEATMAP.height,
-    columns,
+    bidColumns,
+    askColumns,
     mids,
+    bidLevels,
+    askLevels,
   }
   if (venueIndex == null || end <= start) return grid
 
   const span = end - start
-  const cache = new Map<number, Float32Array>()
-  const rawColumns: Array<Float32Array | null> = new Array(safeWidth).fill(null)
+  const cache = new Map<
+    number,
+    { bid: number[] | null; ask: number[] | null }
+  >()
+  const rawColumns: Array<{ bid: number[] | null; ask: number[] | null } | null> =
+    new Array(safeWidth).fill(null)
   let maxNotional = 0
 
   for (let px = 0; px < safeWidth; px += 1) {
@@ -106,13 +110,20 @@ export function buildCompareHeatmap(
     const row = index.rowAt(venueIndex, t)
     if (!row) continue
     if (row.mid_c != null && Number.isFinite(row.mid_c)) mids[px] = row.mid_c
+    if (row.n_bid_levels != null && Number.isFinite(row.n_bid_levels)) {
+      bidLevels[px] = row.n_bid_levels
+    }
+    if (row.n_ask_levels != null && Number.isFinite(row.n_ask_levels)) {
+      askLevels[px] = row.n_ask_levels
+    }
 
     let raw = cache.get(t)
     if (!raw) {
-      raw = rowNotionalBins(row)
+      raw = { bid: row.heat_bins_bid_usd, ask: row.heat_bins_ask_usd }
       cache.set(t, raw)
-      for (let p = 0; p < raw.length; p += 1) {
-        if (raw[p] > maxNotional) maxNotional = raw[p]
+      for (let p = 0; p < COMPARE_HEATMAP.binCount; p += 1) {
+        const combined = (raw.bid?.[p] ?? 0) + (raw.ask?.[p] ?? 0)
+        if (combined > maxNotional) maxNotional = combined
       }
     }
     rawColumns[px] = raw
@@ -121,15 +132,20 @@ export function buildCompareHeatmap(
   const maxLog = Math.log1p(maxNotional)
   if (maxLog <= 0) return grid
 
+  const alphaFor = (notional: number): number => {
+    if (!(notional > 0)) return 0
+    const normalized = Math.log1p(notional) / maxLog
+    return Math.min(1, normalized * normalized * COMPARE_HEATMAP.alphaScale)
+  }
+
   for (let px = 0; px < safeWidth; px += 1) {
     const raw = rawColumns[px]
     if (!raw) continue
-    const column = columns[px]
+    const bidColumn = bidColumns[px]
+    const askColumn = askColumns[px]
     for (let p = lo; p <= hi; p += 1) {
-      const notional = raw[p]
-      if (notional <= 0) continue
-      const normalized = Math.log1p(notional) / maxLog
-      column[p] = Math.min(1, normalized * normalized * COMPARE_HEATMAP.alphaScale)
+      bidColumn[p] = alphaFor(raw.bid?.[p] ?? 0)
+      askColumn[p] = alphaFor(raw.ask?.[p] ?? 0)
     }
   }
   return grid

@@ -709,7 +709,6 @@ export const COMPARE_HEATMAP = {
   height: 200,
   binCount: 101,
   autoPadCents: 8,
-  fallbackMid: 50,
   alphaScale: 2.2,
   labelWidth: '40px',
 } as const
@@ -719,6 +718,10 @@ export const COMPARE_HEATMAP_LABELS = {
   caption: 'Green bids, red asks. Stronger = more $ (log scale).',
   empty: 'No order book data',
   canvasAria: 'order book depth heatmap',
+  bidLevels: 'Bid levels',
+  askLevels: 'Ask levels',
+  totalLevels: 'Total levels',
+  noValue: '—',
 } as const
 
 // Comparison metric charts (T6)

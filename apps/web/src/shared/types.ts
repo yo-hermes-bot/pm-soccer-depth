@@ -78,11 +78,15 @@ export interface BookRow {
   sell_slip_from_mid_100_c: number | null
   sell_slip_from_mid_1000_c: number | null
   last_update_age_s: number | null
+  n_bid_levels: number | null
+  n_ask_levels: number | null
   liq_5c_usd: number | null
   bid_px_micros: bigint[] | null
   bid_sz_micros: bigint[] | null
   ask_px_micros: bigint[] | null
   ask_sz_micros: bigint[] | null
+  heat_bins_bid_usd: number[] | null
+  heat_bins_ask_usd: number[] | null
 }
 
 export interface OutcomeFrame {
