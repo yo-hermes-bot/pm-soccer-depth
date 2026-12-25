@@ -59,73 +59,6 @@ export interface TableVenueInput {
   lowData: boolean
 }
 
-const ageCache = new WeakMap<OutcomeFrame, Map<number, Int32Array>>()
-
-function sameLevels(
-  a: bigint[] | null | undefined,
-  b: bigint[] | null | undefined,
-): boolean {
-  const left = a ?? []
-  const right = b ?? []
-  if (left.length !== right.length) return false
-  for (let i = 0; i < left.length; i += 1) {
-    if (left[i] !== right[i]) return false
-  }
-  return true
-}
-
-function sameBookState(a: BookRow, b: BookRow): boolean {
-  return (
-    a.best_bid_c === b.best_bid_c &&
-    a.best_ask_c === b.best_ask_c &&
-    sameLevels(a.bid_px_micros, b.bid_px_micros) &&
-    sameLevels(a.bid_sz_micros, b.bid_sz_micros) &&
-    sameLevels(a.ask_px_micros, b.ask_px_micros) &&
-    sameLevels(a.ask_sz_micros, b.ask_sz_micros)
-  )
-}
-
-/**
- * Seconds since the venue's book last changed at each second `t`.
- * -1 marks seconds before the venue's first snapshot.
- * Cached per frame/venue because the scan is O(n_seconds) per venue.
- */
-export function getLastUpdateAges(frame: OutcomeFrame, venueIndex: number): Int32Array {
-  let byVenue = ageCache.get(frame)
-  if (!byVenue) {
-    byVenue = new Map<number, Int32Array>()
-    ageCache.set(frame, byVenue)
-  }
-  const cached = byVenue.get(venueIndex)
-  if (cached) return cached
-
-  const index = getBookIndex(frame)
-  const rows = index.rowsForVenue(venueIndex)
-  const ages = new Int32Array(rows.length)
-  let previous: BookRow | null = null
-  let age = -1
-
-  for (let t = 0; t < rows.length; t += 1) {
-    const row = rows[t]
-    if (!row) {
-      ages[t] = -1
-      previous = null
-      age = -1
-      continue
-    }
-    if (previous && sameBookState(previous, row)) {
-      age += 1
-    } else {
-      age = 0
-    }
-    ages[t] = age
-    previous = row
-  }
-
-  byVenue.set(venueIndex, ages)
-  return ages
-}
-
 function metricCell(row: BookRow, key: TableMetricKey): TableCell {
   const value = row[key]
   if (typeof value === 'number' && Number.isFinite(value)) {
@@ -152,8 +85,7 @@ export function buildTableRows(
         ? metricCell(row, column.key)
         : { value: null, notFillable: false }
     }
-    const ages = getLastUpdateAges(frame, venue.index)
-    const age = ages.length > safeT ? ages[safeT] : -1
+    const age = row?.last_update_age_s
     return {
       venueIndex: venue.index,
       slug: venue.slug,
@@ -163,7 +95,9 @@ export function buildTableRows(
       lowData: venue.lowData,
       hasRow: row !== null,
       cells,
-      lastUpdateAgeSec: age >= 0 ? age : null,
+      // Precomputed in prep per grid row; null when the row has no book.
+      lastUpdateAgeSec:
+        typeof age === 'number' && Number.isFinite(age) ? age : null,
     }
   })
 }

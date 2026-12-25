@@ -10,31 +10,10 @@ const warnings = computed<string[]>(() => {
   if (!meta) return []
 
   const outcome = gameStore.outcome
-  const seen = new Set<string>()
-  const result: string[] = []
-
-  const add = (message: string): void => {
-    if (seen.has(message)) return
-    seen.add(message)
-    result.push(message)
-  }
-
-  for (const warning of meta.warnings) {
+  return meta.warnings.filter((warning) => {
     const match = warning.match(/^(.*): (home|draw|away) market not ingested$/)
-    if (match && match[2] !== outcome) continue
-    add(warning)
-  }
-
-  for (const venue of meta.venues) {
-    if (venue.slug === 'all') continue
-    const instrument = venue.instruments[outcome]
-    const hasData = typeof instrument === 'string' && instrument.length > 0
-    if (!hasData) {
-      add(`${venue.slug}: ${outcome} market not ingested`)
-    }
-  }
-
-  return result
+    return !(match && match[2] !== outcome)
+  })
 })
 </script>
 

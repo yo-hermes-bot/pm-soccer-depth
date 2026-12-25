@@ -7,6 +7,7 @@
       "mid_c": 50.0,
       "best_bid_c": 49.0,
       "best_ask_c": 51.0,
+      "touch_spread_c": 2.0,
       "spread_10_c": null,
       "buy_slip_10_c": null,
       "buy_slip_100_c": null,
@@ -14,7 +15,15 @@
       "sell_slip_10_c": null,
       "sell_slip_100_c": null,
       "sell_slip_1000_c": null,
-      "liq_5c_usd": 2.0
+      "buy_slip_from_mid_10_c": null,
+      "buy_slip_from_mid_100_c": null,
+      "buy_slip_from_mid_1000_c": null,
+      "sell_slip_from_mid_10_c": null,
+      "sell_slip_from_mid_100_c": null,
+      "sell_slip_from_mid_1000_c": null,
+      "liq_5c_usd": 2.0,
+      "n_bid_levels": 1,
+      "n_ask_levels": 1
     }
   },
   {
@@ -25,6 +34,7 @@
       "mid_c": 41.0,
       "best_bid_c": 40.0,
       "best_ask_c": 42.0,
+      "touch_spread_c": 2.0,
       "spread_10_c": 2.0,
       "buy_slip_10_c": 0.0,
       "buy_slip_100_c": null,
@@ -32,7 +42,15 @@
       "sell_slip_10_c": 0.0,
       "sell_slip_100_c": null,
       "sell_slip_1000_c": null,
-      "liq_5c_usd": 20.5
+      "buy_slip_from_mid_10_c": 1.0,
+      "buy_slip_from_mid_100_c": null,
+      "buy_slip_from_mid_1000_c": null,
+      "sell_slip_from_mid_10_c": 1.0,
+      "sell_slip_from_mid_100_c": null,
+      "sell_slip_from_mid_1000_c": null,
+      "liq_5c_usd": 20.5,
+      "n_bid_levels": 1,
+      "n_ask_levels": 1
     }
   },
   {
@@ -49,6 +67,7 @@
       "mid_c": 51.0,
       "best_bid_c": 50.0,
       "best_ask_c": 52.0,
+      "touch_spread_c": 2.0,
       "spread_10_c": 6.477732793522271,
       "buy_slip_10_c": 1.8461538461538463,
       "buy_slip_100_c": null,
@@ -56,7 +75,15 @@
       "sell_slip_10_c": 2.6315789473684212,
       "sell_slip_100_c": null,
       "sell_slip_1000_c": null,
-      "liq_5c_usd": 21.4
+      "buy_slip_from_mid_10_c": 2.8461538461538463,
+      "buy_slip_from_mid_100_c": null,
+      "buy_slip_from_mid_1000_c": null,
+      "sell_slip_from_mid_10_c": 3.6315789473684212,
+      "sell_slip_from_mid_100_c": null,
+      "sell_slip_from_mid_1000_c": null,
+      "liq_5c_usd": 21.4,
+      "n_bid_levels": 2,
+      "n_ask_levels": 2
     }
   },
   {
@@ -67,6 +94,7 @@
       "mid_c": null,
       "best_bid_c": null,
       "best_ask_c": 61.0,
+      "touch_spread_c": null,
       "spread_10_c": null,
       "buy_slip_10_c": null,
       "buy_slip_100_c": null,
@@ -74,7 +102,15 @@
       "sell_slip_10_c": null,
       "sell_slip_100_c": null,
       "sell_slip_1000_c": null,
-      "liq_5c_usd": null
+      "buy_slip_from_mid_10_c": null,
+      "buy_slip_from_mid_100_c": null,
+      "buy_slip_from_mid_1000_c": null,
+      "sell_slip_from_mid_10_c": null,
+      "sell_slip_from_mid_100_c": null,
+      "sell_slip_from_mid_1000_c": null,
+      "liq_5c_usd": null,
+      "n_bid_levels": 0,
+      "n_ask_levels": 1
     }
   },
   {
@@ -91,6 +127,7 @@
       "mid_c": 31.0,
       "best_bid_c": 30.0,
       "best_ask_c": 32.0,
+      "touch_spread_c": 2.0,
       "spread_10_c": 2.0,
       "buy_slip_10_c": 0.0,
       "buy_slip_100_c": 0.0,
@@ -98,7 +135,15 @@
       "sell_slip_10_c": 0.0,
       "sell_slip_100_c": 0.0,
       "sell_slip_1000_c": 2.2222222222222214,
-      "liq_5c_usd": 1940.0
+      "buy_slip_from_mid_10_c": 1.0,
+      "buy_slip_from_mid_100_c": 1.0,
+      "buy_slip_from_mid_1000_c": 2.0188679245283019,
+      "sell_slip_from_mid_10_c": 1.0,
+      "sell_slip_from_mid_100_c": 1.0,
+      "sell_slip_from_mid_1000_c": 3.2222222222222214,
+      "liq_5c_usd": 1940.0,
+      "n_bid_levels": 2,
+      "n_ask_levels": 2
     }
   }
 ]

@@ -17,7 +17,13 @@ from .constants import (
     OUTCOMES,
     VENUES,
 )
-from .grid import METRIC_COLUMNS, Window
+from .grid import (
+    AGE_COLUMNS,
+    HEATMAP_BIN_COLUMNS,
+    LEVEL_COUNT_COLUMNS,
+    METRIC_COLUMNS,
+    Window,
+)
 from .report import CellStats, StatsMap
 from .timeline import parse_iso_ms
 
@@ -65,13 +71,20 @@ def to_iso(ms: int) -> str:
 
 
 def output_schema() -> dict[str, pl.DataType]:
-    """Parquet contract: t Int32, venue Int8, metrics Float32, depth List<Int64>."""
+    """Parquet contract: t Int32, venue Int8, metrics Float32, counts/age Int32,
+    depth List<Int64>, heatmap bins List<Float32>."""
 
     schema: dict[str, pl.DataType] = {"t": pl.Int32, "venue": pl.Int8}
     for column in METRIC_COLUMNS:
         schema[column] = pl.Float32
+    for column in LEVEL_COUNT_COLUMNS:
+        schema[column] = pl.Int32
+    for column in AGE_COLUMNS:
+        schema[column] = pl.Int32
     for column in DEPTH_COLUMNS:
         schema[column] = pl.List(pl.Int64)
+    for column in HEATMAP_BIN_COLUMNS:
+        schema[column] = pl.List(pl.Float32)
     return schema
 
 
@@ -166,6 +179,76 @@ def _active_seconds_from_frames(
     return active
 
 
+def _phase_seconds(meta_events: list[dict[str, Any]]) -> dict[str, int | None]:
+    """Phase seconds (t_sec of the phase event, or None) keyed by phase name."""
+
+    def find(event_type: str) -> int | None:
+        return next(
+            (event["t_sec"] for event in meta_events if event["type"] == event_type),
+            None,
+        )
+
+    return {
+        "kickoff_sec": find("FIRST_HALF_START"),
+        "half_time_sec": find("FIRST_HALF_END"),
+        "second_half_sec": find("SECOND_HALF_START"),
+        "full_time_sec": find("SECOND_HALF_END"),
+    }
+
+
+def _score_stretches(
+    meta_events: list[dict[str, Any]],
+    kickoff_sec: int | None,
+    full_time_sec: int | None,
+) -> list[dict[str, int]]:
+    """Constant-score segments clipped to [kickoff, full_time].
+
+    Mirrors Vue `getScoreStretches`: goals before kickoff count toward the
+    first segment, goals after full time are ignored.
+    """
+
+    if kickoff_sec is None or full_time_sec is None:
+        return []
+
+    goals = sorted(
+        (event for event in meta_events if event["type"] == "GOAL"),
+        key=lambda event: event["t_sec"],
+    )
+    stretches: list[dict[str, int]] = []
+    home = 0
+    away = 0
+    frm = kickoff_sec
+
+    def add(to: int) -> None:
+        if to <= frm or to <= kickoff_sec or frm >= full_time_sec:
+            return
+        start = max(frm, kickoff_sec)
+        end = min(to, full_time_sec)
+        if end <= start:
+            return
+        stretches.append(
+            {"from_sec": start, "to_sec": end, "home": home, "away": away}
+        )
+
+    for goal in goals:
+        if goal["t_sec"] < kickoff_sec:
+            if goal["side"] == "home":
+                home += 1
+            elif goal["side"] == "away":
+                away += 1
+            continue
+        if goal["t_sec"] > full_time_sec:
+            break
+        add(goal["t_sec"])
+        if goal["side"] == "home":
+            home += 1
+        elif goal["side"] == "away":
+            away += 1
+        frm = goal["t_sec"]
+    add(full_time_sec)
+    return stretches
+
+
 def build_meta(
     *,
     game: GameConfig,
@@ -191,6 +274,7 @@ def build_meta(
 
     venue_slugs = configured_venue_order(game)
     venue_meta: list[dict[str, Any]] = []
+    availability_warnings: list[str] = []
     for index, venue in enumerate([*venue_slugs, AGGREGATE_VENUE]):
         if venue == AGGREGATE_VENUE:
             venue_meta.append(
@@ -200,10 +284,21 @@ def build_meta(
                     "label": VENUE_LABELS[AGGREGATE_VENUE],
                     "low_data": False,
                     "instruments": {},
+                    "outcomes_available": {outcome: True for outcome in OUTCOMES},
                     "notes": ["merged book across all venues"],
                 }
             )
             continue
+
+        outcomes_available = {
+            outcome: bool(instruments.get(venue, {}).get(outcome))
+            for outcome in OUTCOMES
+        }
+        availability_warnings.extend(
+            f"{venue}: {outcome} market not ingested"
+            for outcome in OUTCOMES
+            if not outcomes_available[outcome]
+        )
 
         cells: list[CellStats] = []
         if stats is not None:
@@ -248,6 +343,7 @@ def build_meta(
                 "label": VENUE_LABELS.get(venue, venue),
                 "low_data": low_data,
                 "instruments": instruments.get(venue, {}),
+                "outcomes_available": outcomes_available,
                 "notes": notes,
             }
         )
@@ -259,6 +355,8 @@ def build_meta(
         team_names[game.away_team_id] = game.away_team
 
     meta_events: list[dict[str, Any]] = []
+    home_score = 0
+    away_score = 0
     for event in events:
         ts_iso = str(event.get("isoTimestampUtc") or event.get("timestampUtc"))
         ts_ms = parse_iso_ms(ts_iso)
@@ -271,6 +369,11 @@ def build_meta(
         elif team_name is not None and team_id == game.away_team_id:
             side = "away"
         event_type = str(event.get("eventType"))
+        if event_type == "GOAL":
+            if side == "home":
+                home_score += 1
+            elif side == "away":
+                away_score += 1
         player_raw = event.get("playerId")
         meta_events.append(
             {
@@ -285,8 +388,15 @@ def build_meta(
                 "side": side,
                 "label": EVENT_LABELS.get(event_type, event_type),
                 "player_id": str(player_raw) if player_raw else None,
+                "home_score": home_score,
+                "away_score": away_score,
             }
         )
+
+    phases = _phase_seconds(meta_events)
+    score_stretches = _score_stretches(
+        meta_events, phases["kickoff_sec"], phases["full_time_sec"]
+    )
 
     kickoff_date = datetime.fromtimestamp(
         window.phases.kickoff_ms / 1000, tz=timezone.utc
@@ -304,10 +414,12 @@ def build_meta(
         "window_end": to_iso((window.end_sec + 1) * 1000),
         "n_seconds": window.n_seconds,
         "final_score": score,
+        "phases": phases,
         "venues": venue_meta,
         "team_names": team_names,
         "events": meta_events,
-        "warnings": _dedupe(warnings),
+        "score_stretches": score_stretches,
+        "warnings": _dedupe([*warnings, *availability_warnings]),
     }
 
 

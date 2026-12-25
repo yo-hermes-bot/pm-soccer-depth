@@ -88,9 +88,9 @@ export function resolveRouteGame(
 }
 
 export function kickoffSec(meta: GameMeta | null | undefined): number {
-  const event = meta?.events.find((item) => item.type === 'FIRST_HALF_START')
-  if (!event || !Number.isFinite(event.t_sec) || event.t_sec < 0) return 0
-  return Math.round(event.t_sec)
+  const kickoff = meta?.phases.kickoff_sec
+  if (kickoff == null || !Number.isFinite(kickoff) || kickoff < 0) return 0
+  return Math.round(kickoff)
 }
 
 export function resolveStartSec(meta: GameMeta, requestedT: number | undefined): number {
