@@ -158,12 +158,12 @@ settings to /tmp, compare file sizes. Rewriting unchanged reproduces original si
     0,1,2,0,null,0 as specified; pytest passes.
   - Commit: 0326cc0
 
-- [ ] **T3 – Python heatmap bins (`heat_bins_bid_usd`, `heat_bins_ask_usd`).**
+- [x] **T3 – Python heatmap bins (`heat_bins_bid_usd`, `heat_bins_ask_usd`).**
   - Binning exactly as pseudo above, incl. forward-fill carry and aggregate merged levels.
   - Human verifier: pytest passes (edge cases: 0.9¢→bin 0, 100.0¢→bin 100, two levels in
     one bin sum, ≤0 levels skipped, empty book → zero list); regenerated file sizes match
     the profile table within ±3 points per file and are printed in the report.
-  - Commit: —
+  - Commit: 498ffb8
 
 - [ ] **T4 – Python meta.json additions (phases, running score, stretches, availability, warnings).**
   - Implement pseudo above in `build_meta`; keep every existing field unchanged.
