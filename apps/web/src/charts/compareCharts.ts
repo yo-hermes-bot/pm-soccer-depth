@@ -49,26 +49,21 @@ function hasSideLevels(row: BookRow, side: CompareSlipSide): boolean {
   return false
 }
 
-/** Slippage measured from mid: touch distance to mid + parquet relative walk. */
+/** Slippage from mid, precomputed in prep (`*_slip_from_mid_*_c` columns). */
 export function slipFromMid(
   row: BookRow | null,
   side: CompareSlipSide,
   size: CompareSlipSize,
 ): number | null {
   if (!row) return null
-  const mid = finite(row.mid_c)
-  const touch = finite(side === 'buy' ? row.best_ask_c : row.best_bid_c)
-  if (mid == null || touch == null) return null
-  const key = `${side}_slip_${size}_c` as
-    | 'buy_slip_10_c'
-    | 'buy_slip_100_c'
-    | 'buy_slip_1000_c'
-    | 'sell_slip_10_c'
-    | 'sell_slip_100_c'
-    | 'sell_slip_1000_c'
-  const walk = finite(row[key])
-  if (walk == null) return null
-  return Math.abs(touch - mid) + walk
+  const key = `${side}_slip_from_mid_${size}_c` as
+    | 'buy_slip_from_mid_10_c'
+    | 'buy_slip_from_mid_100_c'
+    | 'buy_slip_from_mid_1000_c'
+    | 'sell_slip_from_mid_10_c'
+    | 'sell_slip_from_mid_100_c'
+    | 'sell_slip_from_mid_1000_c'
+  return finite(row[key])
 }
 
 export function isSlipUnfillable(
@@ -204,11 +199,7 @@ export function getCompareChartRows(): CompareChartRow[] {
           key: 'spread',
           label: COMPARE_CHART_LABELS.spread,
           color: 'var(--color-chart-mid)',
-          value: (row) => {
-            const bid = finite(row?.best_bid_c)
-            const ask = finite(row?.best_ask_c)
-            return bid == null || ask == null ? null : ask - bid
-          },
+          value: (row) => finite(row?.touch_spread_c),
         },
       ],
     },

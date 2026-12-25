@@ -63,6 +63,7 @@ export interface BookRow {
   mid_c: number | null
   best_bid_c: number | null
   best_ask_c: number | null
+  touch_spread_c: number | null
   spread_10_c: number | null
   buy_slip_10_c: number | null
   buy_slip_100_c: number | null
@@ -70,6 +71,13 @@ export interface BookRow {
   sell_slip_10_c: number | null
   sell_slip_100_c: number | null
   sell_slip_1000_c: number | null
+  buy_slip_from_mid_10_c: number | null
+  buy_slip_from_mid_100_c: number | null
+  buy_slip_from_mid_1000_c: number | null
+  sell_slip_from_mid_10_c: number | null
+  sell_slip_from_mid_100_c: number | null
+  sell_slip_from_mid_1000_c: number | null
+  last_update_age_s: number | null
   liq_5c_usd: number | null
   bid_px_micros: bigint[] | null
   bid_sz_micros: bigint[] | null
