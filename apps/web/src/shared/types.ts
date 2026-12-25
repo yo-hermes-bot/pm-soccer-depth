@@ -16,7 +16,6 @@ export interface VenueMeta {
   slug: string
   label: string
   low_data: boolean
-  instruments: Partial<Record<Outcome, string>>
   outcomes_available: Record<Outcome, boolean>
   notes: string[]
 }
@@ -70,7 +69,6 @@ export interface GameMeta {
   final_score: FinalScore
   phases: PhaseSeconds
   venues: VenueMeta[]
-  team_names: Record<string, string>
   events: MatchEvent[]
   score_stretches: ScoreStretchMeta[]
   warnings: string[]

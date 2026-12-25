@@ -87,8 +87,6 @@ export function themeTints(palette: ThemePalette) {
     chip: `color-mix(in srgb, ${palette.fg} 14%, transparent)`,
   }
 }
-export type ThemeTints = ReturnType<typeof themeTints>
-
 // Venue color mapping (palette-derived; aggregate = text-strong)
 export const VENUE_COLOR_TOKENS = {
   polymarket: 'polymarket',
@@ -246,7 +244,6 @@ export const COMPARE_SECTION_LINKS = [
 // Playback
 export const SPEEDS = [10, 50, 100, 300, 1000]
 export const DEFAULT_SPEED = 100
-export const SLIDER_STEP = 1
 export const PLAYBACK_COLORS = {
   goalMarker: 'var(--marker-goal)',
   yellowCardMarker: 'var(--marker-yellow)',
@@ -437,7 +434,6 @@ export const TABLE_CHART = {
 } as const
 
 // Filters / defaults
-export const LOW_DATA_MIN_ACTIVE_SECONDS = 300
 export const DEFAULT_OUTCOME: Outcome = 'home'
 export const GAME_QUERY_PARAM = 'game'
 export const OUTCOME_QUERY_PARAM = 'outcome'
@@ -771,20 +767,6 @@ export const COMPARE_CHART_LABELS = {
   cantFill: '✕ can’t fill',
   referencePrefix: '1 min before: ',
   sectionAria: 'Metric charts',
-} as const
-
-// Comparison layout tokens
-export const COMPARE_LAYOUT = {
-  shellPadding: '12px',
-  bodyGap: '16px',
-  sidebarWidth: '12rem',
-  stickyTop: '132px',
-  mobileBreakpoint: 767,
-  cardRadius: '0.75rem',
-  controlRadius: '0.5rem',
-  bodyFontSize: '13px',
-  headingSize: '14px',
-  titleSize: '18px',
 } as const
 
 // Comparison export (T8)
