@@ -17,6 +17,7 @@ export interface VenueMeta {
   label: string
   low_data: boolean
   instruments: Partial<Record<Outcome, string>>
+  outcomes_available: Record<Outcome, boolean>
   notes: string[]
 }
 
@@ -32,9 +33,25 @@ export interface MatchEvent {
   side: 'home' | 'away' | null
   label: string
   player_id: string | null
+  home_score: number
+  away_score: number
 }
 
 export interface FinalScore {
+  home: number
+  away: number
+}
+
+export interface PhaseSeconds {
+  kickoff_sec: number | null
+  half_time_sec: number | null
+  second_half_sec: number | null
+  full_time_sec: number | null
+}
+
+export interface ScoreStretchMeta {
+  from_sec: number
+  to_sec: number
   home: number
   away: number
 }
@@ -51,9 +68,11 @@ export interface GameMeta {
   window_end: string
   n_seconds: number
   final_score: FinalScore
+  phases: PhaseSeconds
   venues: VenueMeta[]
   team_names: Record<string, string>
   events: MatchEvent[]
+  score_stretches: ScoreStretchMeta[]
   warnings: string[]
 }
 

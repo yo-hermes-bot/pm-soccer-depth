@@ -131,9 +131,7 @@ export const useFiltersStore = defineStore('filters', () => {
   })
 
   function venueHasOutcomeData(venue: VenueMeta, outcome: Outcome): boolean {
-    if (venue.slug === 'all') return true
-    const instrument = venue.instruments[outcome]
-    return typeof instrument === 'string' && instrument.length > 0
+    return venue.outcomes_available[outcome]
   }
 
   const unavailableSlugs = computed<string[]>(() => {

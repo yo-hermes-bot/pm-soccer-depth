@@ -1,14 +1,6 @@
 import { LABELS, PLAYBACK_COLORS } from './constants'
-import {
-  formatClock,
-  getPhaseTimes as getCompletePhaseTimes,
-  getScoreStretches,
-} from './compare'
-import type {
-  TimelinePhaseBand,
-  TimelinePhaseMarker,
-  TimelineScoreStretch,
-} from './timeline'
+import { formatClock, getPhaseTimes as getCompletePhaseTimes } from './compare'
+import type { TimelinePhaseBand, TimelinePhaseMarker } from './timeline'
 import type { GameMeta, GameSummary, Outcome } from './types'
 import { routeHref } from './urlState'
 import type { TopBarGameOption } from './TopBar.vue'
@@ -27,15 +19,11 @@ export interface MatchClock {
 
 /** Phase seconds individually, so segments still build when an event is missing. */
 export function getPartialPhaseTimes(meta: GameMeta | null): PartialPhaseTimes {
-  const find = (type: string): number | null => {
-    const event = meta?.events.find((item) => item.type === type)
-    return event ? event.t_sec : null
-  }
   return {
-    firstHalfStart: find('FIRST_HALF_START'),
-    firstHalfEnd: find('FIRST_HALF_END'),
-    secondHalfStart: find('SECOND_HALF_START'),
-    secondHalfEnd: find('SECOND_HALF_END'),
+    firstHalfStart: meta?.phases.kickoff_sec ?? null,
+    firstHalfEnd: meta?.phases.half_time_sec ?? null,
+    secondHalfStart: meta?.phases.second_half_sec ?? null,
+    secondHalfEnd: meta?.phases.full_time_sec ?? null,
   }
 }
 
@@ -76,23 +64,23 @@ export function buildMatchClock(meta: GameMeta | null, sec: number): MatchClock 
 }
 
 const PHASE_MARKER_DEFS = [
-  { type: 'FIRST_HALF_START', short: 'KO', label: 'Kick-off' },
-  { type: 'FIRST_HALF_END', short: 'HT', label: 'Half-time' },
-  { type: 'SECOND_HALF_START', short: '2H', label: 'Second half' },
-  { type: 'SECOND_HALF_END', short: 'FT', label: 'Full time' },
+  { phase: 'kickoff_sec', type: 'FIRST_HALF_START', short: 'KO', label: 'Kick-off' },
+  { phase: 'half_time_sec', type: 'FIRST_HALF_END', short: 'HT', label: 'Half-time' },
+  { phase: 'second_half_sec', type: 'SECOND_HALF_START', short: '2H', label: 'Second half' },
+  { phase: 'full_time_sec', type: 'SECOND_HALF_END', short: 'FT', label: 'Full time' },
 ] as const
 
 export function buildPhaseMarkers(meta: GameMeta | null): TimelinePhaseMarker[] {
   if (!meta) return []
   return PHASE_MARKER_DEFS.flatMap((def) => {
-    const event = meta.events.find((item) => item.type === def.type)
-    if (!event) return []
+    const tSec = meta.phases[def.phase]
+    if (tSec == null) return []
     return [
       {
         key: def.type,
         short: def.short,
         label: def.label,
-        tSec: event.t_sec,
+        tSec,
       },
     ]
   })
@@ -154,18 +142,6 @@ export function buildPhaseBands(
       },
     ]
   })
-}
-
-export function buildScoreStretches(meta: GameMeta | null): TimelineScoreStretch[] {
-  if (!meta) return []
-  return getScoreStretches(meta).map((stretch) => ({
-    key: stretch.key,
-    from: stretch.from,
-    to: stretch.to,
-    color: stretch.color,
-    textColor: stretch.textColor,
-    label: stretch.label,
-  }))
 }
 
 export function getGameOptions(games: readonly GameSummary[]): TopBarGameOption[] {
