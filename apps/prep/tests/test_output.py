@@ -146,6 +146,140 @@ def test_build_meta_contains_events_teams_venues_and_window() -> None:
     assert goal["t_sec"] == 40 * 60
 
 
+def _window_from_events(events: list[dict]) -> object:
+    from prep.grid import Window
+
+    phases = match_phases_from_events(events)
+    return Window(
+        target_start_ms=parse_iso_ms("2026-12-19T09:30:00.000Z"),
+        target_end_ms=parse_iso_ms("2026-12-19T11:30:00.000Z"),
+        first_book_ms=parse_iso_ms("2026-12-19T09:30:00.000Z"),
+        last_book_ms=parse_iso_ms("2026-12-19T11:30:00.000Z"),
+        start_sec=parse_iso_ms("2026-12-19T09:30:00.000Z") // 1000,
+        end_sec=parse_iso_ms("2026-12-19T11:30:00.000Z") // 1000,
+        phases=phases,
+    )
+
+
+def test_build_meta_phases_running_score_and_stretches() -> None:
+    events = _events()
+    meta = build_meta(
+        game=_game(),
+        events=events,
+        window=_window_from_events(events),
+        outcome_frames={"home": _frame()},
+        stats=None,
+        canonical_data=None,
+        score={"home": 0, "away": 1},
+        warnings=[],
+    )
+    assert meta["phases"] == {
+        "kickoff_sec": 1800,
+        "half_time_sec": None,
+        "second_half_sec": None,
+        "full_time_sec": 5400,
+    }
+    running = [(e["home_score"], e["away_score"]) for e in meta["events"]]
+    assert running == [(0, 0), (1, 0), (1, 0), (1, 1), (1, 1)]
+    assert meta["score_stretches"] == [
+        {"from_sec": 1800, "to_sec": 2400, "home": 0, "away": 0},
+        {"from_sec": 2400, "to_sec": 3000, "home": 1, "away": 0},
+        {"from_sec": 3000, "to_sec": 5400, "home": 1, "away": 1},
+    ]
+    assert meta["venues"][0]["outcomes_available"] == {
+        "home": True,
+        "draw": True,
+        "away": True,
+    }
+    assert meta["venues"][-1]["outcomes_available"] == {
+        "home": True,
+        "draw": True,
+        "away": True,
+    }
+    assert meta["warnings"] == []
+
+
+def test_build_meta_stretches_pre_kickoff_and_post_full_time_goals() -> None:
+    events = [
+        {"eventType": "GOAL", "isoTimestampUtc": "2026-12-19T09:59:00.000Z", "tag": "goals", "periodId": "1", "minutes": 0, "teamId": "20", "playerId": "8"},
+        {"eventType": "FIRST_HALF_START", "isoTimestampUtc": "2026-12-19T10:00:00.000Z", "tag": "phase", "periodId": "1", "minutes": 0},
+        {"eventType": "GOAL", "isoTimestampUtc": "2026-12-19T10:10:00.000Z", "tag": "goals", "periodId": "1", "minutes": 10, "teamId": "10", "playerId": "7"},
+        {"eventType": "SECOND_HALF_END", "isoTimestampUtc": "2026-12-19T11:00:00.000Z", "tag": "phase", "periodId": "2", "minutes": 90},
+        {"eventType": "GOAL", "isoTimestampUtc": "2026-12-19T11:05:00.000Z", "tag": "goals", "periodId": "2", "minutes": 95, "teamId": "20", "playerId": "8"},
+    ]
+    meta = build_meta(
+        game=_game(),
+        events=events,
+        window=_window_from_events(events),
+        outcome_frames={"home": _frame()},
+        stats=None,
+        canonical_data=None,
+        score={"home": 1, "away": 1},
+        warnings=[],
+    )
+    assert meta["score_stretches"] == [
+        {"from_sec": 1800, "to_sec": 2400, "home": 0, "away": 1},
+        {"from_sec": 2400, "to_sec": 5400, "home": 1, "away": 1},
+    ]
+    assert (meta["events"][-1]["home_score"], meta["events"][-1]["away_score"]) == (1, 2)
+
+
+def test_build_meta_missing_full_time_gives_no_stretches() -> None:
+    events = [e for e in _events() if e["eventType"] != "SECOND_HALF_END"]
+    meta = build_meta(
+        game=_game(),
+        events=events,
+        window=_window_from_events(_events()),
+        outcome_frames={"home": _frame()},
+        stats=None,
+        canonical_data=None,
+        score={"home": 0, "away": 1},
+        warnings=[],
+    )
+    assert meta["phases"]["full_time_sec"] is None
+    assert meta["score_stretches"] == []
+
+
+def test_build_meta_outcomes_available_and_warnings_deduped() -> None:
+    game = GameConfig(
+        slug="g",
+        match_id="42",
+        home_team="Home FC",
+        away_team="Away FC",
+        ingest_config=Path("unused.toml"),
+        timeline=None,
+        mappings=(
+            InstrumentSpec("pascal", "home", "", "", "pair_first"),
+            InstrumentSpec("pascal", "away", "A", "A", "pair_first"),
+        ),
+        home_team_id="10",
+        away_team_id="20",
+    )
+    meta = build_meta(
+        game=game,
+        events=_events(),
+        window=_window_from_events(_events()),
+        outcome_frames={"home": _frame()},
+        stats=None,
+        canonical_data=None,
+        score={"home": 0, "away": 1},
+        warnings=["pascal: draw market not ingested"],
+    )
+    assert meta["venues"][0]["outcomes_available"] == {
+        "home": False,
+        "draw": False,
+        "away": True,
+    }
+    assert meta["venues"][-1]["outcomes_available"] == {
+        "home": True,
+        "draw": True,
+        "away": True,
+    }
+    assert meta["warnings"].count("pascal: home market not ingested") == 1
+    assert meta["warnings"].count("pascal: draw market not ingested") == 1
+    assert len(meta["warnings"]) == len(set(meta["warnings"]))
+
+
 def test_validate_outcome_ok_and_flags_bad_rows() -> None:
     frame = _frame()
     report = validate_outcome("home", frame, n_seconds=2, n_venues=2, sample_step=1)
