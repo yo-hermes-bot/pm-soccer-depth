@@ -11,11 +11,16 @@ from prep.constants import AGGREGATE_VENUE, MICROS
 from prep.grid import (  # noqa: F401
     GRID_SCHEMA,
     Window,
+    add_last_update_age_s,
     build_aggregate_rows,
     build_outcome_grid,
     compute_window,
 )
-from prep.metrics import average_fill_price_micros, compute_snapshot_metrics
+from prep.metrics import (
+    average_fill_price_micros,
+    compute_snapshot_metrics,
+    last_update_ages,
+)
 from prep.timeline import MatchPhases, parse_iso_ms
 
 
@@ -113,6 +118,85 @@ def test_compute_snapshot_metrics_level_counts_skip_nonpositive_levels() -> None
     assert metrics["touch_spread_c"] == pytest.approx(1.0)
 
 
+def test_last_update_ages_unchanged_changed_gap_reset() -> None:
+    book_a = (50.0, 51.0, [500_000], [20_000_000], [510_000], [20_000_000])
+    # Same quotes, one size changed.
+    book_b = (50.0, 51.0, [500_000], [19_000_000], [510_000], [20_000_000])
+    # A None level list counts as empty, like the Vue sameLevels helper.
+    empty_a = (None, 51.0, [], None, [510_000], [20_000_000])
+    empty_b = (None, 51.0, None, [], [510_000], [20_000_000])
+
+    assert last_update_ages([book_a, book_a, book_a, book_b, None, book_a]) == [
+        0,
+        1,
+        2,
+        0,
+        None,
+        0,
+    ]
+    assert last_update_ages([None, empty_a, empty_b]) == [None, 0, 1]
+
+
+def test_add_last_update_age_s_per_venue_in_t_order() -> None:
+    def book_row(t: int, bid_sz: int) -> dict:
+        return {
+            "t": t,
+            "venue": "pascal",
+            "best_bid_c": 50.0,
+            "best_ask_c": 51.0,
+            "bid_px_micros": [500_000],
+            "bid_sz_micros": [bid_sz],
+            "ask_px_micros": [510_000],
+            "ask_sz_micros": [20_000_000],
+            "last_update_age_s": None,
+        }
+
+    gap_row = {
+        "t": 4,
+        "venue": "pascal",
+        "best_bid_c": None,
+        "best_ask_c": None,
+        "bid_px_micros": None,
+        "bid_sz_micros": None,
+        "ask_px_micros": None,
+        "ask_sz_micros": None,
+        "last_update_age_s": None,
+    }
+    other_row = {**book_row(0, 20_000_000), "venue": "polymarket", "t": 2}
+    # Deliberately out of t order and interleaved with another venue.
+    rows = [
+        book_row(2, 20_000_000),
+        other_row,
+        book_row(0, 20_000_000),
+        gap_row,
+        book_row(3, 19_000_000),
+        book_row(1, 20_000_000),
+        book_row(5, 20_000_000),
+    ]
+    schema = {
+        "t": pl.Int32,
+        "venue": pl.String,
+        "best_bid_c": pl.Float32,
+        "best_ask_c": pl.Float32,
+        "bid_px_micros": pl.List(pl.Int64),
+        "bid_sz_micros": pl.List(pl.Int64),
+        "ask_px_micros": pl.List(pl.Int64),
+        "ask_sz_micros": pl.List(pl.Int64),
+        "last_update_age_s": pl.Int32,
+    }
+    frame = pl.DataFrame(rows, schema=schema, orient="row")
+
+    aged = add_last_update_age_s(frame)
+    assert aged.schema["last_update_age_s"] == pl.Int32
+
+    by_venue_t = {
+        (row["venue"], row["t"]): row["last_update_age_s"]
+        for row in aged.iter_rows(named=True)
+    }
+    assert [by_venue_t[("pascal", t)] for t in range(6)] == [0, 1, 2, 0, None, 0]
+    assert by_venue_t[("polymarket", 2)] == 0
+
+
 def test_compute_window_intersects_target_with_book_coverage() -> None:
     phases = make_phases("2026-12-19T10:00:00.000Z", "2026-12-19T11:00:00.000Z")
     rows = [
@@ -178,16 +262,19 @@ def test_build_outcome_grid_buckets_last_row_and_forward_fills() -> None:
     assert grid.schema["buy_slip_from_mid_10_c"] == pl.Float32
     assert grid.schema["n_bid_levels"] == pl.Int32
     assert grid.schema["n_ask_levels"] == pl.Int32
+    assert grid.schema["last_update_age_s"] == pl.Int32
     # t=0 is before the first snapshot -> null values.
     assert rows[0]["mid_c"] is None
     assert rows[0]["touch_spread_c"] is None
     assert rows[0]["buy_slip_from_mid_10_c"] is None
     assert rows[0]["n_bid_levels"] is None
     assert rows[0]["n_ask_levels"] is None
+    assert rows[0]["last_update_age_s"] is None
     assert rows[0]["bid_px_micros"] is None
     assert agg_rows[0]["mid_c"] is None
     assert agg_rows[0]["n_bid_levels"] is None
     assert agg_rows[0]["bid_px_micros"] is None
+    assert agg_rows[0]["last_update_age_s"] is None
     # t=1 uses snapshot B (last row in second 1), forward-filled through t=3.
     assert rows[1]["mid_c"] == pytest.approx(60.5)
     assert rows[1]["touch_spread_c"] == pytest.approx(1.0)
@@ -201,6 +288,9 @@ def test_build_outcome_grid_buckets_last_row_and_forward_fills() -> None:
     # t=4 uses snapshot C via ts_recv_ms fallback, also filled to t=5.
     assert rows[4]["mid_c"] == pytest.approx(70.5)
     assert rows[5]["mid_c"] == pytest.approx(70.5)
+    # Forward-filled B ages 0,1,2; changed C resets to 0, then ages again.
+    assert [row["last_update_age_s"] for row in rows] == [None, 0, 1, 2, 0, 1]
+    assert [row["last_update_age_s"] for row in agg_rows] == [None, 0, 1, 2, 0, 1]
     # Single venue => aggregate equals that venue's book and metrics.
     assert agg_rows[1]["bid_px_micros"] == [600_000]
     assert agg_rows[1]["mid_c"] == pytest.approx(60.5)
@@ -278,6 +368,7 @@ def test_aggregate_merges_levels_sums_sizes_and_brackets_quotes() -> None:
     # Forward-filled through t=3.
     assert agg[2]["bid_sz_micros"] == a["bid_sz_micros"]
     assert agg[3]["ask_sz_micros"] == a["ask_sz_micros"]
+    assert [row["last_update_age_s"] for row in agg] == [None, 0, 1, 2]
 
     # Rebuilding from a grid that already includes aggregate skips agg rows.
     rebuilt = build_aggregate_rows(grid.filter(pl.col("venue") != AGGREGATE_VENUE))

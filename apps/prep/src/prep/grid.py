@@ -18,7 +18,7 @@ from .constants import (
     WINDOW_POST_MIN,
     WINDOW_PRE_MIN,
 )
-from .metrics import compute_snapshot_metrics, split_levels
+from .metrics import BookState, compute_snapshot_metrics, last_update_ages, split_levels
 from .timeline import MatchPhases, load_match_phases
 
 METRIC_COLUMNS: tuple[str, ...] = (
@@ -41,11 +41,15 @@ LEVEL_COUNT_COLUMNS: tuple[str, ...] = (
 
 SCALAR_COLUMNS: tuple[str, ...] = METRIC_COLUMNS + LEVEL_COUNT_COLUMNS
 
+# Per-grid-row sequence value, not a snapshot metric: filled by add_last_update_age_s.
+AGE_COLUMNS: tuple[str, ...] = ("last_update_age_s",)
+
 GRID_SCHEMA: dict[str, pl.DataType] = {
     "t": pl.Int32,
     "venue": pl.String,
     **{column: pl.Float32 for column in METRIC_COLUMNS},
     **{column: pl.Int32 for column in LEVEL_COUNT_COLUMNS},
+    **{column: pl.Int32 for column in AGE_COLUMNS},
     "bid_px_micros": pl.List(pl.Int64),
     "bid_sz_micros": pl.List(pl.Int64),
     "ask_px_micros": pl.List(pl.Int64),
@@ -202,6 +206,43 @@ def _merge_levels(
     return prices, [totals[price] for price in prices]
 
 
+def _book_state(row: dict) -> BookState | None:
+    """Book state for one grid row; None when the row has no book (both sides null)."""
+
+    if row["bid_px_micros"] is None and row["ask_px_micros"] is None:
+        return None
+    return (
+        row["best_bid_c"],
+        row["best_ask_c"],
+        row["bid_px_micros"],
+        row["bid_sz_micros"],
+        row["ask_px_micros"],
+        row["ask_sz_micros"],
+    )
+
+
+def add_last_update_age_s(frame: pl.DataFrame) -> pl.DataFrame:
+    """Fill `last_update_age_s` per venue in t order (see `last_update_ages`);
+    a no-book row is null and resets that venue's run."""
+
+    if frame.height == 0:
+        return frame
+
+    row_list = frame.rows(named=True)
+    ages: list[int | None] = [None] * frame.height
+    indices_by_venue: dict[object, list[int]] = {}
+    for index, row in enumerate(row_list):
+        indices_by_venue.setdefault(row["venue"], []).append(index)
+
+    for indices in indices_by_venue.values():
+        indices.sort(key=lambda i: row_list[i]["t"])
+        states = [_book_state(row_list[i]) for i in indices]
+        for index, age in zip(indices, last_update_ages(states), strict=True):
+            ages[index] = age
+
+    return frame.with_columns(pl.Series("last_update_age_s", ages, dtype=pl.Int32))
+
+
 def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
     """Build the aggregate pseudo-venue rows from a forward-filled venue grid.
 
@@ -231,6 +272,8 @@ def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
         if not rows:
             for metric in SCALAR_COLUMNS:
                 columns[metric].append(None)
+            for age_col in AGE_COLUMNS:
+                columns[age_col].append(None)
             for depth_col in DEPTH_COLUMNS:
                 columns[depth_col].append(None)
             continue
@@ -254,12 +297,14 @@ def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
         )
         for metric in SCALAR_COLUMNS:
             columns[metric].append(metrics[metric])
+        for age_col in AGE_COLUMNS:
+            columns[age_col].append(None)
         columns["bid_px_micros"].append(bid_px)
         columns["bid_sz_micros"].append(bid_sz)
         columns["ask_px_micros"].append(ask_px)
         columns["ask_sz_micros"].append(ask_sz)
 
-    return pl.DataFrame(columns, schema=GRID_SCHEMA)
+    return add_last_update_age_s(pl.DataFrame(columns, schema=GRID_SCHEMA))
 
 
 def build_outcome_grid(
@@ -304,16 +349,20 @@ def build_outcome_grid(
             if current is None:
                 for metric in SCALAR_COLUMNS:
                     columns[metric].append(None)
+                for age_col in AGE_COLUMNS:
+                    columns[age_col].append(None)
                 for depth_col in DEPTH_COLUMNS:
                     columns[depth_col].append(None)
             else:
                 metrics, depth = current
                 for metric in SCALAR_COLUMNS:
                     columns[metric].append(metrics[metric])
+                for age_col in AGE_COLUMNS:
+                    columns[age_col].append(None)
                 for depth_col in DEPTH_COLUMNS:
                     columns[depth_col].append(depth[depth_col])
 
-    venue_grid = pl.DataFrame(columns, schema=GRID_SCHEMA)
+    venue_grid = add_last_update_age_s(pl.DataFrame(columns, schema=GRID_SCHEMA))
     return pl.concat(
         [venue_grid, build_aggregate_rows(venue_grid)], how="vertical_relaxed"
     )

@@ -69,6 +69,7 @@ def _frame(n_seconds: int = 2) -> pl.DataFrame:
                     "liq_5c_usd": 1.0,
                     "n_bid_levels": 1,
                     "n_ask_levels": 1,
+                    "last_update_age_s": t,
                     "bid_px_micros": [490_000],
                     "bid_sz_micros": [10],
                     "ask_px_micros": [510_000],
@@ -100,6 +101,7 @@ def test_output_schema_matches_contract() -> None:
     assert schema["sell_slip_from_mid_10_c"] == pl.Float32
     assert schema["n_bid_levels"] == pl.Int32
     assert schema["n_ask_levels"] == pl.Int32
+    assert schema["last_update_age_s"] == pl.Int32
     assert schema["bid_px_micros"] == pl.List(pl.Int64)
 
 

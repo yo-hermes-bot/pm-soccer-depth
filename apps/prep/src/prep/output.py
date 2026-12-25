@@ -17,7 +17,7 @@ from .constants import (
     OUTCOMES,
     VENUES,
 )
-from .grid import LEVEL_COUNT_COLUMNS, METRIC_COLUMNS, Window
+from .grid import AGE_COLUMNS, LEVEL_COUNT_COLUMNS, METRIC_COLUMNS, Window
 from .report import CellStats, StatsMap
 from .timeline import parse_iso_ms
 
@@ -65,12 +65,14 @@ def to_iso(ms: int) -> str:
 
 
 def output_schema() -> dict[str, pl.DataType]:
-    """Parquet contract: t Int32, venue Int8, metrics Float32, counts Int32, depth List<Int64>."""
+    """Parquet contract: t Int32, venue Int8, metrics Float32, counts/age Int32, depth List<Int64>."""
 
     schema: dict[str, pl.DataType] = {"t": pl.Int32, "venue": pl.Int8}
     for column in METRIC_COLUMNS:
         schema[column] = pl.Float32
     for column in LEVEL_COUNT_COLUMNS:
+        schema[column] = pl.Int32
+    for column in AGE_COLUMNS:
         schema[column] = pl.Int32
     for column in DEPTH_COLUMNS:
         schema[column] = pl.List(pl.Int64)

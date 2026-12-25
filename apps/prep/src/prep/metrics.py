@@ -8,6 +8,50 @@ from .constants import CENTS_MICROS, LIQ_RADIUS_C, MICROS, SLIPPAGE_SIZES_USD
 
 Level = tuple[int, int]  # (price_micros, size_micros)
 
+# (best_bid_c, best_ask_c, bid_px, bid_sz, ask_px, ask_sz); a None list counts as empty.
+BookState = tuple[
+    float | None,
+    float | None,
+    Sequence[int] | None,
+    Sequence[int] | None,
+    Sequence[int] | None,
+    Sequence[int] | None,
+]
+
+
+def same_book_state(a: BookState, b: BookState) -> bool:
+    """True when best quotes and all four level lists match (None list = empty)."""
+
+    return a[0] == b[0] and a[1] == b[1] and all(
+        tuple(left or ()) == tuple(right or ())
+        for left, right in zip(a[2:], b[2:], strict=True)
+    )
+
+
+def last_update_ages(states: Sequence[BookState | None]) -> list[int | None]:
+    """Seconds since the book last changed, per grid row in t order.
+
+    A None state (no book) yields None and resets the run, so the next book row
+    restarts at 0; an unchanged book increments the previous age.
+    """
+
+    ages: list[int | None] = []
+    previous: BookState | None = None
+    age = -1
+    for state in states:
+        if state is None:
+            ages.append(None)
+            previous = None
+            age = -1
+            continue
+        if previous is not None and same_book_state(previous, state):
+            age += 1
+        else:
+            age = 0
+        ages.append(age)
+        previous = state
+    return ages
+
 
 def average_fill_price_micros(levels: Sequence[Level], usd: int | float) -> float | None:
     """Walk levels best-first spending `usd`; return average execution price in micros.
