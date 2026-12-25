@@ -172,12 +172,12 @@ settings to /tmp, compare file sizes. Rewriting unchanged reproduces original si
     for venues missing that outcome's instrument, and no duplicated warnings.
   - Commit: 95a9a19
 
-- [ ] **T5 – Vue consumes scalars (compare charts + metrics table).**
+- [x] **T5 – Vue consumes scalars (compare charts + metrics table).**
   - Baseline screenshots first. Switch `compareCharts.ts` and `charts/table.ts` to the new
     columns; delete the moved derivations.
   - Human verifier: `/compare` charts and `/` table values visually identical to baseline;
     typecheck/build pass; browser console clean.
-  - Commit: —
+  - Commit: 0aed086
 
 - [ ] **T6 – Vue consumes heatmap bins; hover shows level counts.**
   - Baseline heatmap screenshot + a hover screenshot first. Read bins, per-side colours,
