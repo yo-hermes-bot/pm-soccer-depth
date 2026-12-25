@@ -18,6 +18,7 @@ from .constants import (
     WINDOW_POST_MIN,
     WINDOW_PRE_MIN,
 )
+from .heatmap_bins import snapshot_heatmap_bins
 from .metrics import BookState, compute_snapshot_metrics, last_update_ages, split_levels
 from .timeline import MatchPhases, load_match_phases
 
@@ -44,6 +45,13 @@ SCALAR_COLUMNS: tuple[str, ...] = METRIC_COLUMNS + LEVEL_COUNT_COLUMNS
 # Per-grid-row sequence value, not a snapshot metric: filled by add_last_update_age_s.
 AGE_COLUMNS: tuple[str, ...] = ("last_update_age_s",)
 
+# Per-snapshot heatmap bins (spec 008): computed where metrics are and
+# forward-filled unchanged, like the depth lists.
+HEATMAP_BIN_COLUMNS: tuple[str, ...] = (
+    "heat_bins_bid_usd",
+    "heat_bins_ask_usd",
+)
+
 GRID_SCHEMA: dict[str, pl.DataType] = {
     "t": pl.Int32,
     "venue": pl.String,
@@ -54,6 +62,7 @@ GRID_SCHEMA: dict[str, pl.DataType] = {
     "bid_sz_micros": pl.List(pl.Int64),
     "ask_px_micros": pl.List(pl.Int64),
     "ask_sz_micros": pl.List(pl.Int64),
+    **{column: pl.List(pl.Float32) for column in HEATMAP_BIN_COLUMNS},
 }
 
 DEPTH_COLUMNS: tuple[str, ...] = (
@@ -154,7 +163,14 @@ def _bucket_snapshots(
     outcome: str,
     venue: str,
     window: Window,
-) -> dict[int, tuple[dict[str, float | int | None], dict[str, list[int] | None]]]:
+) -> dict[
+    int,
+    tuple[
+        dict[str, float | int | None],
+        dict[str, list[int] | None],
+        dict[str, list[float]],
+    ],
+]:
     """Keep the last row per (venue, sec) in-window, already forward-fill ready."""
 
     subset = canonical.filter(
@@ -174,7 +190,14 @@ def _bucket_snapshots(
         .unique(subset=["_sec"], keep="last")
     )
 
-    snapshots: dict[int, tuple[dict[str, float | int | None], dict[str, list[int] | None]]] = {}
+    snapshots: dict[
+        int,
+        tuple[
+            dict[str, float | int | None],
+            dict[str, list[int] | None],
+            dict[str, list[float]],
+        ],
+    ] = {}
     for row in work.iter_rows(named=True):
         bid_px, bid_sz = split_levels(row["bids"])
         ask_px, ask_sz = split_levels(row["asks"])
@@ -187,7 +210,12 @@ def _bucket_snapshots(
             "ask_px_micros": ask_px,
             "ask_sz_micros": ask_sz,
         }
-        snapshots[int(row["_sec"])] = (metrics, depth)
+        bid_bins, ask_bins = snapshot_heatmap_bins(bid_levels, ask_levels)
+        heat_bins: dict[str, list[float]] = {
+            "heat_bins_bid_usd": bid_bins,
+            "heat_bins_ask_usd": ask_bins,
+        }
+        snapshots[int(row["_sec"])] = (metrics, depth, heat_bins)
     return snapshots
 
 
@@ -276,6 +304,8 @@ def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
                 columns[age_col].append(None)
             for depth_col in DEPTH_COLUMNS:
                 columns[depth_col].append(None)
+            for heat_col in HEATMAP_BIN_COLUMNS:
+                columns[heat_col].append(None)
             continue
 
         bid_px, bid_sz = _merge_levels(
@@ -292,9 +322,9 @@ def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
             ],
             descending=False,
         )
-        metrics = compute_snapshot_metrics(
-            list(zip(bid_px, bid_sz)), list(zip(ask_px, ask_sz))
-        )
+        bid_levels = list(zip(bid_px, bid_sz))
+        ask_levels = list(zip(ask_px, ask_sz))
+        metrics = compute_snapshot_metrics(bid_levels, ask_levels)
         for metric in SCALAR_COLUMNS:
             columns[metric].append(metrics[metric])
         for age_col in AGE_COLUMNS:
@@ -303,6 +333,9 @@ def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
         columns["bid_sz_micros"].append(bid_sz)
         columns["ask_px_micros"].append(ask_px)
         columns["ask_sz_micros"].append(ask_sz)
+        bid_bins, ask_bins = snapshot_heatmap_bins(bid_levels, ask_levels)
+        columns["heat_bins_bid_usd"].append(bid_bins)
+        columns["heat_bins_ask_usd"].append(ask_bins)
 
     return add_last_update_age_s(pl.DataFrame(columns, schema=GRID_SCHEMA))
 
@@ -337,7 +370,14 @@ def build_outcome_grid(
             venue=venue,
             window=window,
         )
-        current: tuple[dict[str, float | int | None], dict[str, list[int] | None]] | None = None
+        current: (
+            tuple[
+                dict[str, float | int | None],
+                dict[str, list[int] | None],
+                dict[str, list[float]],
+            ]
+            | None
+        ) = None
         for t in range(window.n_seconds):
             sec = window.start_sec + t
             snapshot = snapshots.get(sec)
@@ -353,14 +393,18 @@ def build_outcome_grid(
                     columns[age_col].append(None)
                 for depth_col in DEPTH_COLUMNS:
                     columns[depth_col].append(None)
+                for heat_col in HEATMAP_BIN_COLUMNS:
+                    columns[heat_col].append(None)
             else:
-                metrics, depth = current
+                metrics, depth, heat_bins = current
                 for metric in SCALAR_COLUMNS:
                     columns[metric].append(metrics[metric])
                 for age_col in AGE_COLUMNS:
                     columns[age_col].append(None)
                 for depth_col in DEPTH_COLUMNS:
                     columns[depth_col].append(depth[depth_col])
+                for heat_col in HEATMAP_BIN_COLUMNS:
+                    columns[heat_col].append(heat_bins[heat_col])
 
     venue_grid = add_last_update_age_s(pl.DataFrame(columns, schema=GRID_SCHEMA))
     return pl.concat(

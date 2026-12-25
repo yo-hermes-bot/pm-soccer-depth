@@ -37,6 +37,7 @@ WINDOW_POST_MIN = 30
 BUCKET_MS = 1000
 SLIPPAGE_SIZES_USD: tuple[int, ...] = (10, 100, 1000)
 LIQ_RADIUS_C = 5
+HEAT_BIN_COUNT = 101
 
 # Aggregate pseudo-venue: merged book across all venues with data, written last.
 AGGREGATE_VENUE = "all"

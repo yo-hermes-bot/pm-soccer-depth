@@ -74,6 +74,8 @@ def _frame(n_seconds: int = 2) -> pl.DataFrame:
                     "bid_sz_micros": [10],
                     "ask_px_micros": [510_000],
                     "ask_sz_micros": [10],
+                    "heat_bins_bid_usd": [0.0] * 101,
+                    "heat_bins_ask_usd": [0.0] * 101,
                 }
             )
     return pl.DataFrame(rows)
@@ -103,6 +105,8 @@ def test_output_schema_matches_contract() -> None:
     assert schema["n_ask_levels"] == pl.Int32
     assert schema["last_update_age_s"] == pl.Int32
     assert schema["bid_px_micros"] == pl.List(pl.Int64)
+    assert schema["heat_bins_bid_usd"] == pl.List(pl.Float32)
+    assert schema["heat_bins_ask_usd"] == pl.List(pl.Float32)
 
 
 def test_build_meta_contains_events_teams_venues_and_window() -> None:
@@ -195,6 +199,8 @@ def test_write_game_writes_numeric_venues_and_meta(tmp_path: Path) -> None:
     assert out.schema["venue"] == pl.Int8
     assert out.schema["t"] == pl.Int32
     assert out["venue"].to_list() == sorted(out["venue"].to_list())
+    assert out.schema["heat_bins_bid_usd"] == pl.List(pl.Float32)
+    assert out["heat_bins_bid_usd"].to_list()[0] == [0.0] * 101
     payload = json.loads((tmp_path / "g" / "meta.json").read_text())
     assert payload["venues"][0]["slug"] == "pascal"
 

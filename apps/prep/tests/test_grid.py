@@ -16,6 +16,7 @@ from prep.grid import (  # noqa: F401
     build_outcome_grid,
     compute_window,
 )
+from prep.heatmap_bins import heatmap_bins, snapshot_heatmap_bins
 from prep.metrics import (
     average_fill_price_micros,
     compute_snapshot_metrics,
@@ -116,6 +117,40 @@ def test_compute_snapshot_metrics_level_counts_skip_nonpositive_levels() -> None
     assert metrics["n_bid_levels"] == 1
     assert metrics["n_ask_levels"] == 1
     assert metrics["touch_spread_c"] == pytest.approx(1.0)
+
+
+def test_heatmap_bins_edges() -> None:
+    # 0.9c -> bin 0; notional = (0.9/100) x 1 share.
+    bins = heatmap_bins([(9_000, 1_000_000)])
+    assert len(bins) == 101
+    assert bins[0] == pytest.approx(0.009)
+    assert sum(bins[1:]) == 0.0
+
+    # 100.0c -> bin 100; notional = (100/100) x 2 shares.
+    bins = heatmap_bins([(1_000_000, 2_000_000)])
+    assert bins[100] == pytest.approx(2.0)
+
+    # Price above 100c clamps into bin 100.
+    bins = heatmap_bins([(1_010_000, 1_000_000)])
+    assert bins[100] == pytest.approx(1.01)
+
+    # Two levels in one bin sum: 50.0c x1 + 50.5c x2 = 0.5 + 1.01.
+    bins = heatmap_bins([(500_000, 1_000_000), (505_000, 2_000_000)])
+    assert bins[50] == pytest.approx(1.51)
+
+    # Non-positive price/size levels are skipped.
+    bins = heatmap_bins([(0, 1_000_000), (500_000, 0), (-1, 1_000_000), (500_000, -1)])
+    assert bins == [0.0] * 101
+
+    # Empty side -> all-zero list.
+    assert heatmap_bins([]) == [0.0] * 101
+
+    # Per-side bins stay separate even at the same price.
+    bid_bins, ask_bins = snapshot_heatmap_bins(
+        [(500_000, 1_000_000)], [(500_000, 3_000_000)]
+    )
+    assert bid_bins[50] == pytest.approx(0.5)
+    assert ask_bins[50] == pytest.approx(1.5)
 
 
 def test_last_update_ages_unchanged_changed_gap_reset() -> None:
@@ -263,6 +298,8 @@ def test_build_outcome_grid_buckets_last_row_and_forward_fills() -> None:
     assert grid.schema["n_bid_levels"] == pl.Int32
     assert grid.schema["n_ask_levels"] == pl.Int32
     assert grid.schema["last_update_age_s"] == pl.Int32
+    assert grid.schema["heat_bins_bid_usd"] == pl.List(pl.Float32)
+    assert grid.schema["heat_bins_ask_usd"] == pl.List(pl.Float32)
     # t=0 is before the first snapshot -> null values.
     assert rows[0]["mid_c"] is None
     assert rows[0]["touch_spread_c"] is None
@@ -271,9 +308,13 @@ def test_build_outcome_grid_buckets_last_row_and_forward_fills() -> None:
     assert rows[0]["n_ask_levels"] is None
     assert rows[0]["last_update_age_s"] is None
     assert rows[0]["bid_px_micros"] is None
+    assert rows[0]["heat_bins_bid_usd"] is None
+    assert rows[0]["heat_bins_ask_usd"] is None
     assert agg_rows[0]["mid_c"] is None
     assert agg_rows[0]["n_bid_levels"] is None
     assert agg_rows[0]["bid_px_micros"] is None
+    assert agg_rows[0]["heat_bins_bid_usd"] is None
+    assert agg_rows[0]["heat_bins_ask_usd"] is None
     assert agg_rows[0]["last_update_age_s"] is None
     # t=1 uses snapshot B (last row in second 1), forward-filled through t=3.
     assert rows[1]["mid_c"] == pytest.approx(60.5)
@@ -283,18 +324,70 @@ def test_build_outcome_grid_buckets_last_row_and_forward_fills() -> None:
     assert rows[1]["n_bid_levels"] == 1
     assert rows[1]["n_ask_levels"] == 1
     assert rows[1]["bid_px_micros"] == [600_000]
+    # Snapshot B: bid 60c x20 shares = $12.00 in bin 60; ask 61c x20 = $12.20.
+    assert len(rows[1]["heat_bins_bid_usd"]) == 101
+    assert rows[1]["heat_bins_bid_usd"][60] == pytest.approx(12.0)
+    assert rows[1]["heat_bins_ask_usd"][61] == pytest.approx(12.2)
+    assert rows[1]["heat_bins_bid_usd"][61] == 0.0
+    # Bins forward-fill unchanged with the snapshot through t=3.
+    assert rows[2]["heat_bins_bid_usd"] == rows[1]["heat_bins_bid_usd"]
+    assert rows[3]["heat_bins_ask_usd"] == rows[1]["heat_bins_ask_usd"]
     assert rows[2]["mid_c"] == pytest.approx(60.5)
     assert rows[3]["mid_c"] == pytest.approx(60.5)
     # t=4 uses snapshot C via ts_recv_ms fallback, also filled to t=5.
     assert rows[4]["mid_c"] == pytest.approx(70.5)
+    assert rows[4]["heat_bins_bid_usd"][70] == pytest.approx(14.0)
+    assert rows[4]["heat_bins_ask_usd"][71] == pytest.approx(14.2)
+    assert rows[5]["heat_bins_bid_usd"] == rows[4]["heat_bins_bid_usd"]
     assert rows[5]["mid_c"] == pytest.approx(70.5)
     # Forward-filled B ages 0,1,2; changed C resets to 0, then ages again.
     assert [row["last_update_age_s"] for row in rows] == [None, 0, 1, 2, 0, 1]
     assert [row["last_update_age_s"] for row in agg_rows] == [None, 0, 1, 2, 0, 1]
     # Single venue => aggregate equals that venue's book and metrics.
     assert agg_rows[1]["bid_px_micros"] == [600_000]
+    assert agg_rows[1]["heat_bins_bid_usd"] == rows[1]["heat_bins_bid_usd"]
+    assert agg_rows[1]["heat_bins_ask_usd"] == rows[1]["heat_bins_ask_usd"]
     assert agg_rows[1]["mid_c"] == pytest.approx(60.5)
     assert agg_rows[4]["bid_px_micros"] == [700_000]
+    assert agg_rows[4]["heat_bins_bid_usd"] == rows[4]["heat_bins_bid_usd"]
+
+
+def test_build_outcome_grid_empty_book_zero_bins_forward_filled() -> None:
+    game = GameConfig(
+        slug="g",
+        match_id="1",
+        home_team="Home",
+        away_team="Away",
+        ingest_config=Path("unused"),
+        timeline=None,
+        mappings=(InstrumentSpec("pascal", "home", "SYM", "SYM", "pair_first"),),
+    )
+    phases = make_phases("2026-12-19T10:00:00.000Z", "2026-12-19T11:00:00.000Z")
+    canonical = canonical_with_time(
+        [("g", "home", "pascal", 1_100, 1_101, [], [])]
+    )
+    window = Window(
+        target_start_ms=0,
+        target_end_ms=10_000,
+        first_book_ms=1_100,
+        last_book_ms=1_100,
+        start_sec=0,
+        end_sec=2,
+        phases=phases,
+    )
+    grid = build_outcome_grid(canonical, [game], "g", "home", window)
+    rows = grid.filter(pl.col("venue") == "pascal").to_dicts()
+    agg_rows = grid.filter(pl.col("venue") == AGGREGATE_VENUE).to_dicts()
+
+    # No book yet -> null bins; present-but-empty book -> zero lists.
+    assert rows[0]["heat_bins_bid_usd"] is None
+    assert rows[1]["bid_px_micros"] == []
+    assert rows[1]["heat_bins_bid_usd"] == [0.0] * 101
+    assert rows[1]["heat_bins_ask_usd"] == [0.0] * 101
+    assert rows[2]["heat_bins_bid_usd"] == [0.0] * 101
+    assert agg_rows[0]["heat_bins_bid_usd"] is None
+    assert agg_rows[1]["heat_bins_bid_usd"] == [0.0] * 101
+    assert agg_rows[1]["heat_bins_ask_usd"] == [0.0] * 101
 
 
 def test_aggregate_merges_levels_sums_sizes_and_brackets_quotes() -> None:
@@ -365,15 +458,26 @@ def test_aggregate_merges_levels_sums_sizes_and_brackets_quotes() -> None:
     # Merged asks hold $8.78 < $10, so the walk (and from-mid) is null.
     assert a["buy_slip_10_c"] is None
     assert a["buy_slip_from_mid_10_c"] is None
+    # Aggregate bins are computed from merged levels: bin 49 holds the
+    # summed 10 shares at 49c, bin 52 the summed 5 shares at 52c.
+    assert len(a["heat_bins_bid_usd"]) == 101
+    assert a["heat_bins_bid_usd"][50] == pytest.approx(2.5)
+    assert a["heat_bins_bid_usd"][49] == pytest.approx(4.9)
+    assert a["heat_bins_bid_usd"][48] == pytest.approx(0.96)
+    assert a["heat_bins_ask_usd"][51] == pytest.approx(3.06)
+    assert a["heat_bins_ask_usd"][52] == pytest.approx(2.6)
     # Forward-filled through t=3.
     assert agg[2]["bid_sz_micros"] == a["bid_sz_micros"]
+    assert agg[2]["heat_bins_bid_usd"] == a["heat_bins_bid_usd"]
     assert agg[3]["ask_sz_micros"] == a["ask_sz_micros"]
+    assert agg[3]["heat_bins_ask_usd"] == a["heat_bins_ask_usd"]
     assert [row["last_update_age_s"] for row in agg] == [None, 0, 1, 2]
 
     # Rebuilding from a grid that already includes aggregate skips agg rows.
     rebuilt = build_aggregate_rows(grid.filter(pl.col("venue") != AGGREGATE_VENUE))
     assert rebuilt.height == 4
     assert rebuilt.row(1, named=True)["bid_sz_micros"] == a["bid_sz_micros"]
+    assert rebuilt.row(1, named=True)["heat_bins_bid_usd"] == a["heat_bins_bid_usd"]
 
 
 def test_sample_cli_prints_sampled_seconds(
