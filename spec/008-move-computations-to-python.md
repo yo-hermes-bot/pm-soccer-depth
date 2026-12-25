@@ -179,7 +179,7 @@ settings to /tmp, compare file sizes. Rewriting unchanged reproduces original si
     typecheck/build pass; browser console clean.
   - Commit: 0aed086
 
-- [ ] **T6 – Vue consumes heatmap bins; hover shows level counts.**
+- [x] **T6 – Vue consumes heatmap bins; hover shows level counts.**
   - Baseline heatmap screenshot + a hover screenshot first. Read bins, per-side colours,
     same alpha scale; add Bid/Ask/Total level-count hover items from `n_bid_levels` /
     `n_ask_levels` (null → "—").
@@ -188,7 +188,7 @@ settings to /tmp, compare file sizes. Rewriting unchanged reproduces original si
     against the ladder/depth panel or prep inspect output); readout does not overflow
     the panel; typecheck/build pass, console clean, in-page memory not obviously wedged
     after scrubbing the full match window.
-  - Commit: —
+  - Commit: a675e90
 
 - [ ] **T7 – Vue consumes meta additions.**
   - Events/score/stretches/phases/availability/warnings from `meta.json`; delete moved logic.
