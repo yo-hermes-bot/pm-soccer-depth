@@ -70,13 +70,20 @@ def test_compute_snapshot_metrics_known_book() -> None:
     assert metrics["best_bid_c"] == pytest.approx(50.0)
     assert metrics["best_ask_c"] == pytest.approx(51.0)
     assert metrics["mid_c"] == pytest.approx(50.5)
+    assert metrics["touch_spread_c"] == pytest.approx(1.0)
     assert metrics["spread_10_c"] == pytest.approx(1.0)
     assert metrics["buy_slip_10_c"] == pytest.approx(0.0)
     assert metrics["sell_slip_10_c"] == pytest.approx(0.0)
-    # $100 cannot be filled by ~$20/side.
+    # From-mid = |touch - mid| + walk; $100 cannot be filled by ~$20/side.
+    assert metrics["buy_slip_from_mid_10_c"] == pytest.approx(0.5)
+    assert metrics["sell_slip_from_mid_10_c"] == pytest.approx(0.5)
     assert metrics["buy_slip_100_c"] is None
+    assert metrics["buy_slip_from_mid_100_c"] is None
     assert metrics["sell_slip_1000_c"] is None
+    assert metrics["sell_slip_from_mid_1000_c"] is None
     assert metrics["liq_5c_usd"] == pytest.approx(40.4)
+    assert metrics["n_bid_levels"] == 2
+    assert metrics["n_ask_levels"] == 2
 
 
 def test_compute_snapshot_metrics_empty_side_nulls_mid_and_liquidity() -> None:
@@ -85,9 +92,25 @@ def test_compute_snapshot_metrics_empty_side_nulls_mid_and_liquidity() -> None:
     assert metrics["best_ask_c"] == pytest.approx(51.0)
     assert metrics["mid_c"] is None
     assert metrics["liq_5c_usd"] is None
+    assert metrics["touch_spread_c"] is None
     assert metrics["spread_10_c"] is None
     assert metrics["buy_slip_10_c"] == pytest.approx(0.0)
+    # Mid missing => slip-from-mid null even though the buy walk fills.
+    assert metrics["buy_slip_from_mid_10_c"] is None
     assert metrics["sell_slip_10_c"] is None
+    assert metrics["sell_slip_from_mid_10_c"] is None
+    assert metrics["n_bid_levels"] == 0
+    assert metrics["n_ask_levels"] == 1
+
+
+def test_compute_snapshot_metrics_level_counts_skip_nonpositive_levels() -> None:
+    bids = [(500_000, 20_000_000), (0, 20_000_000), (490_000, 0), (480_000, -5)]
+    asks = [(510_000, 20_000_000), (520_000, 0), (0, 10)]
+    metrics = compute_snapshot_metrics(bids, asks)
+
+    assert metrics["n_bid_levels"] == 1
+    assert metrics["n_ask_levels"] == 1
+    assert metrics["touch_spread_c"] == pytest.approx(1.0)
 
 
 def test_compute_window_intersects_target_with_book_coverage() -> None:
@@ -151,13 +174,27 @@ def test_build_outcome_grid_buckets_last_row_and_forward_fills() -> None:
     rows = grid.filter(pl.col("venue") == "pascal").to_dicts()
     agg_rows = grid.filter(pl.col("venue") == AGGREGATE_VENUE).to_dicts()
 
+    assert grid.schema["touch_spread_c"] == pl.Float32
+    assert grid.schema["buy_slip_from_mid_10_c"] == pl.Float32
+    assert grid.schema["n_bid_levels"] == pl.Int32
+    assert grid.schema["n_ask_levels"] == pl.Int32
     # t=0 is before the first snapshot -> null values.
     assert rows[0]["mid_c"] is None
+    assert rows[0]["touch_spread_c"] is None
+    assert rows[0]["buy_slip_from_mid_10_c"] is None
+    assert rows[0]["n_bid_levels"] is None
+    assert rows[0]["n_ask_levels"] is None
     assert rows[0]["bid_px_micros"] is None
     assert agg_rows[0]["mid_c"] is None
+    assert agg_rows[0]["n_bid_levels"] is None
     assert agg_rows[0]["bid_px_micros"] is None
     # t=1 uses snapshot B (last row in second 1), forward-filled through t=3.
     assert rows[1]["mid_c"] == pytest.approx(60.5)
+    assert rows[1]["touch_spread_c"] == pytest.approx(1.0)
+    assert rows[1]["buy_slip_from_mid_10_c"] == pytest.approx(0.5)
+    assert rows[1]["sell_slip_from_mid_10_c"] == pytest.approx(0.5)
+    assert rows[1]["n_bid_levels"] == 1
+    assert rows[1]["n_ask_levels"] == 1
     assert rows[1]["bid_px_micros"] == [600_000]
     assert rows[2]["mid_c"] == pytest.approx(60.5)
     assert rows[3]["mid_c"] == pytest.approx(60.5)
@@ -231,6 +268,13 @@ def test_aggregate_merges_levels_sums_sizes_and_brackets_quotes() -> None:
     assert a["best_bid_c"] == max(v["best_bid_c"] for v in venues)
     assert a["best_ask_c"] == min(v["best_ask_c"] for v in venues)
     assert a["mid_c"] == pytest.approx(50.5)
+    # Merged distinct prices: 3 bid levels, 2 ask levels.
+    assert a["touch_spread_c"] == pytest.approx(1.0)
+    assert a["n_bid_levels"] == 3
+    assert a["n_ask_levels"] == 2
+    # Merged asks hold $8.78 < $10, so the walk (and from-mid) is null.
+    assert a["buy_slip_10_c"] is None
+    assert a["buy_slip_from_mid_10_c"] is None
     # Forward-filled through t=3.
     assert agg[2]["bid_sz_micros"] == a["bid_sz_micros"]
     assert agg[3]["ask_sz_micros"] == a["ask_sz_micros"]

@@ -25,16 +25,27 @@ METRIC_COLUMNS: tuple[str, ...] = (
     "mid_c",
     "best_bid_c",
     "best_ask_c",
+    "touch_spread_c",
     "spread_10_c",
     *(f"buy_slip_{size}_c" for size in SLIPPAGE_SIZES_USD),
     *(f"sell_slip_{size}_c" for size in SLIPPAGE_SIZES_USD),
+    *(f"buy_slip_from_mid_{size}_c" for size in SLIPPAGE_SIZES_USD),
+    *(f"sell_slip_from_mid_{size}_c" for size in SLIPPAGE_SIZES_USD),
     "liq_5c_usd",
 )
+
+LEVEL_COUNT_COLUMNS: tuple[str, ...] = (
+    "n_bid_levels",
+    "n_ask_levels",
+)
+
+SCALAR_COLUMNS: tuple[str, ...] = METRIC_COLUMNS + LEVEL_COUNT_COLUMNS
 
 GRID_SCHEMA: dict[str, pl.DataType] = {
     "t": pl.Int32,
     "venue": pl.String,
     **{column: pl.Float32 for column in METRIC_COLUMNS},
+    **{column: pl.Int32 for column in LEVEL_COUNT_COLUMNS},
     "bid_px_micros": pl.List(pl.Int64),
     "bid_sz_micros": pl.List(pl.Int64),
     "ask_px_micros": pl.List(pl.Int64),
@@ -139,7 +150,7 @@ def _bucket_snapshots(
     outcome: str,
     venue: str,
     window: Window,
-) -> dict[int, tuple[dict[str, float | None], dict[str, list[int] | None]]]:
+) -> dict[int, tuple[dict[str, float | int | None], dict[str, list[int] | None]]]:
     """Keep the last row per (venue, sec) in-window, already forward-fill ready."""
 
     subset = canonical.filter(
@@ -159,7 +170,7 @@ def _bucket_snapshots(
         .unique(subset=["_sec"], keep="last")
     )
 
-    snapshots: dict[int, tuple[dict[str, float | None], dict[str, list[int] | None]]] = {}
+    snapshots: dict[int, tuple[dict[str, float | int | None], dict[str, list[int] | None]]] = {}
     for row in work.iter_rows(named=True):
         bid_px, bid_sz = split_levels(row["bids"])
         ask_px, ask_sz = split_levels(row["asks"])
@@ -218,7 +229,7 @@ def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
         columns["t"].append(t)
         columns["venue"].append(AGGREGATE_VENUE)
         if not rows:
-            for metric in METRIC_COLUMNS:
+            for metric in SCALAR_COLUMNS:
                 columns[metric].append(None)
             for depth_col in DEPTH_COLUMNS:
                 columns[depth_col].append(None)
@@ -241,7 +252,7 @@ def build_aggregate_rows(venue_grid: pl.DataFrame) -> pl.DataFrame:
         metrics = compute_snapshot_metrics(
             list(zip(bid_px, bid_sz)), list(zip(ask_px, ask_sz))
         )
-        for metric in METRIC_COLUMNS:
+        for metric in SCALAR_COLUMNS:
             columns[metric].append(metrics[metric])
         columns["bid_px_micros"].append(bid_px)
         columns["bid_sz_micros"].append(bid_sz)
@@ -281,7 +292,7 @@ def build_outcome_grid(
             venue=venue,
             window=window,
         )
-        current: tuple[dict[str, float | None], dict[str, list[int] | None]] | None = None
+        current: tuple[dict[str, float | int | None], dict[str, list[int] | None]] | None = None
         for t in range(window.n_seconds):
             sec = window.start_sec + t
             snapshot = snapshots.get(sec)
@@ -291,13 +302,13 @@ def build_outcome_grid(
             columns["t"].append(t)
             columns["venue"].append(venue)
             if current is None:
-                for metric in METRIC_COLUMNS:
+                for metric in SCALAR_COLUMNS:
                     columns[metric].append(None)
                 for depth_col in DEPTH_COLUMNS:
                     columns[depth_col].append(None)
             else:
                 metrics, depth = current
-                for metric in METRIC_COLUMNS:
+                for metric in SCALAR_COLUMNS:
                     columns[metric].append(metrics[metric])
                 for depth_col in DEPTH_COLUMNS:
                     columns[depth_col].append(depth[depth_col])

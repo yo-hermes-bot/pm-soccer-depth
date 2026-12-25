@@ -38,7 +38,7 @@ def average_fill_price_micros(levels: Sequence[Level], usd: int | float) -> floa
 def compute_snapshot_metrics(
     bids: Sequence[Level],
     asks: Sequence[Level],
-) -> dict[str, float | None]:
+) -> dict[str, float | int | None]:
     """Compute all scalar metrics for one canonical Yes-book snapshot."""
 
     best_bid = bids[0][0] if bids else None
@@ -48,16 +48,25 @@ def compute_snapshot_metrics(
     if best_bid is not None and best_ask is not None:
         mid_micros = (best_bid + best_ask) / 2.0
 
-    metrics: dict[str, float | None] = {
+    metrics: dict[str, float | int | None] = {
         "mid_c": None if mid_micros is None else mid_micros / CENTS_MICROS,
         "best_bid_c": None if best_bid is None else best_bid / CENTS_MICROS,
         "best_ask_c": None if best_ask is None else best_ask / CENTS_MICROS,
+        "touch_spread_c": (
+            None
+            if best_bid is None or best_ask is None
+            else (best_ask - best_bid) / CENTS_MICROS
+        ),
         "spread_10_c": None,
         "liq_5c_usd": None,
+        "n_bid_levels": sum(1 for price, size in bids if price > 0 and size > 0),
+        "n_ask_levels": sum(1 for price, size in asks if price > 0 and size > 0),
     }
     for size_usd in SLIPPAGE_SIZES_USD:
         metrics[f"buy_slip_{size_usd}_c"] = None
         metrics[f"sell_slip_{size_usd}_c"] = None
+        metrics[f"buy_slip_from_mid_{size_usd}_c"] = None
+        metrics[f"sell_slip_from_mid_{size_usd}_c"] = None
 
     ask_walks: dict[int, float | None] = {}
     bid_walks: dict[int, float | None] = {}
@@ -71,6 +80,18 @@ def compute_snapshot_metrics(
             metrics[f"buy_slip_{size_usd}_c"] = (ask_avg - best_ask) / CENTS_MICROS
         if bid_avg is not None and best_bid is not None:
             metrics[f"sell_slip_{size_usd}_c"] = (best_bid - bid_avg) / CENTS_MICROS
+
+        # Slip from mid: |touch - mid| + relative walk (null if any input null).
+        buy_slip = metrics[f"buy_slip_{size_usd}_c"]
+        if mid_micros is not None and best_ask is not None and buy_slip is not None:
+            metrics[f"buy_slip_from_mid_{size_usd}_c"] = (
+                abs(best_ask - mid_micros) / CENTS_MICROS + buy_slip
+            )
+        sell_slip = metrics[f"sell_slip_{size_usd}_c"]
+        if mid_micros is not None and best_bid is not None and sell_slip is not None:
+            metrics[f"sell_slip_from_mid_{size_usd}_c"] = (
+                abs(best_bid - mid_micros) / CENTS_MICROS + sell_slip
+            )
 
     ask_10 = ask_walks[10]
     bid_10 = bid_walks[10]

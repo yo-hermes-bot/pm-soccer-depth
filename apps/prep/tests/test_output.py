@@ -52,6 +52,7 @@ def _frame(n_seconds: int = 2) -> pl.DataFrame:
                     "mid_c": 50.0,
                     "best_bid_c": 49.0,
                     "best_ask_c": 51.0,
+                    "touch_spread_c": 2.0,
                     "spread_10_c": 2.0,
                     "buy_slip_10_c": 0.0,
                     "buy_slip_100_c": 0.0,
@@ -59,7 +60,15 @@ def _frame(n_seconds: int = 2) -> pl.DataFrame:
                     "sell_slip_10_c": 0.0,
                     "sell_slip_100_c": 0.0,
                     "sell_slip_1000_c": 0.0,
+                    "buy_slip_from_mid_10_c": 1.0,
+                    "buy_slip_from_mid_100_c": 1.0,
+                    "buy_slip_from_mid_1000_c": 1.0,
+                    "sell_slip_from_mid_10_c": 1.0,
+                    "sell_slip_from_mid_100_c": 1.0,
+                    "sell_slip_from_mid_1000_c": 1.0,
                     "liq_5c_usd": 1.0,
+                    "n_bid_levels": 1,
+                    "n_ask_levels": 1,
                     "bid_px_micros": [490_000],
                     "bid_sz_micros": [10],
                     "ask_px_micros": [510_000],
@@ -86,6 +95,11 @@ def test_output_schema_matches_contract() -> None:
     assert schema["t"] == pl.Int32
     assert schema["venue"] == pl.Int8
     assert schema["mid_c"] == pl.Float32
+    assert schema["touch_spread_c"] == pl.Float32
+    assert schema["buy_slip_from_mid_1000_c"] == pl.Float32
+    assert schema["sell_slip_from_mid_10_c"] == pl.Float32
+    assert schema["n_bid_levels"] == pl.Int32
+    assert schema["n_ask_levels"] == pl.Int32
     assert schema["bid_px_micros"] == pl.List(pl.Int64)
 
 
