@@ -165,12 +165,12 @@ settings to /tmp, compare file sizes. Rewriting unchanged reproduces original si
     the profile table within ±3 points per file and are printed in the report.
   - Commit: 498ffb8
 
-- [ ] **T4 – Python meta.json additions (phases, running score, stretches, availability, warnings).**
+- [x] **T4 – Python meta.json additions (phases, running score, stretches, availability, warnings).**
   - Implement pseudo above in `build_meta`; keep every existing field unchanged.
   - Human verifier: pytest passes; diffed `meta.json` for an existing game shows stretches
     whose final segment equals the known final score, `outcomes_available` false exactly
     for venues missing that outcome's instrument, and no duplicated warnings.
-  - Commit: —
+  - Commit: 95a9a19
 
 - [ ] **T5 – Vue consumes scalars (compare charts + metrics table).**
   - Baseline screenshots first. Switch `compareCharts.ts` and `charts/table.ts` to the new
